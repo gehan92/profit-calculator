@@ -12,7 +12,8 @@ import { TestDatabase, type Session } from "./helpers/test-database";
 let db: TestDatabase;
 const ids = { owner: "", staff: "", other: "", shop: "", staffShop: "", otherShop: "" };
 
-const today = "2026-11-23";
+// Staff may only add entries dated today (the database rule uses current_date, which is UTC), so this must follow the clock.
+const today = new Date().toISOString().slice(0, 10);
 
 async function categoryRow(shop: string, type: string, key: string) {
   const { rows } = await db.asService<{ id: string; key: string | null; name: string | null }>(
