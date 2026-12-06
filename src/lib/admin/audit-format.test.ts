@@ -29,6 +29,9 @@ describe("audit wording", () => {
       'maintenance: {"on":false} → {"on":true}',
     );
     expect(auditSummary({ action: "feedback.status", details: { status: "done" } })).toBe("status → done");
+    expect(auditSummary({ action: "feature.update", details: { key: "margin_vat", from: { status: "off" }, to: { status: "on" } } })).toBe(
+      'margin_vat: {"status":"off"} → {"status":"on"}',
+    );
     expect(auditSummary({ action: "user.block", details: {} })).toBe("");
   });
 

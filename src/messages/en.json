@@ -46,7 +46,11 @@
     "defaultShopName": "My Shop",
     "calculatorsTitle": "Free calculators",
     "calculatorsBody": "Work out profit, margin, prices and break-even any time.",
-    "openCalculators": "Open the calculators"
+    "openCalculators": "Open the calculators",
+    "lowMarginTitle": "{count, plural, one {# product sells} other {# products sell}} at a low profit",
+    "lowMarginBody": "Check the prices of these, so every sale pays you.",
+    "lowMarginMore": "and {count} more",
+    "lowMarginOpen": "Open Products"
   },
   "appNav": {
     "label": "Shop menu",
@@ -251,7 +255,12 @@
     "productsTitle": "Products",
     "productsBody": "Cost, price and margin for what you sell or buy.",
     "accountPageLink": "Open my account page",
-    "accountPageHint": "Your name, photo, login, devices, privacy, plan and notifications."
+    "accountPageHint": "Your name, photo, login, devices, privacy, plan and notifications.",
+    "lowMarginTitle": "Low-margin alert",
+    "lowMarginBody": "Products with a margin under this limit show an amber \"Low\" badge. A loss shows red. Pick the lowest margin you are happy with.",
+    "lowMarginLabel": "Low-margin limit",
+    "lowMarginHint": "A number from 0 to 99. A common starting point is 10%.",
+    "lowMarginInvalid": "Type a number from 0 to 99.9."
   },
   "accountDeleted": {
     "title": "Your account is deleted",
@@ -410,7 +419,21 @@
           "q": "Why does it show a loss?",
           "a": "For the numbers you typed, your costs are higher than your sales. Check that every cost is correct, then look at the biggest cost first. The tip under the result tells you which one it is."
         }
-      ]
+      ],
+      "templateTitle": "What do you sell?",
+      "templateHint": "Pick your kind of business to start with its usual costs. You only type the amounts.",
+      "costRows": {
+        "gas": "Gas",
+        "packaging": "Packaging",
+        "products_used": "Products used",
+        "cloth": "Cloth",
+        "thread_buttons": "Thread and buttons",
+        "insurance": "Insurance",
+        "lease": "Lease payment",
+        "delivery": "Delivery",
+        "ads": "Advertising",
+        "payment_fees": "Payment fees"
+      }
     },
     "margin": {
       "name": "Margin",
@@ -453,7 +476,11 @@
           "q": "What does the quantity do?",
           "a": "It multiplies the profit per item, so you can see the total profit for a batch, for example 100 bars of soap."
         }
-      ]
+      ],
+      "sliderLabel": "Try a markup",
+      "sliderHint": "Slide to try a price. The markup is added on top of your cost.",
+      "sliderNeedsCost": "Type your cost first, then slide to try a price.",
+      "discountLink": "What if I give a discount?"
     },
     "price": {
       "name": "Selling price",
@@ -501,7 +528,9 @@
           "q": "Can I use it for services?",
           "a": "Yes. Put the cost of your materials and your time as the cost, then choose the profit you want."
         }
-      ]
+      ],
+      "sliderLabel": "Markup slider",
+      "sliderHint": "Slide to try a markup from 0% to 200%."
     },
     "breakEven": {
       "name": "Break-even",
@@ -544,6 +573,115 @@
           "a": "Each sale leaves more money to pay the fixed costs, so you need fewer sales to cover them."
         }
       ]
+    },
+    "discount": {
+      "name": "Discount check",
+      "description": "See what a discount does to your profit.",
+      "title": "Discount calculator",
+      "intro": "Find out what a discount does to your profit, and how much more you must sell to make up for it.",
+      "metaTitle": "Free discount and profit calculator",
+      "metaDescription": "See your new price, profit and margin after a discount, and how many more items you must sell to keep the same profit. Free, no signup.",
+      "cost": "Cost per item",
+      "price": "Selling price per item",
+      "discount": "Discount",
+      "discountTooHigh": "A discount cannot be more than 100%.",
+      "quickDiscounts": "Quick discounts",
+      "quantity": "Quantity",
+      "quantityHint": "How many items you sell. Leave empty for 1.",
+      "profitAfter": "Profit per item after discount",
+      "lossAfter": "Loss per item after discount",
+      "newPrice": "Price after discount",
+      "profitBefore": "Profit per item before",
+      "marginAfter": "Margin after discount",
+      "totalProfit": "Total profit for {quantity, plural, one {# item} other {# items}}",
+      "totalLoss": "Total loss for {quantity, plural, one {# item} other {# items}}",
+      "belowCost": "Loss — this discount is below your cost.",
+      "extraSales": "To keep the same profit you must sell {pct} more.",
+      "noProfitLeft": "No profit is left at this discount.",
+      "empty": "Type the cost, the price and the discount to see what it does.",
+      "shareProfit": "Cost {cost}, price {price}, {discount} off: new price {newPrice}, profit {amount} per item (was {before}). Calculate yours free: {link}",
+      "shareLoss": "Cost {cost}, price {price}, {discount} off: new price {newPrice}, loss {amount} per item. Calculate yours free: {link}",
+      "guideTitle": "How a discount changes your profit",
+      "guideFormula": "New price = Price × (1 − Discount ÷ 100). Profit after = New price − Cost. Extra sales needed = (Profit before ÷ Profit after − 1) × 100.",
+      "guideExample": "Cost Rs 85, price Rs 110, 10% off. New price Rs 99, profit Rs 14 instead of Rs 25, margin 14.1%. You must sell 78.6% more items to keep the same profit.",
+      "faq": [
+        {
+          "q": "Why does a small discount need so many more sales?",
+          "a": "Because the discount comes out of your profit, not out of your cost. With Rs 25 profit, a Rs 11 discount leaves Rs 14, so you must sell almost twice as many items to earn the same total."
+        },
+        {
+          "q": "What happens if the discount is bigger than my profit?",
+          "a": "The new price falls below your cost and every sale is a loss. The calculator shows a red Loss and no sales target, because selling more would only lose more."
+        },
+        {
+          "q": "How do I find a safe discount?",
+          "a": "Type the largest discount that still leaves a profit you can live with, then check the margin. A margin under 10% is low for most small shops."
+        },
+        {
+          "q": "Is the discount taken from the cost or from the price?",
+          "a": "From the price. The cost stays the same, so the whole discount is lost profit."
+        }
+      ]
+    },
+    "marginVat": {
+      "name": "Margin + VAT",
+      "description": "Profit and margin when VAT is in the price.",
+      "title": "Margin and VAT calculator",
+      "intro": "Find your real profit and margin when the price includes VAT, or when VAT is added on top.",
+      "metaTitle": "Free margin and VAT calculator",
+      "metaDescription": "Split a price into the price without VAT and the VAT, and find your profit and margin on the price without VAT. Free, no signup.",
+      "cost": "Cost per item (without VAT)",
+      "costHint": "Type the cost without VAT.",
+      "price": "Selling price per item",
+      "vatMode": "Is the VAT in the price?",
+      "modeIncluded": "Price includes VAT",
+      "modeAdded": "VAT is added on top",
+      "modeIncludedHelp": "The price your customer pays already has the VAT in it.",
+      "modeAddedHelp": "The price is without VAT; the customer pays the VAT as well.",
+      "vat": "VAT rate",
+      "vatHint": "Type the VAT rate that applies to you.",
+      "profitPerItem": "Profit per item",
+      "lossPerItem": "Loss per item",
+      "netPrice": "Price without VAT",
+      "vatAmount": "VAT in the price",
+      "grossPrice": "Price with VAT",
+      "marginPct": "Margin (on the price without VAT)",
+      "markupPct": "Markup",
+      "vatNotProfit": "VAT is not your profit. It belongs to the tax office, so the margin is worked out on the price without VAT.",
+      "empty": "Type the cost, the price and the VAT rate.",
+      "shareProfit": "Cost {cost}, price {price} with {vat} VAT: profit {amount} per item ({margin} margin). Calculate yours free: {link}",
+      "shareLoss": "Cost {cost}, price {price} with {vat} VAT: loss {amount} per item. Calculate yours free: {link}",
+      "guideTitle": "How to find your margin when VAT is involved",
+      "guideFormula": "Price without VAT = Price ÷ (1 + VAT ÷ 100). VAT = Price − Price without VAT. Margin % = (Price without VAT − Cost) ÷ Price without VAT × 100.",
+      "guideExample": "Cost Rs 85, price Rs 118 with 18% VAT included. Price without VAT Rs 100, VAT Rs 18, profit Rs 15, margin 15%.",
+      "faq": [
+        {
+          "q": "Why not work out the margin on the price with VAT?",
+          "a": "Because the VAT is collected for the tax office. It is never yours. Using the price with VAT would make your margin look bigger than it is."
+        },
+        {
+          "q": "My supplier's price includes VAT. What cost do I type?",
+          "a": "If you can claim that VAT back, type the cost without VAT. If you cannot claim it, the VAT you paid is part of your cost, so type the full amount."
+        },
+        {
+          "q": "How do I take the VAT out of a price?",
+          "a": "Divide the price by 1 plus the rate. For 18% VAT, divide by 1.18. Rs 118 ÷ 1.18 = Rs 100, so Rs 18 is VAT."
+        },
+        {
+          "q": "Does this replace my tax return?",
+          "a": "No. It only helps you price items. Ask an accountant or the tax office about what you must pay."
+        }
+      ]
+    },
+    "templates": {
+      "grocery": "Grocery shop",
+      "bakery": "Bakery",
+      "restaurant": "Restaurant",
+      "salon": "Salon",
+      "hardware": "Hardware shop",
+      "tailoring": "Tailoring",
+      "three_wheeler": "Three-wheeler",
+      "online_seller": "Online seller"
     }
   },
   "calcUi": {
@@ -1007,7 +1145,9 @@
     "tooMany": "Too many changes in a short time. Please wait a moment and try again.",
     "offline": "You are offline. Try again when you are back online.",
     "notAllowed": "Only the shop owner can change products.",
-    "notFound": "This product was already changed. Please reload the page."
+    "notFound": "This product was already changed. Please reload the page.",
+    "lowBadge": "Low {percent}",
+    "lossBadge": "Loss {percent}"
   },
   "accountPage": {
     "title": "Your account",

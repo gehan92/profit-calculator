@@ -1,4 +1,12 @@
-import { PercentIcon, ScaleIcon, TagIcon, TrendingUpIcon, type LucideIcon } from "lucide-react";
+import {
+  BadgePercentIcon,
+  PercentIcon,
+  ReceiptTextIcon,
+  ScaleIcon,
+  TagIcon,
+  TrendingUpIcon,
+  type LucideIcon,
+} from "lucide-react";
 import type { CalculatorId } from "@/config/calculators";
 
 const ICONS: Record<CalculatorId, LucideIcon> = {
@@ -6,6 +14,8 @@ const ICONS: Record<CalculatorId, LucideIcon> = {
   margin: PercentIcon,
   price: TagIcon,
   breakEven: ScaleIcon,
+  discount: BadgePercentIcon,
+  marginVat: ReceiptTextIcon,
 };
 
 export function CalculatorIcon({ id, className }: { id: CalculatorId; className?: string }) {

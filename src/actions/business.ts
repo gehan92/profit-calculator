@@ -6,6 +6,7 @@ import { authorize } from "@/lib/auth/authorize";
 import { BusinessRepository, SHOP_NAME_MAX_LENGTH } from "@/lib/business/business-repository";
 import { BUSINESS_TYPES } from "@/lib/business/business-types";
 import { refreshDashboard } from "@/lib/dashboard-cache";
+import { LOW_MARGIN_MAX_PCT } from "@/lib/products/low-margin";
 import { isSupportedCurrency } from "@/lib/money";
 
 // ------------------------------------------------------- completeShopSetup
@@ -99,6 +100,35 @@ export async function updateShopSettings(input: {
       access.membership.business.id,
       parsed.data,
     );
+  } catch {
+    return { ok: false, error: "saveFailed" };
+  }
+
+  refreshDashboard();
+  return { ok: true };
+}
+
+// --------------------------------------------------- updateLowMarginLimit
+
+export type UpdateLowMarginLimitResult =
+  | { ok: true }
+  | { ok: false; error: "invalid" | "notLoggedIn" | "notAllowed" | "saveFailed" };
+
+const lowMarginSchema = z.number().min(0).max(LOW_MARGIN_MAX_PCT);
+
+/**
+ * Settings → low-margin limit (D1.1): the margin % under which a product shows an
+ * amber "Low" badge. Owner only; the shop is the Owner's own and RLS checks again.
+ */
+export async function updateLowMarginLimit(input: { pct: number }): Promise<UpdateLowMarginLimitResult> {
+  const parsed = lowMarginSchema.safeParse(input.pct);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+
+  try {
+    const access = await authorize("editShop");
+    if (!access.ok) return { ok: false, error: access.error };
+
+    await new BusinessRepository(access.supabase).setLowMarginLimit(access.membership.business.id, parsed.data);
   } catch {
     return { ok: false, error: "saveFailed" };
   }

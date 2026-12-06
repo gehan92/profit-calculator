@@ -4,6 +4,7 @@ import {
   editableFields,
   featurePatchSchema,
   featureRuleError,
+  onForEveryone,
   resolveFeatures,
   type FeatureFlag,
 } from "./flag";
@@ -156,5 +157,33 @@ describe("editableFields (what the screen greys out)", () => {
 
   it("an ordinary feature can be changed in every way", () => {
     expect(editableFields(flag())).toEqual({ status: true, minPlan: true, limits: true });
+  });
+});
+
+describe("onForEveryone (public pages)", () => {
+  it("an On switch with no limits shows for every visitor", () => {
+    expect(onForEveryone(flag(), "en")).toBe(true);
+  });
+
+  it("Off and Beta never show on a public page", () => {
+    expect(onForEveryone(flag({ status: "off" }), "en")).toBe(false);
+    expect(onForEveryone(flag({ status: "beta" }), "en")).toBe(false);
+  });
+
+  it("a Pro feature, a slow rollout or a limit by role or country is not for everyone", () => {
+    expect(onForEveryone(flag({ minPlan: "pro" }), "en")).toBe(false);
+    expect(onForEveryone(flag({ rolloutPercent: 50 }), "en")).toBe(false);
+    expect(onForEveryone(flag({ roles: ["owner"] }), "en")).toBe(false);
+    expect(onForEveryone(flag({ countries: ["LK"] }), "en")).toBe(false);
+  });
+
+  it("a language limit shows the feature in those languages only", () => {
+    const sinhalaOnly = flag({ locales: ["si"] });
+    expect(onForEveryone(sinhalaOnly, "si")).toBe(true);
+    expect(onForEveryone(sinhalaOnly, "en")).toBe(false);
+  });
+
+  it("a core feature is always on", () => {
+    expect(onForEveryone(flag({ alwaysOn: true, status: "on", roles: ["owner"] }), "ta")).toBe(true);
   });
 });

@@ -117,45 +117,6 @@ export function MaintenanceSection({ initial }: { initial: AppSettings["maintena
   );
 }
 
-// -------------------------------------------------------------- feature flags
-
-const FEATURE_LABELS: Record<keyof AppSettings["features"], { label: string; hint: string }> = {
-  products: { label: "Products", hint: "Products and margins for shop owners" },
-  team: { label: "Team", hint: "Invite Staff and Viewers (Pro)" },
-  pdf: { label: "PDF reports", hint: "Download reports as PDF" },
-};
-
-/** Feature flags: screens that can be switched off for everyone. */
-export function FeaturesSection({ initial }: { initial: AppSettings["features"] }) {
-  const { save, busy } = useSaveSetting();
-  const [flags, setFlags] = useState(initial);
-  const idBase = useId();
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    await save("features", flags);
-  }
-
-  return (
-    <Panel title="Feature flags" description="Switch a feature off for every shop.">
-      <form onSubmit={submit} className="space-y-3">
-        {(Object.keys(FEATURE_LABELS) as (keyof typeof FEATURE_LABELS)[]).map((key) => (
-          <div key={key} className="flex min-h-11 items-center justify-between gap-4">
-            <div>
-              <Label htmlFor={`${idBase}-${key}`} className="text-base font-medium">
-                {FEATURE_LABELS[key].label}
-              </Label>
-              <p className="text-xs text-muted-foreground">{FEATURE_LABELS[key].hint}</p>
-            </div>
-            <Switch id={`${idBase}-${key}`} checked={flags[key]} onCheckedChange={(checked) => setFlags({ ...flags, [key]: checked })} />
-          </div>
-        ))}
-        <SaveButton busy={busy} />
-      </form>
-    </Panel>
-  );
-}
-
 // ------------------------------------------------------------------ pro limits
 
 /** Pro plan limits per shop (Part D3: up to 3 Staff and 2 Viewers). */

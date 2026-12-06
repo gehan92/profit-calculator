@@ -69,8 +69,3 @@ export function templatesFor(businessType: BusinessType | null, type?: CategoryT
 export function isDefaultKey(type: EntryCategoryType, key: string): boolean {
   return CATEGORY_TEMPLATES.some((template) => template.type === type && template.key === key);
 }
-
-/** Cost rows the profit calculator offers (Part D1), in display order. */
-export const PROFIT_CALCULATOR_COSTS = ["stock", "rent", "salary", "electricity", "transport", "other"] as const;
-
-export type ProfitCalculatorCost = (typeof PROFIT_CALCULATOR_COSTS)[number];

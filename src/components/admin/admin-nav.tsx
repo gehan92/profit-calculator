@@ -5,6 +5,7 @@ import {
   MessageSquareIcon,
   ScrollTextIcon,
   SettingsIcon,
+  ToggleRightIcon,
   UsersIcon,
   type LucideIcon,
 } from "lucide-react";
@@ -18,6 +19,7 @@ const ICONS: Record<string, LucideIcon> = {
   [adminRoutes.users]: UsersIcon,
   [adminRoutes.feedback]: MessageSquareIcon,
   [adminRoutes.audit]: ScrollTextIcon,
+  [adminRoutes.features]: ToggleRightIcon,
   [adminRoutes.settings]: SettingsIcon,
 };
 

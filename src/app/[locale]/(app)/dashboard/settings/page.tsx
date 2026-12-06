@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { LogoutForm } from "@/components/auth/logout-form";
+import { LowMarginForm } from "@/components/settings/low-margin-form";
 import { ExportCard } from "@/components/settings/export-card";
 import { SettingsCard } from "@/components/settings/settings-card";
 import { SettingsLink } from "@/components/settings/settings-link";
@@ -14,6 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { routing } from "@/i18n/routing";
 import { ACCOUNT_PATH } from "@/lib/account/tabs";
 import { requireDashboardPage } from "@/lib/auth/dashboard-access";
+import { isFeatureOn } from "@/lib/features";
 import { dashboardRoutes } from "@/lib/roles";
 
 export async function generateMetadata({
@@ -47,9 +49,10 @@ async function SettingsContent({ params }: Pick<PageProps<"/[locale]/dashboard/s
   if (!hasLocale(routing.locales, locale)) notFound();
 
   const { user, membership } = await requireDashboardPage(locale, dashboardRoutes.settings);
-  const [t, tAccount] = await Promise.all([
+  const [t, tAccount, lowMarginOn] = await Promise.all([
     getTranslations({ locale, namespace: "settings" }),
     getTranslations({ locale, namespace: "account" }),
+    isFeatureOn("low_margin_alert", locale),
   ]);
 
   return (
@@ -61,6 +64,12 @@ async function SettingsContent({ params }: Pick<PageProps<"/[locale]/dashboard/s
           initial={{ name: membership.business.name, currency: membership.business.currency }}
         />
       </SettingsCard>
+
+      {lowMarginOn && (
+        <SettingsCard id="low-margin" title={t("lowMarginTitle")} description={t("lowMarginBody")}>
+          <LowMarginForm initialPct={membership.business.low_margin_pct} />
+        </SettingsCard>
+      )}
 
       {/* The shop's own lists (Part D8, D9). */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

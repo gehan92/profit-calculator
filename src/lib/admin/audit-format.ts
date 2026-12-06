@@ -9,6 +9,7 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   "user.login_help": "Sent login help",
   "feedback.status": "Changed a feedback status",
   "settings.update": "Changed a setting",
+  "feature.update": "Changed a feature switch",
 };
 
 export function isAuditAction(value: unknown): value is AuditAction {
@@ -47,6 +48,8 @@ export function auditSummary(row: Pick<AuditRow, "action" | "details">): string 
   switch (row.action) {
     case "settings.update":
       return `${text(details.key) ?? "setting"}: ${show(details.from)} → ${show(details.to)}`;
+    case "feature.update":
+      return `${text(details.key) ?? "feature"}: ${show(details.from)} → ${show(details.to)}`;
     case "feedback.status":
       return `status → ${text(details.status) ?? "?"}`;
     default:

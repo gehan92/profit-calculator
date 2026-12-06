@@ -126,6 +126,7 @@ export type Database = {
           currency: string
           id: string
           locale: string
+          low_margin_pct: number
           name: string
           owner_id: string
           plan: string
@@ -136,6 +137,7 @@ export type Database = {
           currency?: string
           id?: string
           locale?: string
+          low_margin_pct?: number
           name?: string
           owner_id: string
           plan?: string
@@ -146,9 +148,37 @@ export type Database = {
           currency?: string
           id?: string
           locale?: string
+          low_margin_pct?: number
           name?: string
           owner_id?: string
           plan?: string
+        }
+        Relationships: []
+      }
+      calculator_templates: {
+        Row: {
+          active: boolean
+          calculator: string
+          cost_rows: string[]
+          key: string
+          sort: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          calculator?: string
+          cost_rows: string[]
+          key: string
+          sort?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          calculator?: string
+          cost_rows?: string[]
+          key?: string
+          sort?: number
+          updated_at?: string
         }
         Relationships: []
       }
@@ -870,6 +900,15 @@ export type Database = {
       is_admin: { Args: never; Returns: boolean }
       is_pro: { Args: { uid?: string }; Returns: boolean }
       is_team: { Args: never; Returns: boolean }
+      low_margin_products: {
+        Args: { b: string }
+        Returns: {
+          id: string
+          level: string
+          margin_pct: number
+          name: string
+        }[]
+      }
       mask_phone: { Args: { p_phone: string }; Returns: string }
       my_access_log: {
         Args: never

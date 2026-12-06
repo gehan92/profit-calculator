@@ -3,6 +3,7 @@ import {
   CalculatorGuide,
   CalculatorPage,
   calculatorMetadata,
+  isToolOn,
 } from "@/components/calculators/calculator-page";
 import { SellingPriceCalculator } from "@/components/calculators/selling-price-calculator";
 
@@ -10,7 +11,7 @@ export const generateMetadata = calculatorMetadata("price");
 
 /** /[locale]/selling-price-calculator (Part D1, Part F2). */
 export default async function SellingPriceCalculatorPage() {
-  const t = await getTranslations("calc.price");
+  const [t, showSlider] = await Promise.all([getTranslations("calc.price"), isToolOn("price_slider")]);
 
   return (
     <CalculatorPage
@@ -23,7 +24,7 @@ export default async function SellingPriceCalculatorPage() {
         />
       }
     >
-      <SellingPriceCalculator />
+      <SellingPriceCalculator showSlider={showSlider} />
     </CalculatorPage>
   );
 }

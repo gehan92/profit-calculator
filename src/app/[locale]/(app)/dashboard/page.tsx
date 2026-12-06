@@ -8,6 +8,7 @@ import { CurrencyProvider } from "@/components/currency-context";
 import { AddButtons } from "@/components/dashboard/add-buttons";
 import { GuestImportPrompt } from "@/components/dashboard/guest-import-prompt";
 import { NoAccessToast } from "@/components/dashboard/no-access-toast";
+import { LowMarginCard } from "@/components/dashboard/low-margin-card";
 import { OwnerHome } from "@/components/dashboard/owner-home";
 import { ShopCatalogProvider } from "@/components/shop-catalog-context";
 import { WelcomeBackToast } from "@/components/dashboard/welcome-back-toast";
@@ -19,6 +20,8 @@ import { NO_ACCESS_PARAM, requireDashboardPage } from "@/lib/auth/dashboard-acce
 import { WELCOME_BACK_PARAM } from "@/lib/auth/routes";
 import { addDays, utcIsoDate } from "@/lib/dates";
 import { EntryRepository } from "@/lib/entries/entry-repository";
+import { isFeatureOn } from "@/lib/features";
+import { ProductRepository } from "@/lib/products/product-repository";
 import { can, dashboardRoutes } from "@/lib/roles";
 import { loadShopCatalogOnce } from "@/lib/shop-catalog";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -65,12 +68,19 @@ async function HomeContent({ params, searchParams }: PageProps<"/[locale]/dashbo
   const query = await searchParams;
 
   let ownerHome = null;
+  let lowMarginCard = null;
   if (can(role, "seeTotals")) {
     const supabase = await createSupabaseServerClient();
-    const [entries, catalog] = await Promise.all([
+    const [entries, catalog, lowMarginOn] = await Promise.all([
       new EntryRepository(supabase).listSince(business.id, addDays(utcIsoDate(), -HOME_HISTORY_DAYS)),
       loadShopCatalogOnce(supabase, business.id),
+      isFeatureOn("low_margin_alert", locale),
     ]);
+    // One card when any product sells at a loss or under the shop's limit (D1.1). A failed lookup just hides it.
+    if (lowMarginOn) {
+      const lowMargin = await new ProductRepository(supabase).lowMargin(business.id).catch(() => []);
+      lowMarginCard = <LowMarginCard products={lowMargin} />;
+    }
     ownerHome = (
       <CurrencyProvider currency={business.currency}>
         <ShopCatalogProvider categories={catalog.categories} products={catalog.products}>
@@ -89,6 +99,8 @@ async function HomeContent({ params, searchParams }: PageProps<"/[locale]/dashbo
       {can(role, "importGuestEntries") && <GuestImportPrompt />}
 
       {ownerHome ?? <AddButtons />}
+
+      {lowMarginCard}
 
       <CalculatorsCard />
     </div>

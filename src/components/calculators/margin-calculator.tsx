@@ -1,13 +1,16 @@
 "use client";
 
+import { ArrowRightIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { z } from "zod";
 import { getCalculator } from "@/config/calculators";
+import { Link } from "@/i18n/navigation";
 import { absoluteUrl } from "@/config/site";
 import { parseAmount } from "@/lib/amount-input";
-import { margin } from "@/lib/calc";
+import { clampSliderPct, margin, sellingPrice } from "@/lib/calc";
 import { Money } from "@/lib/money";
 import { MoneyInput, NumberField } from "./number-field";
+import { PriceSlider } from "./price-slider";
 import { ResultActions } from "./result-actions";
 import { ResultCard } from "./result-card";
 import { useCalcFormat } from "./use-calc-format";
@@ -35,12 +38,22 @@ function readQuantity(value: string): number {
 
 // -------------------------------------------------------------- component
 
+interface MarginCalculatorProps {
+  /** The price slider is switched on (feature `price_slider`, D1.1). */
+  showSlider?: boolean;
+  /** The discount page is switched on (feature `discount_check`): show the link to it. */
+  showDiscountLink?: boolean;
+}
+
 /**
  * Margin calculator (Part D1).
  * Per item = Price − Cost. Margin % = (Price − Cost) ÷ Price × 100.
  * Markup % = (Price − Cost) ÷ Cost × 100. Total = Per item × Qty.
+ *
+ * With the price slider on, the slider shows the markup of the typed price and
+ * moving it types a new price (cost × (1 + markup)).
  */
-export function MarginCalculator() {
+export function MarginCalculator({ showSlider = false, showDiscountLink = false }: MarginCalculatorProps) {
   const t = useTranslations("calc.margin");
   const tUi = useTranslations("calcUi");
   const locale = useLocale();
@@ -70,6 +83,16 @@ export function MarginCalculator() {
           link: absoluteUrl(locale, getCalculator("margin").href),
         })
       : null;
+
+  // ---- price slider (D1.1): the slider is the markup of the price in the field
+  const canSlide = cost !== null && cost.cents > 0;
+  const sliderValue = canSlide && result?.markupPct != null ? clampSliderPct(result.markupPct) : 0;
+
+  function slideTo(pct: number) {
+    if (!cost) return;
+    const newPrice = Money.fromCents(sellingPrice(cost.cents, pct));
+    setForm((current) => ({ ...current, price: newPrice.toInputString() }));
+  }
 
   function update(field: keyof MarginForm) {
     return (value: string) => setForm((current) => ({ ...current, [field]: value }));
@@ -103,9 +126,30 @@ export function MarginCalculator() {
           hint={t("quantityHint")}
         />
 
+        {showSlider && (
+          <PriceSlider
+            id="markup-slider"
+            label={t("sliderLabel")}
+            value={sliderValue}
+            onValueChange={slideTo}
+            disabled={!canSlide}
+            hint={canSlide ? t("sliderHint") : t("sliderNeedsCost")}
+          />
+        )}
+
         <p className="rounded-xl bg-accent p-4 text-sm text-accent-foreground">
           {t("marginVsMarkup")}
         </p>
+
+        {showDiscountLink && (
+          <Link
+            href={getCalculator("discount").href}
+            className="inline-flex min-h-11 items-center gap-2 text-base font-medium text-primary hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          >
+            {t("discountLink")}
+            <ArrowRightIcon aria-hidden="true" className="size-4" />
+          </Link>
+        )}
       </section>
 
       <div className="lg:sticky lg:top-24">

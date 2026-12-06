@@ -1,6 +1,7 @@
 import { ArrowRightIcon } from "lucide-react";
-import { getTranslations } from "next-intl/server";
-import { CALCULATORS, type CalculatorId } from "@/config/calculators";
+import { getLocale, getTranslations } from "next-intl/server";
+import type { CalculatorId } from "@/config/calculators";
+import { getVisibleCalculators } from "@/config/calculators.server";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { CalculatorIcon } from "./calculator-icon";
@@ -11,8 +12,8 @@ interface CalculatorGridProps {
 }
 
 export async function CalculatorGrid({ exclude }: CalculatorGridProps) {
-  const t = await getTranslations("calc");
-  const calculators = CALCULATORS.filter((calculator) => calculator.id !== exclude);
+  const [t, locale] = await Promise.all([getTranslations("calc"), getLocale()]);
+  const calculators = (await getVisibleCalculators(locale)).filter((calculator) => calculator.id !== exclude);
 
   return (
     <ul

@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { PageHeader } from "@/components/admin/admin-ui";
 import {
   DefaultsSection,
-  FeaturesSection,
   MaintenanceSection,
   ProLimitsSection,
   SettingsStack,
@@ -17,8 +16,8 @@ export const metadata: Metadata = { title: "Settings" };
 
 /**
  * /admin/settings — website-wide switches (Part D4 Settings): maintenance
- * mode, feature flags, Pro limits, defaults for new shops and the support
- * WhatsApp number. Admin only; every change is checked on the server, saved
+ * mode, Pro limits, defaults for new shops and the support WhatsApp number
+ * (the feature switches have their own screen, /admin/features). Admin only; every change is checked on the server, saved
  * under the Admin's own login (Row Level Security allows only admins) and
  * written to the audit log with the old and new value.
  */
@@ -40,7 +39,6 @@ async function SettingsContent() {
       {/* `key` starts the forms fresh from the saved values after each save. */}
       <SettingsStack>
         <MaintenanceSection key={`m-${settings.maintenance.on}`} initial={settings.maintenance} />
-        <FeaturesSection key={`f-${JSON.stringify(settings.features)}`} initial={settings.features} />
         <ProLimitsSection key={`p-${JSON.stringify(settings.pro_limits)}`} initial={settings.pro_limits} />
         <DefaultsSection key={`d-${JSON.stringify(settings.defaults)}`} initial={settings.defaults} />
         <SupportNumberSection key={`s-${settings.support.whatsapp}`} initial={settings.support} />

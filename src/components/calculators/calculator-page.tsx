@@ -1,10 +1,12 @@
 import { LockKeyholeIcon } from "lucide-react";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { getCalculator, type CalculatorId } from "@/config/calculators";
 import { routing } from "@/i18n/routing";
+import { isPublicFeatureOn } from "@/lib/features/public-features";
 import { pageMetadata } from "@/lib/seo";
 import { CalculatorFaq } from "./calculator-faq";
 import { CalculatorGrid } from "./calculator-grid";
@@ -33,6 +35,20 @@ export function calculatorMetadata(id: CalculatorId) {
       siteName: t("common.appName"),
     });
   };
+}
+
+/**
+ * A calculator behind an admin switch (D1.1, D7) answers "404 not found" while the
+ * switch is not On for everybody. Call it first in the page file.
+ */
+export async function requireCalculatorOn(id: CalculatorId): Promise<void> {
+  const { feature } = getCalculator(id);
+  if (feature && !(await isPublicFeatureOn(feature, await getLocale()))) notFound();
+}
+
+/** True when a tool's switch is On for everybody in this page's language. */
+export async function isToolOn(feature: string): Promise<boolean> {
+  return isPublicFeatureOn(feature, await getLocale());
 }
 
 interface CalculatorPageProps {

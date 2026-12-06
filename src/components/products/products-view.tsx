@@ -1,12 +1,13 @@
 "use client";
 
 import { PackageIcon, PlusIcon, SearchIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { SegmentedControl } from "@/components/calculators/segmented-control";
 import { useCalcFormat } from "@/components/calculators/use-calc-format";
 import { useProducts } from "@/components/shop-catalog-context";
 import { Button } from "@/components/ui/button";
+import { marginAlert } from "@/lib/calc";
 import {
   FREE_PRODUCT_LIMIT,
   groupByCompany,
@@ -24,6 +25,11 @@ interface ProductsViewProps {
   companyNames: readonly string[];
   /** Pro has no limit on active products; Free stops at 20. */
   isPro: boolean;
+  /**
+   * The shop's low-margin limit in % while the low-margin alert (D1.1) is on: rows show
+   * "Low 4.0%" or "Loss −25.0%". `null` = the alert is off and rows keep the plain margin badge.
+   */
+  lowMarginLimit: number | null;
 }
 
 /** Show the search box once the list is long enough to need it. */
@@ -36,7 +42,7 @@ const SEARCH_FROM = 8;
  * 20-product limit shown only when it matters (the upgrade message appears at
  * the limit, never before).
  */
-export function ProductsView({ companyNames, isPro }: ProductsViewProps) {
+export function ProductsView({ companyNames, isPro, lowMarginLimit }: ProductsViewProps) {
   const t = useTranslations("products");
   const products = useProducts();
   const [kind, setKind] = useState<ProductKind>("own");
@@ -123,7 +129,7 @@ export function ProductsView({ companyNames, isPro }: ProductsViewProps) {
               <ul className="space-y-2">
                 {items.map((product) => (
                   <li key={product.id}>
-                    <ProductRow product={product} onSelect={() => setEditing(product)} />
+                    <ProductRow product={product} lowMarginLimit={lowMarginLimit} onSelect={() => setEditing(product)} />
                   </li>
                 ))}
               </ul>
@@ -156,14 +162,35 @@ const HEALTH_CLASS: Record<MarginHealth, string> = {
   unknown: "bg-muted text-muted-foreground",
 };
 
-function ProductRow({ product, onSelect }: { product: Product; onSelect: () => void }) {
+function ProductRow({
+  product,
+  lowMarginLimit,
+  onSelect,
+}: {
+  product: Product;
+  lowMarginLimit: number | null;
+  onSelect: () => void;
+}) {
   const t = useTranslations("products");
   const tUnits = useTranslations("units");
+  const format = useFormatter();
   const { money, percent } = useCalcFormat();
 
-  const health = marginHealth(product);
+  let health = marginHealth(product);
   const { marginPct } = productMargin(product);
-  const badgeText = health === "unknown" ? t("noPrice") : health === "loss" ? t("loss") : t("margin", { percent: percent(marginPct ?? 0) });
+  let badgeText = health === "unknown" ? t("noPrice") : health === "loss" ? t("loss") : t("margin", { percent: percent(marginPct ?? 0) });
+
+  // The low-margin alert (D1.1) uses the shop's own limit instead of the fixed 10%.
+  if (lowMarginLimit !== null && health !== "unknown") {
+    const alert = marginAlert(product.costCents, product.priceCents, lowMarginLimit);
+    if (alert) {
+      const pct = format.number(alert.marginPct / 100, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      health = alert.level === "loss" ? "loss" : "thin";
+      badgeText = t(alert.level === "loss" ? "lossBadge" : "lowBadge", { percent: pct });
+    } else {
+      health = "good";
+    }
+  }
   const badgeClass = cn("money rounded-full px-2.5 py-1 text-xs font-semibold sm:text-sm", HEALTH_CLASS[health]);
 
   return (

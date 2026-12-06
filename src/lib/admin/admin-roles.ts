@@ -18,6 +18,8 @@ export const adminRoutes = {
   feedback: "/admin/feedback",
   audit: "/admin/audit",
   settings: "/admin/settings",
+  /** The feature switches: Off, Beta or On for each feature (spec D7). */
+  features: "/admin/features",
   /** Two-step login: the one page open before the code step is done (see mfa.ts). */
   security: "/admin/security",
 } as const;
@@ -63,7 +65,7 @@ function permissionForPath(path: string): AdminPermission | null {
   if (clean === adminRoutes.users || clean.startsWith(`${adminRoutes.users}/`)) return "viewUsers";
   if (clean === adminRoutes.feedback) return "viewFeedback";
   if (clean === adminRoutes.audit) return "viewAudit";
-  if (clean === adminRoutes.settings) return "changeSettings";
+  if (clean === adminRoutes.settings || clean === adminRoutes.features) return "changeSettings";
   if (clean === adminRoutes.security) return "manageSecurity";
   return null;
 }
@@ -100,6 +102,7 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
   { href: adminRoutes.users, label: "Users", permission: "viewUsers" },
   { href: adminRoutes.feedback, label: "Feedback", permission: "viewFeedback" },
   { href: adminRoutes.audit, label: "Audit log", permission: "viewAudit" },
+  { href: adminRoutes.features, label: "Features", permission: "changeSettings" },
   { href: adminRoutes.settings, label: "Settings", permission: "changeSettings" },
   { href: adminRoutes.security, label: "Security", permission: "manageSecurity" },
 ];

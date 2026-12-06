@@ -12,6 +12,7 @@ export const AUDIT_ACTIONS = [
   "user.login_help",
   "feedback.status",
   "settings.update",
+  "feature.update",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

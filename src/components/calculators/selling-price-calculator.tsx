@@ -5,9 +5,10 @@ import { z } from "zod";
 import { getCalculator } from "@/config/calculators";
 import { absoluteUrl } from "@/config/site";
 import { parseAmount } from "@/lib/amount-input";
-import { margin, sellingPrice, type PriceMode, type RoundTo } from "@/lib/calc";
+import { clampSliderPct, margin, sellingPrice, type PriceMode, type RoundTo } from "@/lib/calc";
 import { Money } from "@/lib/money";
 import { MoneyInput, NumberField } from "./number-field";
+import { PriceSlider } from "./price-slider";
 import { ResultActions } from "./result-actions";
 import { ResultCard, type ResultDetail } from "./result-card";
 import { SegmentedControl } from "./segmented-control";
@@ -36,12 +37,19 @@ const STORAGE_KEY = "calc:price:v1";
 
 // -------------------------------------------------------------- component
 
+interface SellingPriceCalculatorProps {
+  /** The price slider is switched on (feature `price_slider`, D1.1). */
+  showSlider?: boolean;
+}
+
 /**
  * Selling price calculator (Part D1).
  * Markup: Price = Cost × (1 + p ÷ 100). Margin: Price = Cost ÷ (1 − p ÷ 100), p < 100.
  * Optional rounding up to the next Rs 5 or Rs 10.
+ *
+ * With the price slider on (markup mode), the slider moves the % in the field.
  */
-export function SellingPriceCalculator() {
+export function SellingPriceCalculator({ showSlider = false }: SellingPriceCalculatorProps) {
   const t = useTranslations("calc.price");
   const tUi = useTranslations("calcUi");
   const locale = useLocale();
@@ -129,6 +137,16 @@ export function SellingPriceCalculator() {
           invalid={marginTooHigh}
           hint={marginTooHigh ? t("marginTooHigh") : undefined}
         />
+
+        {showSlider && form.mode === "markup" && (
+          <PriceSlider
+            id="markup-slider"
+            label={t("sliderLabel")}
+            value={clampSliderPct(pct ?? 0)}
+            onValueChange={(next) => setForm((current) => ({ ...current, pct: String(next) }))}
+            hint={t("sliderHint")}
+          />
+        )}
 
         <SegmentedControl
           name="price-mode"

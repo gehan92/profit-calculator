@@ -131,3 +131,146 @@ export function breakEven(
   const monthly = Math.round(fixedCents / (marginPct / 100));
   return { monthlyCents: monthly, dailyCents: Math.round(monthly / openDays) };
 }
+
+// ------------------------------------------------------------ price slider
+
+/** The price slider moves the markup from 0% to 200% in 1% steps (D1.1). */
+export const SLIDER_MIN_PCT = 0;
+export const SLIDER_MAX_PCT = 200;
+export const SLIDER_STEP_PCT = 1;
+
+/** Keeps a typed or dragged number inside the slider's range, in whole percents. */
+export function clampSliderPct(pct: number): number {
+  if (!Number.isFinite(pct)) return SLIDER_MIN_PCT;
+  return Math.min(SLIDER_MAX_PCT, Math.max(SLIDER_MIN_PCT, Math.round(pct)));
+}
+
+// ---------------------------------------------------------------- discount
+
+export interface DiscountResult {
+  /** Price × (1 − discount ÷ 100), whole cents. */
+  newPriceCents: number;
+  /** Profit per item at the full price. */
+  profitBeforeCents: number;
+  /** Profit per item at the discounted price (negative when it is below cost). */
+  profitAfterCents: number;
+  /** Profit after × quantity. */
+  totalProfitAfterCents: number;
+  /** Profit after ÷ new price × 100. `null` when the new price is 0. */
+  marginAfterPct: number | null;
+  /** The discounted price is below the cost: show "Loss", never a sales target. */
+  isLoss: boolean;
+  /**
+   * How many more items you must sell, in %, to keep the same total profit:
+   * (profit before ÷ profit after − 1) × 100. `null` when it makes no sense:
+   * the discount leaves no profit (loss or zero), or there was no profit to keep.
+   */
+  extraSalesPct: number | null;
+}
+
+/**
+ * "What if I give a discount?" (D1.1).
+ * The discount is clamped to 0–100%; a discount of 100% gives the item away.
+ */
+export function discountImpact(
+  costCents: number,
+  priceCents: number,
+  discountPct: number,
+  qty = 1,
+): DiscountResult {
+  const discount = Math.min(100, Math.max(0, discountPct));
+  const newPrice = Math.round(priceCents * (1 - discount / 100));
+  const before = priceCents - costCents;
+  const after = newPrice - costCents;
+
+  return {
+    newPriceCents: newPrice,
+    profitBeforeCents: before,
+    profitAfterCents: after,
+    totalProfitAfterCents: after * qty,
+    marginAfterPct: newPrice > 0 ? (after / newPrice) * 100 : null,
+    isLoss: after < 0,
+    extraSalesPct: before > 0 && after > 0 ? (before / after - 1) * 100 : null,
+  };
+}
+
+// --------------------------------------------------------------------- VAT
+
+export interface VatSplit {
+  /** The price without VAT. */
+  netCents: number;
+  /** The VAT part. Always gross − net, so the two add up exactly. */
+  vatCents: number;
+  /** The price with VAT. */
+  grossCents: number;
+}
+
+/** Price without VAT → price with VAT. */
+export function addVat(netCents: number, vatPct: number): VatSplit {
+  const gross = Math.round(netCents * (1 + vatPct / 100));
+  return { netCents, vatCents: gross - netCents, grossCents: gross };
+}
+
+/** Price with VAT → price without VAT: Net = Price ÷ (1 + VAT ÷ 100). */
+export function removeVat(grossCents: number, vatPct: number): VatSplit {
+  const net = Math.round(grossCents / (1 + vatPct / 100));
+  return { netCents: net, vatCents: grossCents - net, grossCents };
+}
+
+export interface MarginWithVatResult extends VatSplit {
+  /** Net price − cost, per item. VAT is never counted as profit. */
+  profitCents: number;
+  /** Profit ÷ net price × 100. `null` when the net price is 0. */
+  marginPct: number | null;
+  /** Profit ÷ cost × 100. `null` when the cost is 0. */
+  markupPct: number | null;
+}
+
+/**
+ * Margin when VAT is involved (D1.1). The cost is without VAT. The margin is
+ * worked out on the net price, because the VAT belongs to the tax office.
+ */
+export function marginWithVat(
+  costCents: number,
+  priceCents: number,
+  vatPct: number,
+  priceIncludesVat: boolean,
+): MarginWithVatResult {
+  const split = priceIncludesVat ? removeVat(priceCents, vatPct) : addVat(priceCents, vatPct);
+  const result = margin(costCents, split.netCents);
+  return {
+    ...split,
+    profitCents: result.perItemCents,
+    marginPct: result.marginPct,
+    markupPct: result.markupPct,
+  };
+}
+
+// ------------------------------------------------------------ low-margin alert
+
+/** A shop's own limit for "low" starts at 10% (D1.1). */
+export const DEFAULT_LOW_MARGIN_PCT = 10;
+
+export type MarginAlertLevel = "loss" | "low";
+
+export interface MarginAlert {
+  level: MarginAlertLevel;
+  /** (Price − Cost) ÷ Price × 100; negative for a loss. */
+  marginPct: number;
+}
+
+/**
+ * Red "Loss" when the price is below the cost, amber "Low" when the margin is
+ * under the shop's limit, `null` when all is well. A product with no price has
+ * nothing to judge. Same rule as the database function `low_margin_products()`.
+ */
+export function marginAlert(
+  costCents: number,
+  priceCents: number,
+  limitPct: number = DEFAULT_LOW_MARGIN_PCT,
+): MarginAlert | null {
+  if (priceCents <= 0) return null;
+  const marginPct = ((priceCents - costCents) / priceCents) * 100;
+  if (priceCents < costCents) return { level: "loss", marginPct };
+  return marginPct < limitPct ? { level: "low", marginPct } : null;
+}

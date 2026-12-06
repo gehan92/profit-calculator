@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Tables } from "@/lib/supabase/types";
+import { toLowMarginProduct, type LowMarginProduct } from "./low-margin";
 import type { Product, ProductFields, ProductKind, ProductUnit } from "./product";
 
 /** Thrown when Supabase refuses or fails a products query. */
@@ -111,5 +112,12 @@ export class ProductRepository {
     const { data, error } = await this.db.rpc("my_company_names", { b: businessId });
     if (error) throw new ProductQueryError("load the company names", error);
     return data ?? [];
+  }
+
+  /** Products at a loss or under the shop's low-margin limit, worst first (D1.1). Owner and Viewer only: it uses costs. */
+  async lowMargin(businessId: string): Promise<LowMarginProduct[]> {
+    const { data, error } = await this.db.rpc("low_margin_products", { b: businessId });
+    if (error) throw new ProductQueryError("load the low-margin products", error);
+    return (data ?? []).map(toLowMarginProduct);
   }
 }

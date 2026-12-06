@@ -1,12 +1,13 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { FeedbackLink } from "@/components/feedback/feedback-link";
-import { CALCULATORS } from "@/config/calculators";
+import { getVisibleCalculators } from "@/config/calculators.server";
 import { publicRoutes } from "@/config/site";
 import { Link } from "@/i18n/navigation";
 import { Logo } from "./logo";
 
 export async function SiteFooter() {
-  const t = await getTranslations();
+  const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
+  const calculators = await getVisibleCalculators(locale);
 
   const companyLinks = [
     { href: publicRoutes.about, label: t("footer.about") },
@@ -23,7 +24,7 @@ export async function SiteFooter() {
         </div>
 
         <FooterColumn title={t("nav.calculators")}>
-          {CALCULATORS.map((calculator) => (
+          {calculators.map((calculator) => (
             <FooterLink key={calculator.id} href={calculator.href}>
               {t(`calc.${calculator.id}.name`)}
             </FooterLink>

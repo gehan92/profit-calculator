@@ -8,7 +8,7 @@ import type { Database, Tables } from "@/lib/supabase/types";
 /** The shop fields pages need. */
 export type Business = Pick<
   Tables<"businesses">,
-  "id" | "name" | "currency" | "locale" | "plan" | "business_type"
+  "id" | "name" | "currency" | "locale" | "plan" | "business_type" | "low_margin_pct"
 >;
 
 export interface Membership {
@@ -24,7 +24,7 @@ export class BusinessQueryError extends Error {
   }
 }
 
-const BUSINESS_COLUMNS = "id, name, currency, locale, plan, business_type" as const;
+const BUSINESS_COLUMNS = "id, name, currency, locale, plan, business_type, low_margin_pct" as const;
 
 /** What the Settings screen changes about a shop (Part D2 Settings). */
 export interface ShopSettings {
@@ -107,6 +107,21 @@ export class BusinessRepository {
     if (data.length === 0) {
       throw new BusinessQueryError("save the shop settings", { message: "not the owner" });
     }
+  }
+
+  /**
+   * Settings → low-margin limit (D1.1): products under this margin % get an amber "Low"
+   * badge. From 0 to under 100 (a database rule too). RLS allows this only for the Owner.
+   */
+  async setLowMarginLimit(businessId: string, pct: number): Promise<void> {
+    const { data, error } = await this.db
+      .from("businesses")
+      .update({ low_margin_pct: pct })
+      .eq("id", businessId)
+      .select("id");
+
+    if (error) throw new BusinessQueryError("save the low-margin limit", error);
+    if (data.length === 0) throw new BusinessQueryError("save the low-margin limit", { message: "not the owner" });
   }
 
   /**

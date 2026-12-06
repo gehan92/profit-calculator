@@ -5,7 +5,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { InstallPrompt } from "@/components/pwa/install-prompt";
 import { OfflinePages } from "@/components/pwa/offline-pages";
-import { CALCULATORS } from "@/config/calculators";
+import { getVisibleCalculators } from "@/config/calculators.server";
 import { routing } from "@/i18n/routing";
 import { publicRoutes } from "@/config/site";
 
@@ -16,9 +16,10 @@ export default async function PublicLayout({ children, params }: LayoutProps<"/[
   const t = await getTranslations("common");
 
   // Saved for offline use soon after the first page loads: "works offline after the first visit" (Part D1).
+  const calculators = await getVisibleCalculators(locale);
   const offlineUrls = [
     `/${locale}`,
-    ...CALCULATORS.map((calculator) => `/${locale}${calculator.href}`),
+    ...calculators.map((calculator) => `/${locale}${calculator.href}`),
     `/${locale}${publicRoutes.tryMyBusiness}`,
   ];
 

@@ -18,6 +18,12 @@ export type FeaturePlan = (typeof FEATURE_PLANS)[number];
 
 /** The language codes the database accepts (migration 0005); only some are switched on for the website. */
 export const FEATURE_LOCALES = ["en", "si", "ta", "en-GB", "hi", "zh", "es", "fr", "de", "ru", "uk"] as const;
+export type FeatureLocale = (typeof FEATURE_LOCALES)[number];
+
+/** True when `code` is one of the language codes a switch may be limited to. */
+export function isFeatureLocale(code: string): code is FeatureLocale {
+  return (FEATURE_LOCALES as readonly string[]).includes(code);
+}
 
 /** One row of `feature_flags`. `null` for roles, languages and countries means "all". */
 export interface FeatureFlag {
@@ -77,6 +83,25 @@ export function resolveFeatures(
     if (enabled.has(flag.key) && allowedHere(flag, context)) on.add(flag.key);
   }
   return on;
+}
+
+/**
+ * Whether a feature is on for **every visitor** of a public page (the calculators).
+ * Those pages are the same for everybody and are remembered by the server, so they
+ * cannot know who is looking: only a plain "On, for everyone" counts. A Beta
+ * switch (chosen testers), a Pro feature, a rollout under 100%, or a limit by
+ * role or country does not show on a public page.
+ */
+export function onForEveryone(flag: FeatureFlag, locale: string): boolean {
+  if (flag.alwaysOn) return true;
+  return (
+    flag.status === "on" &&
+    flag.minPlan === "free" &&
+    flag.rolloutPercent === 100 &&
+    flag.roles === null &&
+    flag.countries === null &&
+    (flag.locales === null || flag.locales.includes(locale))
+  );
 }
 
 // ---------------------------------------------------------------- editing a switch

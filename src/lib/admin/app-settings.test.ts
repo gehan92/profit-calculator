@@ -8,10 +8,9 @@ describe("setting rules", () => {
     }
   });
 
-  it("maintenance and features need real true/false values, and nothing extra", () => {
+  it("maintenance needs a real true/false value, and nothing extra", () => {
     expect(settingSchemas.maintenance.safeParse({ on: "yes" }).success).toBe(false);
     expect(settingSchemas.maintenance.safeParse({ on: true, note: "x" }).success).toBe(false);
-    expect(settingSchemas.features.safeParse({ products: true, team: false }).success).toBe(false);
   });
 
   it("Pro limits are whole numbers from 0 to 50", () => {
@@ -57,13 +56,13 @@ describe("parseSettings", () => {
     expect(settings.maintenance).toEqual({ on: true });
     expect(settings.pro_limits).toEqual({ staff: 5, viewers: 1 });
     expect(settings.support.whatsapp).toBe("+94771234567");
-    expect(settings.features).toEqual(DEFAULT_SETTINGS.features);
+    expect(settings.defaults).toEqual(DEFAULT_SETTINGS.defaults);
   });
 
   it("falls back to the default for a missing, broken or unknown row", () => {
     const settings = parseSettings([
       { key: "maintenance", value: "on" },
-      { key: "features", value: null },
+      { key: "features", value: { products: true } },
       { key: "something_else", value: { a: 1 } },
     ]);
     expect(settings).toEqual(DEFAULT_SETTINGS);
@@ -71,16 +70,17 @@ describe("parseSettings", () => {
 
   it("never changes the shared defaults", () => {
     const settings = parseSettings([{ key: "maintenance", value: { on: true } }]);
-    settings.features.products = false;
+    settings.pro_limits.staff = 99;
     expect(DEFAULT_SETTINGS.maintenance.on).toBe(false);
-    expect(DEFAULT_SETTINGS.features.products).toBe(true);
+    expect(DEFAULT_SETTINGS.pro_limits.staff).toBe(3);
   });
 });
 
 describe("isSettingKey", () => {
-  it("knows the five settings", () => {
-    expect(SETTING_KEYS).toHaveLength(5);
+  it("knows the four settings, and no longer the old features one", () => {
+    expect(SETTING_KEYS).toHaveLength(4);
     expect(isSettingKey("maintenance")).toBe(true);
+    expect(isSettingKey("features")).toBe(false);
     expect(isSettingKey("__proto__")).toBe(false);
     expect(isSettingKey(7)).toBe(false);
   });

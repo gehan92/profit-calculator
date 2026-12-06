@@ -55,6 +55,7 @@ describe("canOpenAdminPath: the Part F2 routes table", () => {
     expect(canOpenAdminPath("support", "/admin/usersX")).toBe(false);
     expect(canOpenAdminPath("support", "/admin/feedback/extra")).toBe(false);
     expect(canOpenAdminPath("support", "/admin/settings")).toBe(false);
+    expect(canOpenAdminPath("support", "/admin/features")).toBe(false);
   });
 });
 
@@ -66,7 +67,7 @@ describe("landing and menu", () => {
 
   it("builds each role's sidebar from the permissions", () => {
     const menu = (role: PlatformRole) => ADMIN_NAV.filter((item) => canAdmin(role, item.permission)).map((item) => item.label);
-    expect(menu("admin")).toEqual(["Dashboard", "Users", "Feedback", "Audit log", "Settings", "Security"]);
+    expect(menu("admin")).toEqual(["Dashboard", "Users", "Feedback", "Audit log", "Features", "Settings", "Security"]);
     expect(menu("support")).toEqual(["Users", "Feedback", "Security"]);
     expect(menu("user")).toEqual([]);
   });
