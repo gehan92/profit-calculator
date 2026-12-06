@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Tables } from "@/lib/supabase/types";
 import { toLowMarginProduct, type LowMarginProduct } from "./low-margin";
+import { isLooseUnit } from "@/lib/stock/stock";
 import type { Product, ProductFields, ProductKind, ProductUnit } from "./product";
 
 /** Thrown when Supabase refuses or fails a products query. */
@@ -27,10 +28,25 @@ export class ProductQueryError extends Error {
   }
 }
 
-const COLUMNS = "id, name, kind, company_name, unit, cost_cents, price_cents, barcode, notes, archived" as const;
+const COLUMNS =
+  "id, name, kind, company_name, unit, cost_cents, price_cents, barcode, notes, archived, track_stock, pack_size, loose_unit, loose_price_cents, low_stock_level" as const;
 type Row = Pick<
   Tables<"products">,
-  "id" | "name" | "kind" | "company_name" | "unit" | "cost_cents" | "price_cents" | "barcode" | "notes" | "archived"
+  | "id"
+  | "name"
+  | "kind"
+  | "company_name"
+  | "unit"
+  | "cost_cents"
+  | "price_cents"
+  | "barcode"
+  | "notes"
+  | "archived"
+  | "track_stock"
+  | "pack_size"
+  | "loose_unit"
+  | "loose_price_cents"
+  | "low_stock_level"
 >;
 
 function toProduct(row: Row): Product {
@@ -45,6 +61,11 @@ function toProduct(row: Row): Product {
     barcode: row.barcode,
     notes: row.notes,
     archived: row.archived,
+    trackStock: row.track_stock,
+    packSize: row.pack_size === null ? null : Number(row.pack_size),
+    looseUnit: isLooseUnit(row.loose_unit) ? row.loose_unit : null,
+    loosePriceCents: row.loose_price_cents === null ? null : Number(row.loose_price_cents),
+    lowStockLevel: row.low_stock_level === null ? null : Number(row.low_stock_level),
   };
 }
 
@@ -58,6 +79,10 @@ function toValues(fields: ProductFields) {
     price_cents: fields.priceCents,
     barcode: fields.barcode,
     notes: fields.notes,
+    pack_size: fields.packSize,
+    loose_unit: fields.looseUnit,
+    loose_price_cents: fields.loosePriceCents,
+    low_stock_level: fields.lowStockLevel,
   };
 }
 

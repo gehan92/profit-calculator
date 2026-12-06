@@ -1,5 +1,6 @@
 import { monthOf, type IsoDate } from "@/lib/dates";
 import type { EntryFields, EntryType } from "./entry";
+import { stockCostsOfDay, stockCostsOfMonth, sumStockCosts, type StockCostDay } from "./stock-costs";
 
 /**
  * Decides which expenses are hidden costs. The shop's `CategoryCatalog` is
@@ -21,6 +22,11 @@ export interface HiddenCostRule {
  *   cost is subtracted once, never twice.
  *
  * Together, expenses + hidden costs are every expense entry: nothing is lost.
+ *
+ * A shop that keeps stock is the one exception (spec D11): the money paid for a
+ * delivery or to a supplier is cash out but not a cost, so those entries are left
+ * out, and the cost of the goods SOLD and the stock LOST come in as `StockCostDay`s
+ * instead (cost of goods sold is an expense, stock lost is a hidden cost).
  */
 export interface Totals {
   incomeCents: number;
@@ -32,7 +38,13 @@ export interface Totals {
 }
 
 /** The fields that decide a total. */
-export type TotalEntry = Pick<EntryFields, "type" | "category" | "amountCents">;
+export type TotalEntry = Pick<EntryFields, "type" | "category" | "amountCents"> & {
+  /**
+   * Money paid for stock (a delivery or a supplier payment): cash going out, but not a
+   * cost until the goods are sold. It is still a record, so it is counted, not added up.
+   */
+  stockPayment?: boolean;
+};
 
 /** The fields a book needs from an entry; works for local and database entries alike. */
 export type BookEntry = TotalEntry &
@@ -56,9 +68,14 @@ export interface DayGroup<Entry extends BookEntry> {
  * Used by guest mode and by the Owner screens.
  */
 export class EntryBook<Entry extends BookEntry> {
+  /**
+   * @param stockCosts The cost of the stock sold and lost, day by day, for the days these
+   *   entries cover. Leave out for a shop that does not keep stock (and for guests).
+   */
   constructor(
     private readonly entries: readonly Entry[],
     private readonly rule: HiddenCostRule,
+    private readonly stockCosts: readonly StockCostDay[] = [],
   ) {}
 
   get size(): number {
@@ -67,15 +84,20 @@ export class EntryBook<Entry extends BookEntry> {
 
   /** Totals for one day, e.g. today. */
   forDay(date: IsoDate): Totals {
-    return EntryBook.total(this.entries.filter((entry) => entry.entryDate === date), this.rule);
+    return EntryBook.total(this.entries.filter((entry) => entry.entryDate === date), this.rule, stockCostsOfDay(this.stockCosts, date));
   }
 
   /** Totals for one month, e.g. "2026-11". */
   forMonth(month: string): Totals {
-    return EntryBook.total(this.entries.filter((entry) => monthOf(entry.entryDate) === month), this.rule);
+    return EntryBook.total(this.entries.filter((entry) => monthOf(entry.entryDate) === month), this.rule, stockCostsOfMonth(this.stockCosts, month));
   }
 
-  /** Every day that has entries, newest day first. */
+  /** Totals for everything in the book. */
+  totalAll(): Totals {
+    return EntryBook.total(this.entries, this.rule, this.stockCosts);
+  }
+
+  /** Every day that has entries or stock costs, newest day first. */
   days(): DayGroup<Entry>[] {
     const byDate = new Map<IsoDate, Entry[]>();
     for (const entry of this.entries) {
@@ -84,21 +106,32 @@ export class EntryBook<Entry extends BookEntry> {
       else byDate.set(entry.entryDate, [entry]);
     }
 
-    return [...byDate.entries()]
-      .sort(([a], [b]) => (a < b ? 1 : a > b ? -1 : 0))
-      .map(([date, entries]) => ({
-        date,
-        totals: EntryBook.total(entries, this.rule),
-        entries: entries.toSorted((a, b) => (a.createdAt < b.createdAt ? 1 : -1)),
-      }));
+    // A day with only a stock cost (stock counted, nothing sold) is still a day of the book.
+    const dates = new Set<IsoDate>([...byDate.keys(), ...this.stockCosts.map((day) => day.date)]);
+    return [...dates]
+      .sort((a, b) => (a < b ? 1 : a > b ? -1 : 0))
+      .map((date) => {
+        const entries = byDate.get(date) ?? [];
+        return {
+          date,
+          totals: EntryBook.total(entries, this.rule, stockCostsOfDay(this.stockCosts, date)),
+          entries: entries.toSorted((a, b) => (a.createdAt < b.createdAt ? 1 : -1)),
+        };
+      });
   }
 
-  /** Adds up entries. The rule says which expenses are hidden costs. */
-  static total(entries: readonly TotalEntry[], rule: HiddenCostRule): Totals {
+  /**
+   * Adds up entries. The rule says which expenses are hidden costs. `stockCosts` are the
+   * days' cost of goods sold (an expense) and stock lost (a hidden cost), for a shop that keeps stock.
+   */
+  static total(entries: readonly TotalEntry[], rule: HiddenCostRule, stockCosts: readonly StockCostDay[] = []): Totals {
+    const stock = sumStockCosts(stockCosts);
     let incomeCents = 0;
-    let expenseCents = 0;
-    let hiddenCostCents = 0;
+    let expenseCents = stock.costOfSalesCents;
+    let hiddenCostCents = stock.lossCents;
     for (const entry of entries) {
+      // Paid for stock: cash out, but the cost comes in when the goods are sold.
+      if (entry.stockPayment) continue;
       if (entry.type === "income") incomeCents += entry.amountCents;
       else if (rule.isHiddenCost(entry.category, entry.type)) hiddenCostCents += entry.amountCents;
       else expenseCents += entry.amountCents;

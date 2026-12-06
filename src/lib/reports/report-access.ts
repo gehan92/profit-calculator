@@ -6,6 +6,8 @@ import type { AppLocale } from "@/i18n/config";
 import { requireReportsPage, type DashboardContext } from "@/lib/auth/dashboard-access";
 import { FeatureRepository } from "@/lib/features/feature-repository";
 import type { MemberRole } from "@/lib/roles";
+import { parseStockChoices } from "@/lib/stock/stock-settings";
+import { resolveStockAccess } from "@/lib/stock/stock-switches";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/types";
 import { kindFromSlug, type ReportKind } from "./report-kinds";
@@ -22,12 +24,19 @@ export async function loadReportSwitches(
   input: { businessId: string; role: MemberRole; locale: AppLocale },
 ): Promise<ReportSwitches> {
   const features = new FeatureRepository(db);
-  const [enabledKeys, flags, shopTier] = await Promise.all([
+  const [enabledKeys, flags, shopTier, shop] = await Promise.all([
     features.enabledKeys(),
     features.list(),
     new ReportRepository(db).shopTier(input.businessId),
+    new ReportRepository(db).stockSettings(input.businessId),
   ]);
-  return resolveReportSwitches({ enabledKeys, flags, context: { role: input.role, locale: input.locale }, shopTier });
+  const switchInput = { enabledKeys, flags, context: { role: input.role, locale: input.locale }, shopTier };
+  // The stock reports also need a shop that keeps stock (its business type and its own Stock settings).
+  const stockReports = resolveStockAccess(
+    { ...switchInput, businessType: shop.businessType, choices: parseStockChoices(shop.stockSettings) },
+    input.role,
+  ).reports;
+  return resolveReportSwitches({ ...switchInput, stockReports });
 }
 
 /** The same, for a page: one answer per request, shared by the hub and the report. */

@@ -1,4 +1,4 @@
-import { isIsoDate, monthOf, type IsoDate } from "@/lib/dates";
+import { addDays, isIsoDate, monthOf, type IsoDate } from "@/lib/dates";
 import {
   isWholeMonth,
   lastFullMonths,
@@ -10,13 +10,24 @@ import {
   taxYearOf,
   type Period,
 } from "@/lib/report-periods";
+import { parseHistoryFilters } from "@/lib/stock/history-filters";
 import { BANK_MONTHS, bankPeriod, COMPARE_MODES, type BankMonths, type CompareMode } from "./pro-report-model";
 import type { ReportKind } from "./report-kinds";
+import {
+  DEFAULT_EXPIRY_DAYS,
+  DEFAULT_SLOW_DAYS,
+  NO_STOCK_FILTERS,
+  STOCK_DAYS,
+  stockDaysOf,
+  type StockDays,
+  type StockFilters,
+} from "./stock-report-model";
 
 /**
  * Which report and which period a page was asked for, read from the address
  * (`?date=2026-11-14`, `?month=2026-11`, `?from=…&to=…`, `?months=12`, `?year=2026`,
- * `?compare=before`). A report address can
+ * `?compare=before`, and for the stock reports `?days=60` and the history filters
+ * `?kind=sale&product=…`). A report address can
  * be shared, bookmarked or opened by the PDF maker, so anything odd falls back
  * to a safe default instead of an error.
  */
@@ -44,6 +55,10 @@ export interface ReportRequest {
   months: BankMonths;
   /** For the Year-end report: the calendar year the tax year starts in (2026 for 2026/27). */
   year: number;
+  /** For the slow-moving and expiry reports: how many days (30, 60 or 90). */
+  days: StockDays;
+  /** For the Stock movement report: the filters of the history screen. */
+  filters: StockFilters;
 }
 
 /** What the shop says about its tax year (Settings → Report details). */
@@ -70,6 +85,8 @@ export function parseReportRequest(
   const compare = COMPARE_MODES.find((mode) => mode === rawCompare) ?? "none";
   const rawMonths = Number(first(search.months));
   const months = BANK_MONTHS.find((count) => count === rawMonths) ?? BANK_MONTHS[0];
+  const rawDays = Number(first(search.days));
+  const days = STOCK_DAYS.find((choice) => choice === rawDays) ?? (kind === "stock_slow" ? DEFAULT_SLOW_DAYS : DEFAULT_EXPIRY_DAYS);
   const rawYear = Number(first(search.year));
   const year = Number.isInteger(rawYear) && rawYear >= MIN_YEAR && rawYear <= MAX_YEAR ? rawYear : taxYearOf(today, shop.yearStartMonth).startYear;
 
@@ -87,11 +104,28 @@ export function parseReportRequest(
     case "year_end":
       period = taxYearOf(`${year}-${String(shop.yearStartMonth).padStart(2, "0")}-01`, shop.yearStartMonth).period;
       break;
+    case "stock_on_hand":
+    case "stock_count":
+      period = { start: date, end: date };
+      break;
+    // Both always look from today: the database counts the days from its own today.
+    case "stock_slow":
+      period = { start: addDays(today, -days), end: today };
+      break;
+    case "stock_expiry":
+      period = { start: today, end: addDays(today, days) };
+      break;
     default:
       period = rangeOrDefault(first(search.from), first(search.to), monthPeriod(monthOf(today)));
   }
 
-  return { kind, period, date, month, compare, months, year };
+  return { kind, period, date, month, compare, months, year, days, filters: kind === "stock_movement" ? stockFiltersOf(search) : NO_STOCK_FILTERS };
+}
+
+/** The history filters of an address (product, kind, reason, supplier); anything else is ignored. */
+function stockFiltersOf(search: SearchParams): StockFilters {
+  const { product, kind, reason, supplier } = parseHistoryFilters(search);
+  return { product, kind, reason, supplier };
 }
 
 /** A typed-in range; a wrong, reversed or far too long one gives `fallback` (a reversed one is turned round). */
@@ -117,10 +151,25 @@ export function reportQuery(request: ReportRequest): string {
     case "year_end":
       params.set("year", String(request.year));
       break;
+    case "stock_on_hand":
+    case "stock_count":
+      params.set("date", request.date);
+      break;
+    case "stock_slow":
+    case "stock_expiry":
+      params.set("days", String(request.days));
+      break;
     default:
       params.set("from", request.period.start);
       params.set("to", request.period.end);
       if (request.kind === "pnl" && request.compare !== "none") params.set("compare", request.compare);
+      if (request.kind === "stock_movement") {
+        const { product, kind, reason, supplier } = request.filters;
+        if (product) params.set("product", product);
+        if (kind) params.set("kind", kind);
+        if (reason) params.set("reason", reason);
+        if (supplier) params.set("supplier", supplier);
+      }
   }
   return params.toString();
 }
@@ -135,12 +184,15 @@ export function requestOf(kind: ReportKind, period: Period): ReportRequest {
   return {
     kind,
     period,
-    date: period.start,
+    // A day report keeps its day; a stock report "as at" a day ends on it.
+    date: kind === "stock_on_hand" || kind === "stock_count" ? period.end : period.start,
     month: monthOf(period.start),
     compare: "none",
     months: BANK_MONTHS.find((months) => months === count) ?? BANK_MONTHS[0],
     // A tax year starts on the first day of the period.
     year: Number(period.start.slice(0, 4)),
+    days: stockDaysOf(period) ?? (kind === "stock_slow" ? DEFAULT_SLOW_DAYS : DEFAULT_EXPIRY_DAYS),
+    filters: NO_STOCK_FILTERS,
   };
 }
 

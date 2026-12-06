@@ -7,11 +7,14 @@ import { saveProduct, setProductArchived, type ProductActionError } from "@/acti
 import { MoneyInput } from "@/components/calculators/number-field";
 import { SegmentedControl } from "@/components/calculators/segmented-control";
 import { useCalcFormat } from "@/components/calculators/use-calc-format";
+import { useStock } from "@/components/shop-catalog-context";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Money } from "@/lib/money";
+import { parseQuantity } from "@/lib/products/quantity";
+import { LOOSE_UNITS, type LooseUnit } from "@/lib/stock/stock";
 import {
   COMPANY_NAME_MAX,
   PRODUCT_BARCODE_MAX,
@@ -73,7 +76,7 @@ export function ProductFormSheet({ product, companyNames, defaultKind, onClose }
   );
 }
 
-type FieldName = "name" | "company" | "cost" | "price" | "barcode" | "notes";
+type FieldName = "name" | "company" | "cost" | "price" | "barcode" | "notes" | "packSize" | "loosePrice" | "lowStock";
 
 const FIELD_OF_ERROR: Partial<Record<ProductActionError, FieldName>> = {
   nameRequired: "name",
@@ -83,6 +86,7 @@ const FIELD_OF_ERROR: Partial<Record<ProductActionError, FieldName>> = {
   companyTooLong: "company",
   barcodeTooLong: "barcode",
   notesTooLong: "notes",
+  packNeedsLooseUnit: "packSize",
 };
 
 const INPUT_CLASS = cn(
@@ -106,7 +110,8 @@ function ProductForm({
   const t = useTranslations("products");
   const tUnits = useTranslations("units");
   const { money, percent } = useCalcFormat();
-  const ids = { name: useId(), company: useId(), unit: useId(), cost: useId(), price: useId(), barcode: useId(), notes: useId() };
+  const stock = useStock();
+  const ids = { name: useId(), company: useId(), unit: useId(), cost: useId(), price: useId(), barcode: useId(), notes: useId(), packSize: useId(), looseUnit: useId(), loosePrice: useId(), lowStock: useId() };
 
   const [kind, setKind] = useState<ProductKind>(product?.kind ?? defaultKind);
   const [name, setName] = useState(product?.name ?? "");
@@ -116,6 +121,12 @@ function ProductForm({
   const [price, setPrice] = useState(product ? Money.fromCents(product.priceCents).toInputString() : "");
   const [barcode, setBarcode] = useState(product?.barcode ?? "");
   const [notes, setNotes] = useState(product?.notes ?? "");
+  // Selling by the kg from a bag (spec D11). Kept visible while the product already has a pack size, so it is never lost silently.
+  const [looseOn, setLooseOn] = useState(product?.packSize != null);
+  const [packSize, setPackSize] = useState(product?.packSize != null ? String(product.packSize) : "");
+  const [looseUnit, setLooseUnit] = useState<LooseUnit>(product?.looseUnit ?? "kg");
+  const [loosePrice, setLoosePrice] = useState(product?.loosePriceCents != null ? Money.fromCents(product.loosePriceCents).toInputString() : "");
+  const [lowStock, setLowStock] = useState(product?.lowStockLevel != null ? String(product.lowStockLevel) : "");
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
   const [saving, setSaving] = useState(false);
   const [confirmingPutAway, setConfirmingPutAway] = useState(false);
@@ -134,6 +145,7 @@ function ProductForm({
       case "invalidAmount":
       case "barcodeTooLong":
       case "notesTooLong":
+      case "packNeedsLooseUnit":
       case "limitReached":
       case "nameTaken":
       case "tooMany":
@@ -156,13 +168,27 @@ function ProductForm({
       priceCents,
       barcode,
       notes,
+      packSize: looseOn ? parseQuantity(packSize) : null,
+      looseUnit: looseOn ? looseUnit : null,
+      loosePriceCents: looseOn && loosePrice.trim() !== "" ? (Money.parse(loosePrice)?.cents ?? -1) : null,
+      lowStockLevel: lowStock.trim() === "" ? null : Number(lowStock.replace(",", ".")),
     });
     if (!parsed.success) {
       const issue = parsed.error.issues[0];
       const code = (issue?.message ?? "invalid") as ProductActionError;
       const path = String(issue?.path[0] ?? "");
       const field: FieldName =
-        path === "costCents" ? "cost" : path === "priceCents" ? "price" : (FIELD_OF_ERROR[code] ?? "name");
+        path === "costCents"
+          ? "cost"
+          : path === "priceCents"
+            ? "price"
+            : path === "packSize" || path === "looseUnit"
+              ? "packSize"
+              : path === "loosePriceCents"
+                ? "loosePrice"
+                : path === "lowStockLevel"
+                  ? "lowStock"
+                  : (FIELD_OF_ERROR[code] ?? "name");
       return setErrors({ [field]: messageFor(code) });
     }
     if (!navigator.onLine) return toast.error(t("offline"));
@@ -329,6 +355,79 @@ function ProductForm({
           </>
         )}
       </div>
+
+      {(stock.on || product?.packSize != null) && (
+        <fieldset className="space-y-4 rounded-2xl border p-4">
+          <legend className="px-1 text-base font-medium">{t("stockTitle")}</legend>
+          <Field id={ids.lowStock} label={t("lowStockLabel")} error={errors.lowStock}>
+            <input
+              id={ids.lowStock}
+              type="text"
+              inputMode="decimal"
+              value={lowStock}
+              autoComplete="off"
+              onChange={(event) => {
+                setLowStock(event.target.value);
+                setErrors((previous) => ({ ...previous, lowStock: undefined }));
+              }}
+              aria-invalid={errors.lowStock ? true : undefined}
+              className={INPUT_CLASS}
+            />
+            <p className="text-sm text-pretty text-muted-foreground">{t("lowStockHint", { unit: unitLabel })}</p>
+          </Field>
+
+          {(stock.openPacks || product?.packSize != null) && (
+            <>
+              <label className="flex min-h-11 items-start gap-3">
+                <input type="checkbox" checked={looseOn} onChange={(event) => setLooseOn(event.target.checked)} className="mt-1 size-5 accent-[var(--color-primary)]" />
+                <span>
+                  <span className="block font-medium">{t("looseLabel")}</span>
+                  <span className="block text-sm text-pretty text-muted-foreground">{t("looseHint", { unit: unitLabel })}</span>
+                </span>
+              </label>
+              {looseOn && (
+                <>
+                  <Field id={ids.packSize} label={t("packSizeLabel", { unit: unitLabel })} error={errors.packSize}>
+                    <input
+                      id={ids.packSize}
+                      type="text"
+                      inputMode="decimal"
+                      value={packSize}
+                      autoComplete="off"
+                      onChange={(event) => {
+                        setPackSize(event.target.value);
+                        setErrors((previous) => ({ ...previous, packSize: undefined }));
+                      }}
+                      aria-invalid={errors.packSize ? true : undefined}
+                      className={INPUT_CLASS}
+                    />
+                  </Field>
+                  <Field id={ids.looseUnit} label={t("looseUnitLabel")}>
+                    <select id={ids.looseUnit} value={looseUnit} onChange={(event) => setLooseUnit(event.target.value as LooseUnit)} className={INPUT_CLASS}>
+                      {LOOSE_UNITS.map((option) => (
+                        <option key={option} value={option}>
+                          {tUnits(option)}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  <MoneyInput
+                    id={ids.loosePrice}
+                    label={t("loosePriceLabel", { unit: tUnits(looseUnit) })}
+                    value={loosePrice}
+                    onValueChange={(value) => {
+                      setLoosePrice(value);
+                      setErrors((previous) => ({ ...previous, loosePrice: undefined }));
+                    }}
+                    invalid={Boolean(errors.loosePrice)}
+                    hint={errors.loosePrice}
+                  />
+                </>
+              )}
+            </>
+          )}
+        </fieldset>
+      )}
 
       <Field id={ids.barcode} label={t("barcodeLabel")} error={errors.barcode}>
         <input

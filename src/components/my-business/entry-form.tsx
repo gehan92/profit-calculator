@@ -7,7 +7,8 @@ import { toast } from "sonner";
 import { MoneyInput } from "@/components/calculators/number-field";
 import { SegmentedControl } from "@/components/calculators/segmented-control";
 import { useCalcFormat } from "@/components/calculators/use-calc-format";
-import { useCategoryCatalog, useProducts } from "@/components/shop-catalog-context";
+import { useCategoryCatalog, useProducts, useStock } from "@/components/shop-catalog-context";
+import { useStockFormat } from "@/components/stock/use-stock-format";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Link } from "@/i18n/navigation";
@@ -20,7 +21,8 @@ import {
   type EntryType,
 } from "@/lib/entries/entry";
 import { Money } from "@/lib/money";
-import { lineAmountCents, unitAmountCents } from "@/lib/products/product";
+import { lineAmountCents, unitAmountCents, type ProductUnit } from "@/lib/products/product";
+import { stockLeftFor } from "@/lib/stock/stock-sale";
 import { dashboardRoutes } from "@/lib/roles";
 import { formatQuantity, parseQuantity } from "@/lib/products/quantity";
 import { cn } from "@/lib/utils";
@@ -43,6 +45,16 @@ interface FormErrors {
  */
 export type SaveResult = boolean | "queued";
 
+/** What the form knows beyond the entry's fields: how a sale from stock should be made. */
+export interface SaveExtras {
+  /** The sale comes off the shelf (the product is counted in stock). */
+  fromStock: boolean;
+  /** Sold by the loose unit (kg) instead of whole packs (bags). */
+  soldLoose: boolean;
+  /** The amount was typed by the person: it is the price they agreed, not the shelf price. */
+  amountTyped: boolean;
+}
+
 interface EntryFormProps {
   /** Today on this phone, e.g. "2026-11-15". */
   today: IsoDate;
@@ -50,7 +62,7 @@ interface EntryFormProps {
    * Saves the entry. Returns `false` when it could not be saved; the caller
    * tells the person why. The form then keeps what they typed.
    */
-  onSave: (fields: EntryFields) => SaveResult | Promise<SaveResult>;
+  onSave: (fields: EntryFields, extras: SaveExtras) => SaveResult | Promise<SaveResult>;
   /** Which type is chosen first, e.g. from the "− Expense" button. Default: income. */
   initialType?: EntryType;
   /** Put the cursor in the amount at once (opens the number keypad on phones). */
@@ -95,9 +107,12 @@ export function EntryForm({
   allowNewCategory = false,
 }: EntryFormProps) {
   const t = useTranslations("entry");
+  const tUnits = useTranslations("units");
   const { money } = useCalcFormat();
   const catalog = useCategoryCatalog();
   const products = useProducts();
+  const stock = useStock();
+  const stockFormat = useStockFormat();
 
   const [type, setType] = useState<EntryType>(initial?.type ?? initialType);
   const [category, setCategory] = useState<string>(
@@ -117,6 +132,8 @@ export function EntryForm({
   const [errors, setErrors] = useState<FormErrors>({});
   const [saving, setSaving] = useState(false);
   const [newCategoryOpen, setNewCategoryOpen] = useState(false);
+  // A counted product is sold by the pack (bag) or, when packs can be opened, by the loose unit (kg).
+  const [looseSale, setLooseSale] = useState(false);
 
   useEffect(() => {
     if (autoFocusAmount) focusAmount();
@@ -143,6 +160,10 @@ export function EntryForm({
   const productOptions = products.filter((product) => !product.archived || product.id === productId);
   const chosenProduct = products.find((product) => product.id === productId);
   const quantityValue = parseQuantity(quantity);
+  // A sale of a counted product comes off the shelf (not while editing: a sale from stock is undone, not edited).
+  const level = stock.on && mode === "add" && type === "income" && productId ? stock.levels.find((candidate) => candidate.productId === productId) : undefined;
+  const soldLoose = looseSale && level?.looseUnit != null;
+  const stockLeft = level ? stockLeftFor(level, { loose: soldLoose, openPacks: stock.openPacks }) : null;
   const amountHint =
     chosenProduct && quantityValue
       ? t("amountFromProduct", {
@@ -152,11 +173,15 @@ export function EntryForm({
       : undefined;
 
   /** Fills in the amount from the product's price (sale) or cost (purchase) times the quantity. */
-  function fillAmount(nextProductId: string | null, nextQuantity: string, nextType: EntryType) {
+  function fillAmount(nextProductId: string | null, nextQuantity: string, nextType: EntryType, nextLoose = soldLoose) {
     const product = products.find((candidate) => candidate.id === nextProductId);
     const count = parseQuantity(nextQuantity);
     if (!product || !count) return;
-    setAmount(Money.fromCents(lineAmountCents(unitAmountCents(product, nextType), count)).toInputString());
+    // Sold by the kg: the loose price. Without one the person types the amount.
+    const looseLevel = nextLoose && nextType === "income" ? stock.levels.find((candidate) => candidate.productId === product.id) : undefined;
+    if (nextLoose && nextType === "income" && looseLevel?.loosePriceCents == null) return;
+    const unitCents = looseLevel?.loosePriceCents ?? unitAmountCents(product, nextType);
+    setAmount(Money.fromCents(lineAmountCents(unitCents, count)).toInputString());
     setErrors((previous) => ({ ...previous, amount: undefined }));
   }
 
@@ -168,12 +193,24 @@ export function EntryForm({
 
   function chooseProduct(next: string | null) {
     setProductId(next);
+    setLooseSale(false);
     setQuantity("1");
     setErrors((previous) => ({ ...previous, quantity: undefined }));
     if (next) {
       // A newly chosen product works the amount out again, even over an earlier one.
       setAmountTyped(false);
-      fillAmount(next, "1", type);
+      fillAmount(next, "1", type, false);
+    }
+  }
+
+  function chooseLoose(next: boolean) {
+    setLooseSale(next);
+    setQuantity("1");
+    setErrors((previous) => ({ ...previous, quantity: undefined }));
+    setAmountTyped(false);
+    if (productId) {
+      setAmount("");
+      fillAmount(productId, "1", type, next);
     }
   }
 
@@ -198,6 +235,7 @@ export function EntryForm({
     const found: FormErrors = {};
     if (!Money.parse(amount)?.isPositive) found.amount = t("amountRequired");
     if (productId && quantityValue === null) found.quantity = t("quantityRequired");
+    else if (quantityValue !== null && stockLeft !== null && quantityValue > stockLeft) found.quantity = t("stockNotEnough", { left: stockFormat.amount(soldLoose && level?.looseUnit ? level.looseUnit : (level?.unit ?? ""), stockLeft) });
     // A locked date is the entry's own, saved date: nothing to check.
     if (!lockDate) {
       if (!isIsoDate(entryDate) || entryDate < EARLIEST_ENTRY_DATE) found.date = t("dateInvalid");
@@ -229,7 +267,7 @@ export function EntryForm({
     }
 
     setSaving(true);
-    const saved = await onSave(parsed.data);
+    const saved = await onSave(parsed.data, { fromStock: level !== undefined, soldLoose, amountTyped });
     setSaving(false);
     if (!saved || mode === "edit") return;
 
@@ -238,6 +276,7 @@ export function EntryForm({
     setAmountTyped(false);
     setNote("");
     setProductId(null);
+    setLooseSale(false);
     setQuantity("1");
     focusAmount();
   }
@@ -256,6 +295,8 @@ export function EntryForm({
           onValueChange={chooseType}
         />
 
+        {/* A sale from stock is always "Sales": the category chips would only be ignored. */}
+        {level === undefined && (
         <ChipGroup
           name="entry-category"
           legend={t("category")}
@@ -278,6 +319,7 @@ export function EntryForm({
             </button>
           )}
         </ChipGroup>
+        )}
 
         {/* A shop with no products yet is shown where to add them: amounts then fill in faster. */}
         {mode === "add" && allowNewCategory && products.length === 0 && (
@@ -301,7 +343,30 @@ export function EntryForm({
             onQuantityChange={changeQuantity}
             error={errors.quantity}
             hint={amountHint}
+            unitOverride={soldLoose && level?.looseUnit ? (level.looseUnit as ProductUnit) : undefined}
           />
+        )}
+
+        {level && (
+          <div className="space-y-3 rounded-xl bg-accent px-3 py-3 text-sm">
+            <p className="flex flex-wrap items-center gap-2">
+              <PackageIcon aria-hidden="true" className="size-4 shrink-0 text-primary" />
+              <span>{t("inStock", { quantity: stockFormat.quantity(level) })}</span>
+              {level.low && <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive">{t("lowStock")}</span>}
+            </p>
+            {level.looseUnit && (stock.openPacks || level.loose > 0) && (
+              <ChipGroup
+                name="entry-sell-by"
+                legend={t("sellBy")}
+                options={[
+                  { value: "pack", label: tUnits(level.unit as ProductUnit) },
+                  { value: "loose", label: tUnits(level.looseUnit as ProductUnit) },
+                ]}
+                value={soldLoose ? "loose" : "pack"}
+                onValueChange={(value) => chooseLoose(value === "loose")}
+              />
+            )}
+          </div>
         )}
 
         <MoneyInput

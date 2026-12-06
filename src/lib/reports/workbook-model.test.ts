@@ -22,6 +22,20 @@ import {
 import { createReportText } from "./report-text";
 import { EMPTY_REPORT_DETAILS } from "./report-details";
 import { buildWorkbook, columnLetter, type Cell, type Say, type SheetSpec, type WorkbookInput } from "./workbook-model";
+import {
+  buildStockBatchProfitReport,
+  buildStockCountReport,
+  buildStockExpiryReport,
+  buildStockLossesReport,
+  buildStockMovementReport,
+  buildStockOnHandReport,
+  buildStockPurchaseReport,
+  buildStockSlowReport,
+  NO_STOCK_FILTERS,
+  type StockReport,
+  type StockUnits,
+} from "./stock-report-model";
+import type { StockMovement } from "@/lib/stock/stock";
 
 const rs = (amount: number) => amount * 100;
 
@@ -197,7 +211,7 @@ function evaluate(sheet: SheetSpec, formula: string): number {
     return total;
   };
   const IF = (condition: boolean, yes: number, no: number) => (condition ? yes : no);
-  return Function("at", "SUM", "IF", `return (${js});`)(at, SUM, IF) as number;
+  return Function("at", "SUM", "IF", "MAX", `return (${js});`)(at, SUM, IF, Math.max) as number;
 }
 
 describe("the Excel sheets of every report", () => {
@@ -357,3 +371,152 @@ describe("column letters", () => {
     expect([0, 1, 25, 26, 27, 51, 52].map(columnLetter)).toEqual(["A", "B", "Z", "AA", "AB", "AZ", "BA"]);
   });
 });
+
+// ----------------------------------------------------------------------------- stock reports
+
+const stockUnits = new Map<string, StockUnits>([["urea", { unit: "bag", looseUnit: "kg" }]]);
+const stockNames = new Map([["urea", "Urea"]]);
+const stockPeriod = monthPeriod("2026-11");
+
+const line = (over: Partial<StockMovement>): StockMovement => ({
+  id: 1,
+  productId: "urea",
+  batchId: "b1",
+  kind: "adjust",
+  reason: null,
+  qty: 0,
+  looseQty: 0,
+  valueCents: 0,
+  amountCents: null,
+  entryId: null,
+  supplierId: null,
+  billNo: null,
+  note: null,
+  correctsId: null,
+  happenedOn: "2026-11-10",
+  createdAt: "2026-11-10T08:00:00Z",
+  ...over,
+});
+
+const damaged = line({ id: 2, reason: "damaged", qty: -2, valueCents: -rs(2_000) });
+const counted = line({ id: 9, kind: "count", reason: "count_difference", qty: -1, valueCents: -rs(1_000) });
+
+const STOCK: Record<StockReport["kind"], StockReport> = {
+  stock_on_hand: buildStockOnHandReport({
+    asOf: "2026-11-14",
+    rows: [
+      { productId: "urea", name: "Urea", qty: 96, loose: 43, valueCents: rs(30_000) },
+      { productId: "seed", name: "Seed", qty: 4, loose: 0, valueCents: rs(10_000) },
+    ],
+    units: stockUnits,
+  }),
+  stock_movement: buildStockMovementReport({
+    period: stockPeriod,
+    filters: NO_STOCK_FILTERS,
+    movements: [line({ id: 1, kind: "in", qty: 100, valueCents: rs(100_000), supplierId: "s1" }), damaged],
+    truncated: false,
+    productNames: stockNames,
+    units: stockUnits,
+    supplierNames: new Map([["s1", "Lanka Agro"]]),
+  }),
+  stock_purchases: buildStockPurchaseReport({
+    period: stockPeriod,
+    rows: [
+      { batchId: "b1", productId: "urea", receivedOn: "2026-11-05", qtyIn: 100, unitCostCents: rs(1_000), totalCents: rs(100_000), paidCents: rs(60_000), supplierId: "s1", billNo: "A-7" },
+      { batchId: "b2", productId: "urea", receivedOn: "2026-11-09", qtyIn: 10, unitCostCents: rs(1_000), totalCents: rs(10_000), paidCents: rs(10_000), supplierId: null, billNo: null },
+    ],
+    truncated: false,
+    productNames: stockNames,
+    units: stockUnits,
+    supplierNames: new Map([["s1", "Lanka Agro"]]),
+  }),
+  stock_batch_profit: buildStockBatchProfitReport({
+    period: stockPeriod,
+    rows: [
+      { batchId: "b1", productId: "urea", product: "Urea", receivedOn: "2026-10-01", unitCostCents: rs(1_000), priceCents: rs(1_500), packsSold: 10, looseSold: 4, salesCents: rs(15_000), costOfSalesCents: rs(10_000), profitCents: rs(5_000) },
+      { batchId: "b2", productId: "urea", product: "Urea", receivedOn: "2026-11-05", unitCostCents: rs(1_100), priceCents: rs(1_500), packsSold: 5, looseSold: 0, salesCents: rs(7_500), costOfSalesCents: rs(5_500), profitCents: rs(2_000) },
+    ],
+    units: stockUnits,
+  }),
+  stock_slow: buildStockSlowReport({
+    asOf: "2026-11-14",
+    days: 60,
+    rows: [
+      { productId: "urea", name: "Urea", qty: 3, loose: 0, valueCents: rs(3_000), lastSold: "2026-08-15" },
+      { productId: "seed", name: "Seed", qty: 3, loose: 0, valueCents: rs(500), lastSold: null },
+    ],
+    units: stockUnits,
+  }),
+  stock_expiry: buildStockExpiryReport({
+    asOf: "2026-11-14",
+    days: 30,
+    rows: [
+      { batchId: "b1", productId: "urea", product: "Urea", expiryDate: "2026-10-30", qty: 5, loose: 0, valueCents: rs(5_000), status: "expired" },
+      { batchId: "b2", productId: "urea", product: "Urea", expiryDate: "2026-11-20", qty: 2, loose: 10, valueCents: rs(2_100), status: "soon" },
+    ],
+    units: stockUnits,
+  }),
+  stock_losses: buildStockLossesReport({
+    period: stockPeriod,
+    changes: [
+      { movement: damaged, createdBy: "owner-1" },
+      { movement: counted, createdBy: "someone-else" },
+    ],
+    corrected: new Set(),
+    ownerId: "owner-1",
+    truncated: false,
+    productNames: stockNames,
+    units: stockUnits,
+  }),
+  stock_count: buildStockCountReport({
+    date: "2026-11-14",
+    counts: [{ movement: counted, createdBy: "owner-1", batch: { receivedOn: "2026-10-01" } }],
+    history: [{ batchId: "b1", id: 1, qty: 50, loose: 0 }],
+    corrected: new Set(),
+    ownerId: "owner-1",
+    productNames: stockNames,
+    units: stockUnits,
+  }),
+};
+
+const stockLabels = {
+  kind: (value: string) => `kind:${value}`,
+  reason: (value: string) => `reason:${value}`,
+  person: (value: string | null) => `person:${value ?? "unknown"}`,
+};
+
+describe("the Excel sheets of the stock reports", () => {
+  const sheetsOf = (kind: StockReport["kind"]) => buildWorkbook(input(STOCK[kind], { stockLabels }));
+
+  it("start with Summary, never have an Entries sheet, and keep one sheet per section", () => {
+    const names = (kind: StockReport["kind"]) => sheetsOf(kind).map((sheet) => sheet.name);
+    expect(names("stock_on_hand")).toEqual(["Summary", "Stock on hand"]);
+    expect(names("stock_movement")).toEqual(["Summary", "Movement"]);
+    expect(names("stock_purchases")).toEqual(["Summary", "Purchases", "Suppliers"]);
+    expect(names("stock_batch_profit")).toEqual(["Summary", "Batch profit"]);
+    expect(names("stock_slow")).toEqual(["Summary", "Slow-moving"]);
+    expect(names("stock_expiry")).toEqual(["Summary", "Expiry"]);
+    expect(names("stock_losses")).toEqual(["Summary", "Losses", "By reason"]);
+    expect(names("stock_count")).toEqual(["Summary", "Count"]);
+  });
+
+  it("have a formula result equal to what its formula says, on every sheet", () => {
+    for (const kind of Object.keys(STOCK) as StockReport["kind"][]) {
+      for (const sheet of sheetsOf(kind)) {
+        sheet.rows.forEach((row, index) => {
+          for (const cell of row.cells) {
+            if (cell === null || typeof cell === "string" || cell.kind !== "formula") continue;
+            const expected = evaluate(sheet, cell.formula);
+            const stored = cell.as === "percent" ? cell.value / 100 : cell.value;
+            expect(expected, `${kind} / ${sheet.name} / row ${index + 2}: ${cell.formula}`).toBeCloseTo(stored, 2);
+          }
+        });
+      }
+    }
+  });
+
+  it("refuse to be made without the names of the kinds, reasons and people", () => {
+    expect(() => buildWorkbook(input(STOCK.stock_losses))).toThrow(/stock report needs/i);
+  });
+});
+

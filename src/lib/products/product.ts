@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { margin, type MarginResult } from "@/lib/calc";
-import { MAX_AMOUNT_CENTS, type EntryType } from "@/lib/entries/entry";
+import { MAX_AMOUNT_CENTS, MAX_QUANTITY, type EntryType } from "@/lib/entries/entry";
+import { LOOSE_UNITS, type LooseUnit } from "@/lib/stock/stock";
 
 /**
  * Products (Part D8): what a shop sells or buys, with its cost, price and a
@@ -24,6 +25,13 @@ export const PRODUCT_UNITS = [
   "dozen",
   "metre",
   "service",
+  // Stock units (spec D11): what a load of stock is counted in.
+  "bag",
+  "sack",
+  "can",
+  "roll",
+  "carton",
+  "tray",
 ] as const;
 export type ProductUnit = (typeof PRODUCT_UNITS)[number];
 
@@ -51,6 +59,15 @@ export interface Product {
   notes: string | null;
   /** Put away: not offered in Add entry, but old entries keep its name. */
   archived: boolean;
+  /** Stock is counted for this product (set by the first stock in). */
+  trackStock: boolean;
+  /** Loose units in one pack: 50 (kg) in a bag. */
+  packSize: number | null;
+  looseUnit: LooseUnit | null;
+  /** What one loose unit is sold for (the pack price is `priceCents`). */
+  loosePriceCents: number | null;
+  /** "Low stock" shows at or under this many packs. */
+  lowStockLevel: number | null;
 }
 
 /** What the owner fills in on the product form. */
@@ -79,15 +96,31 @@ export const productFieldsSchema = z
       .max(PRODUCT_NOTES_MAX, "notesTooLong")
       .nullable()
       .transform((value) => value || null),
+    // Selling by the kg from a bag (spec D11 "open pack"): a pack size and its loose unit always come together.
+    packSize: z.number().positive("invalidAmount").max(MAX_QUANTITY, "invalidAmount").nullable().default(null),
+    looseUnit: z.enum(LOOSE_UNITS).nullable().default(null),
+    loosePriceCents: z.number().int().min(0, "invalidAmount").max(MAX_AMOUNT_CENTS, "invalidAmount").nullable().default(null),
+    lowStockLevel: z.number().min(0, "invalidAmount").max(MAX_QUANTITY, "invalidAmount").nullable().default(null),
+  })
+  .refine((fields) => (fields.packSize === null) === (fields.looseUnit === null), {
+    message: "packNeedsLooseUnit",
+    path: ["packSize"],
   })
   .refine((fields) => fields.kind === "own" || fields.companyName !== null, {
     message: "companyRequired",
     path: ["companyName"],
   })
   // A product made by the shop has no company: the name would only confuse the suggestions.
-  .transform((fields) => (fields.kind === "own" ? { ...fields, companyName: null } : fields));
+  .transform((fields) => (fields.kind === "own" ? { ...fields, companyName: null } : fields))
+  // A loose price means nothing without a pack to open.
+  .transform((fields) => (fields.packSize === null ? { ...fields, loosePriceCents: null } : fields));
 
 export type ProductFields = z.output<typeof productFieldsSchema>;
+
+/** The product without its cost (Staff never see what goods cost). Nothing Staff can open reads the cost. */
+export function withoutCost(product: Product): Product {
+  return { ...product, costCents: 0 };
+}
 
 /** Profit per unit, margin % and markup % at the product's own cost and price (Part D1 margin rules). */
 export function productMargin(product: Pick<Product, "costCents" | "priceCents">): MarginResult {

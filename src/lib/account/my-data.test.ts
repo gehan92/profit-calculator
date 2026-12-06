@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { StoredEntry } from "@/lib/entries/entry";
 import type { Product } from "@/lib/products/product";
+import type { StockExport } from "@/lib/stock/stock-repository";
 import { buildMyDataExport, myDataFilename, type MyDataInput, type ShopData } from "./my-data";
 import type { AccountProfile } from "./profile-repository";
 
@@ -25,6 +26,11 @@ const cake: Product = {
   barcode: null,
   notes: null,
   archived: false,
+  trackStock: false,
+  packSize: null,
+  looseUnit: null,
+  loosePriceCents: null,
+  lowStockLevel: null,
 };
 
 const entry = (overrides: Partial<StoredEntry>): StoredEntry => ({
@@ -128,6 +134,64 @@ describe("buildMyDataExport", () => {
     const staff = buildMyDataExport({ ...input, shops: [] }) as typeof data;
     expect(staff.shops).toEqual([]);
     expect(staff.profile).toBeDefined();
+  });
+});
+
+describe("stock in the export", () => {
+  const urea: Product = { ...cake, id: "p2", name: "Urea", unit: "bag", trackStock: true, packSize: 50, looseUnit: "kg", loosePriceCents: 24_000, lowStockLevel: 5 };
+  const stock: StockExport = {
+    suppliers: [{ id: "s1", name: "Lanka Fertilizer", phone: "0771234567", notes: null, archived: false }],
+    batches: [
+      {
+        id: "b1", productId: "p2", receivedOn: "2026-12-01", qtyIn: 100, qtyLeft: 85, looseLeft: 45, costCents: 1_078_000, priceCents: 1_110_000, loosePriceCents: 24_000,
+        expiryDate: null, supplierId: "s1", billNo: "A-17", totalCostCents: 107_800_000, paidCents: 80_000_000, dueDate: "2026-12-31", isOpening: false, cancelled: false,
+      },
+    ],
+    movements: [
+      { id: 7, productId: "p2", batchId: "b1", kind: "in", reason: null, qty: 100, looseQty: 0, valueCents: 107_800_000, amountCents: null, entryId: "e9", supplierId: "s1", billNo: "A-17", note: null, correctsId: null, happenedOn: "2026-12-01", createdAt: "2026-12-01T08:00:00Z" },
+      { id: 8, productId: "p2", batchId: "b1", kind: "adjust", reason: "damaged", qty: 0, looseQty: -10, valueCents: -215_600, amountCents: null, entryId: null, supplierId: null, billNo: null, note: "Rain", correctsId: 7, happenedOn: "2026-12-02", createdAt: "2026-12-02T08:00:00Z" },
+    ],
+    payments: [{ supplierId: "s1", amountCents: 27_200_000, paidOn: "2026-12-05", note: null }],
+    complete: true,
+  };
+  const withStock = buildMyDataExport({ ...input, shops: [{ ...shop, products: [cake, urea], stock }] }) as {
+    shops: {
+      products: Record<string, unknown>[];
+      stock: {
+        suppliers: Record<string, unknown>[];
+        batches: Record<string, unknown>[];
+        history: Record<string, unknown>[];
+        supplierPayments: Record<string, unknown>[];
+        complete: boolean;
+      } | null;
+    }[];
+  };
+
+  it("exports the stock settings of a product", () => {
+    expect(withStock.shops[0].products[1]).toMatchObject({ name: "Urea", tracksStock: true, packSize: 50, looseUnit: "kg", loosePriceCents: 24_000, lowStockLevel: 5 });
+  });
+
+  it("writes batches, history, suppliers and payments with names, the amount twice and no internal ids", () => {
+    const section = withStock.shops[0].stock!;
+    expect(section.suppliers[0]).toEqual({ name: "Lanka Fertilizer", phone: "0771234567", notes: null, archived: false });
+    expect(section.batches[0]).toMatchObject({ number: 1, product: "Urea", supplier: "Lanka Fertilizer", quantityLeft: 85, looseLeft: 45, cost: "10780.00", billNo: "A-17", paidCents: 80_000_000 });
+    expect(section.history[1]).toMatchObject({ number: 8, batch: 1, type: "adjust", reason: "damaged", value: "-2156.00", note: "Rain", correctsNumber: 7 });
+    expect(section.supplierPayments[0]).toEqual({ supplier: "Lanka Fertilizer", date: "2026-12-05", amountCents: 27_200_000, amount: "272000.00", note: null });
+    expect(section.complete).toBe(true);
+    const text = JSON.stringify(section);
+    expect(text).not.toContain('"id"');
+    expect(text).not.toContain('"entryId"');
+    expect(text).not.toContain('"b1"');
+  });
+
+  it("says when the stock history was too long to export in full", () => {
+    const cut = buildMyDataExport({ ...input, shops: [{ ...shop, products: [urea], stock: { ...stock, complete: false } }] }) as typeof withStock;
+    expect(cut.shops[0].stock?.complete).toBe(false);
+  });
+
+  it("has no stock section for a shop that keeps none", () => {
+    const plain = buildMyDataExport(input) as typeof withStock;
+    expect(plain.shops[0].stock).toBeNull();
   });
 });
 

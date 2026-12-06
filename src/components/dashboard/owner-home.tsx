@@ -16,6 +16,7 @@ import { addDays, monthOf } from "@/lib/dates";
 import { mergeQueuedEntries } from "@/lib/entries/display-entry";
 import type { StoredEntry } from "@/lib/entries/entry";
 import { EntryBook } from "@/lib/entries/entry-book";
+import type { StockCostDay } from "@/lib/entries/stock-costs";
 import { dashboardRoutes } from "@/lib/roles";
 import { AddButtons } from "./add-buttons";
 import { useEntryDelete } from "./entry-delete-provider";
@@ -24,6 +25,8 @@ interface OwnerHomeProps {
   shopName: string;
   /** This month's and yesterday's entries (the server sends the last ~month). */
   entries: StoredEntry[];
+  /** The cost of the stock sold and lost on those days (empty for a shop that keeps no stock). */
+  stockCosts: readonly StockCostDay[];
 }
 
 /**
@@ -35,7 +38,7 @@ interface OwnerHomeProps {
  * from the entries the server loaded, plus records still waiting on this
  * phone to be sent (added offline).
  */
-export function OwnerHome({ shopName, entries }: OwnerHomeProps) {
+export function OwnerHome({ shopName, entries, stockCosts }: OwnerHomeProps) {
   const t = useTranslations("ownerHome");
   const tBusiness = useTranslations("myBusiness");
   const dates = useDateLabels();
@@ -48,7 +51,7 @@ export function OwnerHome({ shopName, entries }: OwnerHomeProps) {
     [entries, queued, hiddenIds],
   );
   const catalog = useCategoryCatalog();
-  const book = useMemo(() => new EntryBook(rows, catalog), [rows, catalog]);
+  const book = useMemo(() => new EntryBook(rows, catalog, stockCosts), [rows, catalog, stockCosts]);
 
   if (today === null) return <OwnerHomeSkeleton />;
 

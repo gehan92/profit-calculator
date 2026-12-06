@@ -113,6 +113,9 @@ export function EntryList<Entry extends ListEntry>({
                       {catalog.isHiddenCost(entry.category, entry.type) && (
                         <p className="text-xs text-muted-foreground">{tEntries("hiddenCost")}</p>
                       )}
+                      {entry.stockPayment && (
+                        <p className="text-xs text-muted-foreground">{tEntry("stockPaymentNote")}</p>
+                      )}
                       {entry.pending && (
                         <p className="flex items-center gap-1 text-xs font-medium text-warning-foreground">
                           <ClockIcon aria-hidden="true" className="size-3.5" />

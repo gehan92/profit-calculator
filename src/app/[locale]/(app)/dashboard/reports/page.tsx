@@ -1,14 +1,22 @@
 import {
+  ArrowLeftRightIcon,
+  BoxesIcon,
   CalendarCheckIcon,
+  CalendarClockIcon,
   CalendarDaysIcon,
   CalendarRangeIcon,
+  ClipboardCheckIcon,
   FileTextIcon,
+  HourglassIcon,
   LandmarkIcon,
   LockIcon,
   PackageIcon,
+  PackageXIcon,
   PiggyBankIcon,
   ReceiptTextIcon,
   ScaleIcon,
+  ShoppingCartIcon,
+  TrendingUpIcon,
   type LucideIcon,
 } from "lucide-react";
 import type { Metadata } from "next";
@@ -25,7 +33,7 @@ import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { requireReportsPage } from "@/lib/auth/dashboard-access";
 import { reportDay, timeZoneOf } from "@/lib/reports/report-format";
-import { REPORT_KINDS, REPORT_KIND_INFO, slugOf, type ReportKind } from "@/lib/reports/report-kinds";
+import { MONEY_REPORT_KINDS, REPORT_KIND_INFO, STOCK_REPORT_KINDS, slugOf, type ReportKind } from "@/lib/reports/report-kinds";
 import { reportQuery, requestOf } from "@/lib/reports/report-params";
 import { reportSwitches } from "@/lib/reports/report-access";
 import { ReportRepository } from "@/lib/reports/report-repository";
@@ -51,6 +59,14 @@ const ICONS: Record<ReportKind, LucideIcon> = {
   bank: LandmarkIcon,
   products: PackageIcon,
   year_end: CalendarCheckIcon,
+  stock_on_hand: BoxesIcon,
+  stock_movement: ArrowLeftRightIcon,
+  stock_purchases: ShoppingCartIcon,
+  stock_batch_profit: TrendingUpIcon,
+  stock_slow: HourglassIcon,
+  stock_expiry: CalendarClockIcon,
+  stock_losses: PackageXIcon,
+  stock_count: ClipboardCheckIcon,
 };
 
 /**
@@ -92,7 +108,10 @@ async function ReportsContent({ params }: Pick<PageProps<"/[locale]/dashboard/re
   // Only reports that can still be opened are listed; a switched-off or locked one is not.
   const openable = recent.filter((made) => switches.open.includes(made.kind));
   // A card for every report that is On: the ones this shop's plan does not include are locked.
-  const cards = REPORT_KINDS.filter((kind) => switches.open.includes(kind) || switches.locked.includes(kind));
+  const shown = (kind: ReportKind) => switches.open.includes(kind) || switches.locked.includes(kind);
+  const cards = MONEY_REPORT_KINDS.filter(shown);
+  // The stock reports are listed on their own, and only for a shop that keeps stock.
+  const stockCards = STOCK_REPORT_KINDS.filter(shown);
 
   return (
     <div className="space-y-6">
@@ -101,35 +120,23 @@ async function ReportsContent({ params }: Pick<PageProps<"/[locale]/dashboard/re
         <p className="text-muted-foreground">{t("intro")}</p>
       </header>
 
-      {cards.length === 0 ? (
+      {cards.length === 0 && stockCards.length === 0 ? (
         <p className="rounded-2xl border bg-background p-5 text-muted-foreground">{t("noneOn")}</p>
       ) : (
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {cards.map((kind) => {
-            const Icon = ICONS[kind];
-            const locked = switches.locked.includes(kind);
-            return (
-              <li key={kind}>
-                <Link
-                  href={`/dashboard/reports/${slugOf(kind)}`}
-                  className="flex h-full min-h-24 items-start gap-3 rounded-2xl border bg-background p-4 transition-colors hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-                >
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
-                    {locked ? <LockIcon aria-hidden="true" className="size-5" /> : <Icon aria-hidden="true" className="size-5" />}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-2 font-semibold">
-                      {t(`kinds.${kind}.name`)}
-                      <Badge variant="secondary">{REPORT_KIND_INFO[kind].plan === "free" ? t("free") : t("pro")}</Badge>
-                    </span>
-                    <span className="block text-sm text-pretty text-muted-foreground">{t(`kinds.${kind}.about`)}</span>
-                    {locked && <span className="mt-1 block text-sm font-medium text-primary">{t("lockedHint")}</span>}
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <>
+          {cards.length > 0 && <ReportCards kinds={cards} locked={switches.locked} t={t} />}
+          {stockCards.length > 0 && (
+            <section className="space-y-3" aria-labelledby="stock-reports">
+              <div className="space-y-1">
+                <h2 id="stock-reports" className="text-lg font-semibold">
+                  {t("stockTitle")}
+                </h2>
+                <p className="text-sm text-muted-foreground">{t("stockIntro")}</p>
+              </div>
+              <ReportCards kinds={stockCards} locked={switches.locked} t={t} />
+            </section>
+          )}
+        </>
       )}
 
       <section className="space-y-2" aria-labelledby="recent-reports">
@@ -183,6 +190,46 @@ async function ReportsContent({ params }: Pick<PageProps<"/[locale]/dashboard/re
         />
       )}
     </div>
+  );
+}
+
+/** One card for each report: its name, plan and what it answers; a lock when the shop's plan does not include it. */
+function ReportCards({
+  kinds,
+  locked,
+  t,
+}: {
+  kinds: readonly ReportKind[];
+  locked: readonly ReportKind[];
+  t: Awaited<ReturnType<typeof getTranslations<"reports">>>;
+}) {
+  return (
+    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      {kinds.map((kind) => {
+        const Icon = ICONS[kind];
+        const isLocked = locked.includes(kind);
+        return (
+          <li key={kind}>
+            <Link
+              href={`/dashboard/reports/${slugOf(kind)}`}
+              className="flex h-full min-h-24 items-start gap-3 rounded-2xl border bg-background p-4 transition-colors hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+            >
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                {isLocked ? <LockIcon aria-hidden="true" className="size-5" /> : <Icon aria-hidden="true" className="size-5" />}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-2 font-semibold">
+                  {t(`kinds.${kind}.name`)}
+                  <Badge variant="secondary">{REPORT_KIND_INFO[kind].plan === "free" ? t("free") : t("pro")}</Badge>
+                </span>
+                <span className="block text-sm text-pretty text-muted-foreground">{t(`kinds.${kind}.about`)}</span>
+                {isLocked && <span className="mt-1 block text-sm font-medium text-primary">{t("lockedHint")}</span>}
+              </span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

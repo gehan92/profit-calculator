@@ -1,4 +1,4 @@
-import { FileTextIcon, LogOutIcon, PackageIcon, TagsIcon, UserCogIcon } from "lucide-react";
+import { BoxesIcon, FileTextIcon, LogOutIcon, PackageIcon, TagsIcon, UserCogIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -15,9 +15,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { routing } from "@/i18n/routing";
 import { ACCOUNT_PATH } from "@/lib/account/tabs";
 import { requireDashboardPage } from "@/lib/auth/dashboard-access";
-import { isFeatureOn } from "@/lib/features";
+import { getFeatureInput, isFeatureOn } from "@/lib/features";
 import { reportSwitches } from "@/lib/reports/report-access";
 import { dashboardRoutes } from "@/lib/roles";
+import { STOCK_SWITCH } from "@/lib/stock/stock-switches";
 
 export async function generateMetadata({
   params,
@@ -51,12 +52,16 @@ async function SettingsContent({ params }: Pick<PageProps<"/[locale]/dashboard/s
 
   const context = await requireDashboardPage(locale, dashboardRoutes.settings);
   const { user, membership } = context;
-  const [t, tAccount, lowMarginOn, reports] = await Promise.all([
+  const [t, tAccount, lowMarginOn, reports, featureInput] = await Promise.all([
     getTranslations({ locale, namespace: "settings" }),
     getTranslations({ locale, namespace: "account" }),
     isFeatureOn("low_margin_alert", locale),
     reportSwitches(context, locale),
+    getFeatureInput(locale),
   ]);
+  // Stock settings are only offered while the admin has not switched stock off.
+  const stockSwitch = featureInput.flags.find((flag) => flag.key === STOCK_SWITCH);
+  const showStockSettings = stockSwitch !== undefined && stockSwitch.status !== "off";
 
   return (
     <div className="space-y-5">
@@ -88,6 +93,14 @@ async function SettingsContent({ params }: Pick<PageProps<"/[locale]/dashboard/s
           title={t("productsTitle")}
           body={t("productsBody")}
         />
+        {showStockSettings && (
+          <SettingsLink
+            href={dashboardRoutes.stockSettings}
+            icon={BoxesIcon}
+            title={t("stockTitle")}
+            body={t("stockBody")}
+          />
+        )}
         {/* What is printed on the reports: only worth showing once a report is switched on. */}
         {reports.open.length + reports.locked.length > 0 && (
           <SettingsLink

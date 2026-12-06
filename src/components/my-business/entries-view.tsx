@@ -16,6 +16,7 @@ import { monthOf, shiftMonth } from "@/lib/dates";
 import { mergeQueuedEntries, type DisplayEntry } from "@/lib/entries/display-entry";
 import { type EntryType, type StoredEntry } from "@/lib/entries/entry";
 import { EntryBook } from "@/lib/entries/entry-book";
+import type { StockCostDay } from "@/lib/entries/stock-costs";
 import { entryFiltersToQuery, matchesFilters, type EntryFilters } from "@/lib/entries/entry-filters";
 import { can, dashboardRoutes, type MemberRole } from "@/lib/roles";
 import { cn } from "@/lib/utils";
@@ -28,6 +29,8 @@ interface EntriesViewProps {
   role: MemberRole;
   /** The month's entries from the server, newest first. */
   entries: StoredEntry[];
+  /** The cost of the stock sold and lost this month; empty when the list is filtered. */
+  stockCosts: readonly StockCostDay[];
   filters: EntryFilters;
   /** The month the page opens on, which the address leaves out. */
   defaultMonth: string;
@@ -48,7 +51,7 @@ type RowEntry = DisplayEntry & ListEntry;
  * is all the database shows them); Viewers can only read. Records added
  * offline that are still waiting to be sent appear in the list too.
  */
-export function EntriesView({ role, entries, filters, defaultMonth, truncated }: EntriesViewProps) {
+export function EntriesView({ role, entries, stockCosts, filters, defaultMonth, truncated }: EntriesViewProps) {
   const t = useTranslations("entries");
   const tEntry = useTranslations("entry");
   const tBusiness = useTranslations("myBusiness");
@@ -80,12 +83,14 @@ export function EntriesView({ role, entries, filters, defaultMonth, truncated }:
         }),
       );
   }, [entries, queued, filters, hiddenIds, role, today, catalog]);
-  const book = useMemo(() => new EntryBook(rows, catalog), [rows, catalog]);
+  const book = useMemo(() => new EntryBook(rows, catalog, stockCosts), [rows, catalog, stockCosts]);
 
   // ---------------------------------------------------------------- delete + Undo
 
   function deleteWithUndo(entry: DisplayEntry) {
     if (!entry.id) return;
+    // A sale made from stock is undone, not deleted: the edit sheet offers "Undo sale".
+    if (entry.fromStock) return setEditing(entry);
     setEditing(null);
     requestDelete(entry.id);
   }
@@ -101,7 +106,7 @@ export function EntriesView({ role, entries, filters, defaultMonth, truncated }:
   const monthLabel = dates.monthYear(filters.month);
   const linkTo = (next: EntryFilters) =>
     `${dashboardRoutes.entries}${entryFiltersToQuery(next, defaultMonth)}`;
-  const totals = book.size > 0 ? EntryBook.total(rows, catalog) : null;
+  const totals = book.size > 0 ? book.totalAll() : null;
   const isLoss = (totals?.profitCents ?? 0) < 0;
 
   return (

@@ -5,10 +5,21 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import { CategoryCatalog, defaultCategoryRows, type CategoryRow } from "@/lib/categories/category";
 import { categoryNameOf } from "@/lib/categories/category-labels";
 import type { Product } from "@/lib/products/product";
+import type { StockLevel } from "@/lib/stock/stock";
+
+/** What the entry screens know about stock (spec D11). Outside a stock shop: off, no levels. */
+export interface StockCatalogValue {
+  on: boolean;
+  openPacks: boolean;
+  levels: readonly StockLevel[];
+}
+
+const NO_STOCK: StockCatalogValue = { on: false, openPacks: false, levels: [] };
 
 interface ShopCatalogValue {
   categories: readonly CategoryRow[];
   products: readonly Product[];
+  stock: StockCatalogValue;
   /** Shows a category made a moment ago before the page has reloaded the list. */
   addCategory: (category: CategoryRow) => void;
 }
@@ -17,6 +28,7 @@ interface ShopCatalogValue {
 const GUEST_CATALOG: ShopCatalogValue = {
   categories: defaultCategoryRows(),
   products: [],
+  stock: NO_STOCK,
   addCategory: () => {},
 };
 
@@ -30,10 +42,13 @@ const ShopCatalogContext = createContext<ShopCatalogValue>(GUEST_CATALOG);
 export function ShopCatalogProvider({
   categories,
   products,
+  stock = NO_STOCK,
   children,
 }: {
   categories: readonly CategoryRow[];
   products: readonly Product[];
+  /** Stock, for the pages that sell or set up products. */
+  stock?: StockCatalogValue;
   children: ReactNode;
 }) {
   const [added, setAdded] = useState<readonly CategoryRow[]>([]);
@@ -45,9 +60,10 @@ export function ShopCatalogProvider({
     return {
       categories: [...categories, ...added.filter((category) => !known.has(category.id))],
       products,
+      stock,
       addCategory,
     };
-  }, [categories, products, added, addCategory]);
+  }, [categories, products, stock, added, addCategory]);
 
   return <ShopCatalogContext.Provider value={value}>{children}</ShopCatalogContext.Provider>;
 }
@@ -62,6 +78,11 @@ export function useCategoryCatalog(): CategoryCatalog {
 /** Adds a category the person just created, so it can be chosen at once. */
 export function useAddCategory(): (category: CategoryRow) => void {
   return useContext(ShopCatalogContext).addCategory;
+}
+
+/** Whether the shop counts stock, and what is on the shelf (nothing in guest mode). */
+export function useStock(): StockCatalogValue {
+  return useContext(ShopCatalogContext).stock;
 }
 
 /** The shop's products (none in guest mode). */

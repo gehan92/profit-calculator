@@ -6,7 +6,7 @@ import type { IsoDate } from "@/lib/dates";
 import { monthPeriod, periodDays, type Period } from "@/lib/report-periods";
 import { hasReportDetails, type ReportDetails } from "@/lib/reports/report-details";
 import { isProReport } from "@/lib/reports/report-kinds";
-import type { Report } from "@/lib/reports/report-types";
+import { isStockReport, type Report } from "@/lib/reports/report-types";
 import { BankBody } from "./bank-body";
 import type { BankCheckInfo } from "./bank-check-box";
 import { DailyBody } from "./daily-body";
@@ -16,6 +16,7 @@ import { MonthlyBody } from "./monthly-body";
 import { PnlBody } from "./pnl-body";
 import { ProductsBody } from "./products-body";
 import { RealProfitBody } from "./real-profit-body";
+import { StockBody } from "./stock-bodies";
 import { YearEndBody } from "./year-end-body";
 
 export interface ReportShop {
@@ -70,6 +71,20 @@ export async function ReportDocument({ locale, shop, report, categories, truncat
   // A month that is not over yet counts only the days that have come: "9 of 14", not "9 of 30".
   const daysSoFar = upTo.end >= upTo.start ? periodDays(upTo) : 0;
   const details = shop.details;
+  const periodLine = (): string => {
+    switch (report.kind) {
+      case "stock_on_hand":
+        return t("stock.asAt", { date: text.day(report.asOf) });
+      case "stock_count":
+        return t("stock.countOn", { date: text.day(report.date) });
+      case "stock_slow":
+        return t("stock.slowLine", { days: report.days, date: text.day(report.asOf) });
+      case "stock_expiry":
+        return t("stock.expiryLine", { days: report.days, date: text.day(report.asOf) });
+      default:
+        return text.period(period, (values) => t("doc.range", values));
+    }
+  };
 
   return (
     <article lang={locale} className="report-paper space-y-6 rounded-2xl border border-neutral-300 bg-white p-4 text-neutral-900 [color-scheme:light] sm:p-8">
@@ -94,7 +109,7 @@ export async function ReportDocument({ locale, shop, report, categories, truncat
         )}
         <h1 className="pt-3 text-2xl font-bold tracking-tight text-balance">{t(`kinds.${report.kind}.name`)}</h1>
         <p className="text-base text-neutral-800">
-          {text.period(period, (values) => t("doc.range", values))}
+          {periodLine()}
           <span className="px-2 text-neutral-400" aria-hidden="true">
             ·
           </span>
@@ -120,9 +135,10 @@ export async function ReportDocument({ locale, shop, report, categories, truncat
       {report.kind === "products" && <ProductsBody locale={locale} text={text} report={report} />}
       {report.kind === "year_end" && <YearEndBody locale={locale} text={text} report={report} />}
       {report.kind === "bank" && <BankBody locale={locale} text={text} report={report} check={bankCheck} />}
+      {isStockReport(report) && <StockBody locale={locale} text={text} report={report} />}
 
       <footer className="space-y-1 break-inside-avoid border-t border-neutral-300 pt-3 text-sm text-neutral-700">
-        {daysSoFar > 0 && <p>{t("doc.recordsOn", { days: Math.min(report.daysRecorded, daysSoFar), total: daysSoFar })}</p>}
+        {!isStockReport(report) && daysSoFar > 0 && <p>{t("doc.recordsOn", { days: Math.min(report.daysRecorded, daysSoFar), total: daysSoFar })}</p>}
         {truncated && report.kind !== "daily" && <p>{t("doc.truncated")}</p>}
         {variant === "screen" && (
           <>

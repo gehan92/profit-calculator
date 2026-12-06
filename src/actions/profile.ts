@@ -25,6 +25,7 @@ import { categoryNameOf } from "@/lib/categories/category-labels";
 import { localIsoDate } from "@/lib/dates";
 import { EntryRepository } from "@/lib/entries/entry-repository";
 import { loadShopCatalog } from "@/lib/shop-catalog";
+import { hasStockRecords, StockRepository } from "@/lib/stock/stock-repository";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
@@ -265,10 +266,12 @@ export async function exportMyData(locale: string): Promise<ExportMyDataResult> 
     const shops = [];
     if (membership?.role === "owner") {
       const { business } = membership;
-      const [{ entries, truncated }, shop, tCategory] = await Promise.all([
+      const [{ entries, truncated }, shop, tCategory, stock] = await Promise.all([
         new EntryRepository(supabase).listAll(business.id),
         loadShopCatalog(supabase, business.id),
         getTranslations({ locale: parsedLocale.data, namespace: "categories" }),
+        // The owner's own stock records belong in their data, whatever the stock switches say now.
+        new StockRepository(supabase).listForExport(business.id),
       ]);
       const catalog = new CategoryCatalog(shop.categories, (key) => categoryNameOf(tCategory, key));
       shops.push({
@@ -280,6 +283,7 @@ export async function exportMyData(locale: string): Promise<ExportMyDataResult> 
         entries,
         categoryLabel: (entry: (typeof entries)[number]) => catalog.label(entry.category, entry.type),
         entriesTruncated: truncated,
+        stock: hasStockRecords(stock) ? stock : null,
       });
     }
 

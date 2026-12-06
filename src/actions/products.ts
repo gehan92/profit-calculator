@@ -21,6 +21,7 @@ export type ProductActionError =
   | "invalidAmount"
   | "barcodeTooLong"
   | "notesTooLong"
+  | "packNeedsLooseUnit"
   | "invalid"
   /** The Free plan's 20 active products are used up. */
   | "limitReached"
@@ -42,6 +43,7 @@ const FIELD_ERRORS: ReadonlySet<string> = new Set([
   "invalidAmount",
   "barcodeTooLong",
   "notesTooLong",
+  "packNeedsLooseUnit",
 ]);
 
 const idSchema = z.uuid();

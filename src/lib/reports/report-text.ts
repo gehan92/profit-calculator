@@ -3,6 +3,7 @@ import type { DateLabels } from "@/lib/date-labels";
 import { isWholeMonth, type Period } from "@/lib/report-periods";
 import { monthOf } from "@/lib/dates";
 import { reportAmount, reportChange, reportMoney, reportPercent, reportQuantity } from "./report-format";
+import { describeQuantity, roundQuantity } from "@/lib/stock/stock";
 import type { CategoryLine } from "./report-model";
 
 /** The name a report uses for a category: the owner's own name, else the translated default. */
@@ -22,8 +23,11 @@ export function createReportText(input: {
   dates: DateLabels;
   /** The translated name of a default category key ("stock" → "Stock"). */
   defaultCategoryName: (key: string) => string;
+  /** One amount of a unit in words ("bag", 2 → "2 bags"): the stock reports use it. */
+  unitCount?: (unit: string, count: number) => string;
 }) {
   const { locale, currency, dates } = input;
+  const unitCount = input.unitCount ?? ((unit: string, count: number) => `${count} ${unit}`);
 
   /** A default category the shop does not know any more shows as "Other". */
   function categoryName(category: CategoryNamed): string {
@@ -41,6 +45,17 @@ export function createReportText(input: {
     change: (value: number, decimals = 0) => reportChange(value, decimals),
     categoryName,
     categoryLabel: (line: CategoryLine) => categoryName(line),
+
+    /** "96 bags + 43 kg": what is in stock, packs first and then what is loose. */
+    stock: (stock: { qty: number; loose: number; unit: string; looseUnit: string | null }) => describeQuantity(stock, unitCount),
+    /** "+2 bags −5 kg": a change of stock, each part with its sign (the real minus sign). */
+    stockChange(stock: { qty: number; loose: number; unit: string; looseUnit: string | null }): string {
+      const part = (count: number, unit: string) => `${count > 0 ? "+" : "−"}${unitCount(unit, Math.abs(roundQuantity(count)))}`;
+      const parts: string[] = [];
+      if (roundQuantity(stock.qty) !== 0) parts.push(part(stock.qty, stock.unit));
+      if (roundQuantity(stock.loose) !== 0 && stock.looseUnit !== null) parts.push(part(stock.loose, stock.looseUnit));
+      return parts.length > 0 ? parts.join(" ") : unitCount(stock.unit, 0);
+    },
 
     /** "November 14, 2026" (the order and names come from the language's messages). */
     day: (date: string) => dates.dayMonthYear(date),

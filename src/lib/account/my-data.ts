@@ -2,6 +2,7 @@ import type { CategoryRow } from "@/lib/categories/category";
 import type { StoredEntry } from "@/lib/entries/entry";
 import { Money } from "@/lib/money";
 import type { Product } from "@/lib/products/product";
+import type { StockExport } from "@/lib/stock/stock-repository";
 import type { PaymentInfo, SubscriptionInfo } from "./billing";
 import type { AccountProfile } from "./profile-repository";
 
@@ -17,6 +18,8 @@ export interface ShopData {
   categoryLabel: (entry: StoredEntry) => string;
   /** True when the shop has more records than one export can hold. */
   entriesTruncated: boolean;
+  /** The shop's stock (batches, history, suppliers), or `null` when it keeps none. */
+  stock?: StockExport | null;
 }
 
 export interface MyDataInput {
@@ -78,6 +81,11 @@ export function buildMyDataExport(input: MyDataInput): Record<string, unknown> {
         barcode: product.barcode,
         notes: product.notes,
         archived: product.archived,
+        tracksStock: product.trackStock,
+        packSize: product.packSize,
+        looseUnit: product.looseUnit,
+        loosePriceCents: product.loosePriceCents,
+        lowStockLevel: product.lowStockLevel,
       })),
       entries: shop.entries.map((entry) => ({
         date: entry.entryDate,
@@ -91,6 +99,7 @@ export function buildMyDataExport(input: MyDataInput): Record<string, unknown> {
         addedAt: entry.createdAt,
       })),
       entriesComplete: !shop.entriesTruncated,
+      stock: shop.stock ? stockSection(shop.stock, productNames, shop.currency) : null,
       };
     }),
     plan: input.subscription,
@@ -102,6 +111,65 @@ export function buildMyDataExport(input: MyDataInput): Record<string, unknown> {
       status: payment.status,
     })),
     supportAccessLog: input.supportAccessLog,
+  };
+}
+
+/** The stock of a shop as readable JSON: batches, the history (never edited) and who is owed what. Money as cents and as a decimal number. */
+function stockSection(stock: StockExport, productNames: ReadonlyMap<string, string>, currency: string): Record<string, unknown> {
+  const decimal = (cents: number) => Money.fromCents(cents, currency).toDecimalString();
+  const supplierNames = new Map(stock.suppliers.map((supplier) => [supplier.id, supplier.name]));
+  const productName = (id: string) => productNames.get(id) ?? null;
+  // Batches are numbered 1, 2, 3 … in the order they came in, so the history can point at them without internal ids.
+  const batchNumbers = new Map(stock.batches.map((batch, index) => [batch.id, index + 1]));
+
+  return {
+    suppliers: stock.suppliers.map((supplier) => ({ name: supplier.name, phone: supplier.phone, notes: supplier.notes, archived: supplier.archived })),
+    batches: stock.batches.map((batch, index) => ({
+      number: index + 1,
+      product: productName(batch.productId),
+      receivedOn: batch.receivedOn,
+      quantityIn: batch.qtyIn,
+      quantityLeft: batch.qtyLeft,
+      looseLeft: batch.looseLeft,
+      costCents: batch.costCents,
+      cost: decimal(batch.costCents),
+      priceCents: batch.priceCents,
+      loosePriceCents: batch.loosePriceCents,
+      expiryDate: batch.expiryDate,
+      supplier: batch.supplierId ? (supplierNames.get(batch.supplierId) ?? null) : null,
+      billNo: batch.billNo,
+      totalCostCents: batch.totalCostCents,
+      paidCents: batch.paidCents,
+      dueDate: batch.dueDate,
+      openingStock: batch.isOpening,
+      cancelled: batch.cancelled,
+    })),
+    history: stock.movements.map((movement) => ({
+      number: movement.id,
+      date: movement.happenedOn,
+      product: productName(movement.productId),
+      batch: batchNumbers.get(movement.batchId) ?? null,
+      type: movement.kind,
+      reason: movement.reason,
+      quantity: movement.qty,
+      looseQuantity: movement.looseQty,
+      valueCents: movement.valueCents,
+      value: decimal(movement.valueCents),
+      amountCents: movement.amountCents,
+      supplier: movement.supplierId ? (supplierNames.get(movement.supplierId) ?? null) : null,
+      billNo: movement.billNo,
+      note: movement.note,
+      correctsNumber: movement.correctsId,
+      addedAt: movement.createdAt,
+    })),
+    supplierPayments: stock.payments.map((payment) => ({
+      supplier: supplierNames.get(payment.supplierId) ?? null,
+      date: payment.paidOn,
+      amountCents: payment.amountCents,
+      amount: decimal(payment.amountCents),
+      note: payment.note,
+    })),
+    complete: stock.complete,
   };
 }
 

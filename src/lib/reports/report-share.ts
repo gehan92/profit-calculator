@@ -3,8 +3,27 @@ import type { ReportText } from "./report-text";
 
 /** The part of the translator for "reports.share" that this needs. */
 export type ShareTranslator = (
-  key: "daily" | "dailyLoss" | "monthly" | "expenses" | "realProfit" | "pnl" | "products" | "yearEnd" | "bank" | "empty" | "link",
-  values?: Record<string, string>,
+  key:
+    | "daily"
+    | "dailyLoss"
+    | "monthly"
+    | "expenses"
+    | "realProfit"
+    | "pnl"
+    | "products"
+    | "yearEnd"
+    | "bank"
+    | "empty"
+    | "link"
+    | "stockOnHand"
+    | "stockMovement"
+    | "stockPurchases"
+    | "stockBatchProfit"
+    | "stockSlow"
+    | "stockExpiry"
+    | "stockLosses"
+    | "stockCount",
+  values?: Record<string, string | number>,
 ) => string;
 
 /**
@@ -103,6 +122,35 @@ export function shareTextOf(input: {
               income: text.money(report.averageIncomeCents),
               profit: text.money(report.averageRealProfitCents),
             });
+      break;
+
+    // The stock reports (spec D11): the shop and the main figure, in one line.
+    case "stock_on_hand":
+      line = report.lines.length === 0 ? t("empty", base) : t("stockOnHand", { shop, date: text.shortDay(report.asOf), count: report.lines.length, value: text.money(report.totalValueCents) });
+      break;
+    case "stock_movement":
+      line = report.lines.length === 0 ? t("empty", base) : t("stockMovement", { ...base, received: text.money(report.receivedCents), sold: text.money(report.soldCents), cost: text.money(report.soldCostCents) });
+      break;
+    case "stock_purchases":
+      line = report.lines.length === 0 ? t("empty", base) : t("stockPurchases", { ...base, total: text.money(report.totalCents), owed: text.money(report.owedCents) });
+      break;
+    case "stock_batch_profit":
+      line = report.lines.length === 0 ? t("empty", base) : t("stockBatchProfit", { ...base, profit: text.money(report.profitCents), sales: text.money(report.salesCents) });
+      break;
+    case "stock_slow":
+      line = report.lines.length === 0 ? t("empty", base) : t("stockSlow", { shop, count: report.lines.length, days: report.days, value: text.money(report.stuckCents) });
+      break;
+    case "stock_expiry":
+      line =
+        report.expired.length + report.soon.length === 0
+          ? t("empty", base)
+          : t("stockExpiry", { shop, expired: report.expired.length, expiredValue: text.money(report.expiredCents), soon: report.soon.length, days: report.days });
+      break;
+    case "stock_losses":
+      line = report.lines.length === 0 ? t("empty", base) : t("stockLosses", { ...base, total: text.money(report.totalLossCents) });
+      break;
+    case "stock_count":
+      line = report.lines.length === 0 ? t("empty", base) : t("stockCount", { shop, date: text.shortDay(report.date), count: report.lines.length, value: text.money(report.differenceCents) });
       break;
   }
 

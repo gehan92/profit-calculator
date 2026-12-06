@@ -132,6 +132,7 @@ export type Database = {
           owner_id: string
           plan: string
           report_details: Json
+          stock_settings: Json
           year_start_month: number
         }
         Insert: {
@@ -146,6 +147,7 @@ export type Database = {
           owner_id: string
           plan?: string
           report_details?: Json
+          stock_settings?: Json
           year_start_month?: number
         }
         Update: {
@@ -160,6 +162,7 @@ export type Database = {
           owner_id?: string
           plan?: string
           report_details?: Json
+          stock_settings?: Json
           year_start_month?: number
         }
         Relationships: []
@@ -320,10 +323,14 @@ export type Database = {
           created_at: string
           created_by: string | null
           entry_date: string
+          from_stock: boolean
           id: string
           note: string | null
           product_id: string | null
           quantity: number | null
+          sold_loose: boolean
+          stock_batch_id: string | null
+          supplier_payment_id: string | null
           type: Database["public"]["Enums"]["entry_type"]
         }
         Insert: {
@@ -335,10 +342,14 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           entry_date: string
+          from_stock?: boolean
           id?: string
           note?: string | null
           product_id?: string | null
           quantity?: number | null
+          sold_loose?: boolean
+          stock_batch_id?: string | null
+          supplier_payment_id?: string | null
           type: Database["public"]["Enums"]["entry_type"]
         }
         Update: {
@@ -350,10 +361,14 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           entry_date?: string
+          from_stock?: boolean
           id?: string
           note?: string | null
           product_id?: string | null
           quantity?: number | null
+          sold_loose?: boolean
+          stock_batch_id?: string | null
+          supplier_payment_id?: string | null
           type?: Database["public"]["Enums"]["entry_type"]
         }
         Relationships: [
@@ -670,9 +685,14 @@ export type Database = {
           created_at: string
           id: string
           kind: string
+          loose_price_cents: number | null
+          loose_unit: string | null
+          low_stock_level: number | null
           name: string
           notes: string | null
+          pack_size: number | null
           price_cents: number
+          track_stock: boolean
           unit: string
         }
         Insert: {
@@ -685,9 +705,14 @@ export type Database = {
           created_at?: string
           id?: string
           kind?: string
+          loose_price_cents?: number | null
+          loose_unit?: string | null
+          low_stock_level?: number | null
           name: string
           notes?: string | null
+          pack_size?: number | null
           price_cents: number
+          track_stock?: boolean
           unit?: string
         }
         Update: {
@@ -700,9 +725,14 @@ export type Database = {
           created_at?: string
           id?: string
           kind?: string
+          loose_price_cents?: number | null
+          loose_unit?: string | null
+          low_stock_level?: number | null
           name?: string
           notes?: string | null
+          pack_size?: number | null
           price_cents?: number
+          track_stock?: boolean
           unit?: string
         }
         Relationships: [
@@ -873,6 +903,202 @@ export type Database = {
           },
         ]
       }
+      stock_batches: {
+        Row: {
+          bill_no: string | null
+          business_id: string
+          cancelled: boolean
+          cost_cents: number
+          created_at: string
+          created_by: string | null
+          due_date: string | null
+          expiry_date: string | null
+          extra_cost_cents: number
+          id: string
+          is_opening: boolean
+          loose_left: number
+          loose_price_cents: number | null
+          paid_cents: number
+          price_cents: number
+          product_id: string
+          qty_in: number
+          qty_left: number
+          received_on: string
+          supplier_id: string | null
+          total_cost_cents: number
+          unit_cost_cents: number
+        }
+        Insert: {
+          bill_no?: string | null
+          business_id: string
+          cancelled?: boolean
+          cost_cents?: never
+          created_at?: string
+          created_by?: string | null
+          due_date?: string | null
+          expiry_date?: string | null
+          extra_cost_cents?: number
+          id?: string
+          is_opening?: boolean
+          loose_left?: number
+          loose_price_cents?: number | null
+          paid_cents?: number
+          price_cents: number
+          product_id: string
+          qty_in: number
+          qty_left: number
+          received_on: string
+          supplier_id?: string | null
+          total_cost_cents: number
+          unit_cost_cents: number
+        }
+        Update: {
+          bill_no?: string | null
+          business_id?: string
+          cancelled?: boolean
+          cost_cents?: never
+          created_at?: string
+          created_by?: string | null
+          due_date?: string | null
+          expiry_date?: string | null
+          extra_cost_cents?: number
+          id?: string
+          is_opening?: boolean
+          loose_left?: number
+          loose_price_cents?: number | null
+          paid_cents?: number
+          price_cents?: number
+          product_id?: string
+          qty_in?: number
+          qty_left?: number
+          received_on?: string
+          supplier_id?: string | null
+          total_cost_cents?: number
+          unit_cost_cents?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_batches_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_batches_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_batches_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stock_movements: {
+        Row: {
+          amount_cents: number | null
+          batch_id: string
+          bill_no: string | null
+          business_id: string
+          corrects_id: number | null
+          created_at: string
+          created_by: string | null
+          entry_id: string | null
+          happened_on: string
+          id: number
+          kind: string
+          loose_qty: number
+          note: string | null
+          product_id: string
+          qty: number
+          reason: string | null
+          supplier_id: string | null
+          value_cents: number
+        }
+        Insert: {
+          amount_cents?: number | null
+          batch_id: string
+          bill_no?: string | null
+          business_id: string
+          corrects_id?: number | null
+          created_at?: string
+          created_by?: string | null
+          entry_id?: string | null
+          happened_on: string
+          id?: never
+          kind: string
+          loose_qty?: number
+          note?: string | null
+          product_id: string
+          qty?: number
+          reason?: string | null
+          supplier_id?: string | null
+          value_cents?: number
+        }
+        Update: {
+          amount_cents?: number | null
+          batch_id?: string
+          bill_no?: string | null
+          business_id?: string
+          corrects_id?: number | null
+          created_at?: string
+          created_by?: string | null
+          entry_id?: string | null
+          happened_on?: string
+          id?: never
+          kind?: string
+          loose_qty?: number
+          note?: string | null
+          product_id?: string
+          qty?: number
+          reason?: string | null
+          supplier_id?: string | null
+          value_cents?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_movements_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "stock_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: false
+            referencedRelation: "entries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       subscriptions: {
         Row: {
           amount_cents: number
@@ -932,6 +1158,95 @@ export type Database = {
           },
         ]
       }
+      supplier_payments: {
+        Row: {
+          amount_cents: number
+          business_id: string
+          created_at: string
+          created_by: string | null
+          entry_id: string | null
+          id: string
+          note: string | null
+          paid_on: string
+          supplier_id: string
+        }
+        Insert: {
+          amount_cents: number
+          business_id: string
+          created_at?: string
+          created_by?: string | null
+          entry_id?: string | null
+          id?: string
+          note?: string | null
+          paid_on: string
+          supplier_id: string
+        }
+        Update: {
+          amount_cents?: number
+          business_id?: string
+          created_at?: string
+          created_by?: string | null
+          entry_id?: string | null
+          id?: string
+          note?: string | null
+          paid_on?: string
+          supplier_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_payments_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_payments_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      suppliers: {
+        Row: {
+          archived: boolean
+          business_id: string
+          created_at: string
+          id: string
+          name: string
+          notes: string | null
+          phone: string | null
+        }
+        Insert: {
+          archived?: boolean
+          business_id: string
+          created_at?: string
+          id?: string
+          name: string
+          notes?: string | null
+          phone?: string | null
+        }
+        Update: {
+          archived?: boolean
+          business_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          phone?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "suppliers_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       webhook_events: {
         Row: {
           error: string | null
@@ -971,6 +1286,115 @@ export type Database = {
     }
     Functions: {
       accept_invite: { Args: { p_token: string }; Returns: string }
+      adjust_stock: {
+        Args: { b: string; p_batch: string; p_date?: string; p_loose: number; p_note?: string; p_qty: number; p_reason: string }
+        Returns: undefined
+      }
+      batch_profit: {
+        Args: { b: string; d1: string; d2: string }
+        Returns: {
+          batch_id: string
+          cost_cents: number
+          cost_of_sales_cents: number
+          loose_sold: number
+          packs_sold: number
+          price_cents: number
+          product: string
+          profit_cents: number
+          received_on: string
+          sales_cents: number
+        }[]
+      }
+      correct_movement: { Args: { b: string; p_id: number; p_note?: string }; Returns: undefined }
+      count_stock: {
+        Args: { b: string; p_batch: string; p_counted: number; p_counted_loose?: number; p_date?: string; p_note?: string }
+        Returns: { loose_diff: number; qty_diff: number }[]
+      }
+      expiring_batches: {
+        Args: { b: string; p_days?: number }
+        Returns: {
+          batch_id: string
+          expiry_date: string
+          loose: number
+          product: string
+          qty: number
+          status: string
+          value_cents: number
+        }[]
+      }
+      open_pack: { Args: { b: string; p_batch?: string; p_count?: number; p_date?: string; p_product: string }; Returns: undefined }
+      pay_supplier: { Args: { b: string; p_amount: number; p_date?: string; p_note?: string; p_supplier: string }; Returns: string }
+      record_sale: {
+        Args: { b: string; p_batch?: string; p_date?: string; p_loose?: boolean; p_note?: string; p_price?: number; p_product: string; p_qty: number }
+        Returns: string
+      }
+      slow_moving: {
+        Args: { b: string; p_days?: number }
+        Returns: { last_sold: string | null; loose: number; name: string; product_id: string; qty: number; value_cents: number }[]
+      }
+      stock_config: { Args: { b: string }; Returns: Json }
+      stock_costs_by_day: {
+        Args: { b: string; d1: string; d2: string }
+        Returns: { cost_of_sales: number; day: string; losses: number }[]
+      }
+      stock_in: {
+        Args: {
+          b: string
+          p_bill?: string
+          p_date?: string
+          p_due?: string
+          p_expiry?: string
+          p_extra?: number
+          p_extra_per?: string
+          p_loose_price?: number
+          p_note?: string
+          p_opening?: boolean
+          p_paid?: number
+          p_price: number
+          p_product: string
+          p_qty: number
+          p_supplier?: string
+          p_unit_cost: number
+        }
+        Returns: string
+      }
+      stock_levels: {
+        Args: { b: string }
+        Returns: {
+          loose: number
+          loose_price_cents: number | null
+          loose_unit: string | null
+          low: boolean
+          name: string
+          next_expiry: string | null
+          pack_size: number | null
+          price_cents: number
+          product_id: string
+          qty: number
+          unit: string
+        }[]
+      }
+      stock_on_hand: {
+        Args: { b: string; p_at?: string }
+        Returns: { loose: number; name: string; product_id: string; qty: number; value_cents: number }[]
+      }
+      stock_overview: {
+        Args: { b: string }
+        Returns: { batches: number; loose: number; product_id: string; qty: number; value_cents: number }[]
+      }
+      supplier_balances: {
+        Args: { b: string }
+        Returns: {
+          bought_cents: number
+          name: string
+          next_due: string | null
+          owed_cents: number
+          paid_cents: number
+          phone: string | null
+          supplier_id: string
+        }[]
+      }
+      undo_sale: { Args: { b: string; p_entry: string }; Returns: undefined }
       admin_daily_stats: {
         Args: { p_days?: number }
         Returns: {

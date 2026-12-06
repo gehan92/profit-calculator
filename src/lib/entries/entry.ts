@@ -121,4 +121,8 @@ export interface StoredEntry extends EntryFields {
   createdAt: string;
   /** Set when the entry came from guest mode or the offline queue; `null` when added online. */
   clientId: string | null;
+  /** A sale made from stock (spec D11): changed only with "Undo sale", never edited or deleted like a plain entry. */
+  fromStock?: boolean;
+  /** Money paid for stock (a delivery or a supplier payment): not a cost until the goods are sold. */
+  stockPayment?: boolean;
 }

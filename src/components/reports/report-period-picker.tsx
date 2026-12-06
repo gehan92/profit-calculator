@@ -11,8 +11,10 @@ import { addDays, shiftMonth, type IsoDate } from "@/lib/dates";
 import { taxYearOf, yearLabel, type Period } from "@/lib/report-periods";
 import { BANK_MONTHS, COMPARE_MODES } from "@/lib/reports/pro-report-model";
 import { slugOf } from "@/lib/reports/report-kinds";
+import { STOCK_DAYS } from "@/lib/reports/stock-report-model";
 import { chipOf, chipPeriod, PERIOD_CHIPS, reportQuery, type PeriodChip, type ReportRequest } from "@/lib/reports/report-params";
 import { cn } from "@/lib/utils";
+import { StockMovementFilters, type StockChoices } from "./stock-movement-filters";
 
 interface ReportPeriodPickerProps {
   request: ReportRequest;
@@ -20,6 +22,8 @@ interface ReportPeriodPickerProps {
   yearStartMonth: number;
   /** Today on the server, until the phone's own date is known. */
   serverToday: IsoDate;
+  /** The products and suppliers the Stock movement report can be narrowed to. */
+  stockChoices?: StockChoices;
 }
 
 const PILL = "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none";
@@ -62,7 +66,7 @@ function Stepper({ t, previous, next, children }: { t: Translator; previous: str
  * (the Profit & Loss also chooses what it is compared with). "Today" is the
  * phone's own date.
  */
-export function ReportPeriodPicker({ request, yearStartMonth, serverToday }: ReportPeriodPickerProps) {
+export function ReportPeriodPicker({ request, yearStartMonth, serverToday, stockChoices }: ReportPeriodPickerProps) {
   const t = useTranslations("reports.period");
   const dates = useDateLabels();
   const today = useToday() ?? serverToday;
@@ -124,6 +128,22 @@ export function ReportPeriodPicker({ request, yearStartMonth, serverToday }: Rep
         </nav>
       );
 
+    case "stock_on_hand":
+    case "stock_count":
+      return <DayPicker t={t} base={base} request={request} today={today} link={link} />;
+
+    case "stock_slow":
+    case "stock_expiry":
+      return (
+        <nav aria-label={t("label")} className="flex flex-wrap gap-2">
+          {STOCK_DAYS.map((days) => (
+            <Pill key={days} href={link({ days })} chosen={request.days === days}>
+              {t(kind === "stock_slow" ? "notSoldFor" : "expiresWithin", { count: days })}
+            </Pill>
+          ))}
+        </nav>
+      );
+
     case "year_end": {
       const thisYear = taxYearOf(today, yearStartMonth).startYear;
       return (
@@ -148,9 +168,51 @@ export function ReportPeriodPicker({ request, yearStartMonth, serverToday }: Rep
         <div className="space-y-4">
           <RangePicker t={t} base={base} request={request} today={today} link={link} />
           {kind === "pnl" && <ComparePicker t={t} request={request} link={link} />}
+          {kind === "stock_movement" && stockChoices && <StockMovementFilters request={request} choices={stockChoices} />}
         </div>
       );
   }
+}
+
+/** A day to look at (stock on hand "as at" a day, a count day): arrows, Today and Yesterday, and any day typed in. */
+function DayPicker({ t, base, request, today, link }: RangePickerProps) {
+  const router = useRouter();
+  const dates = useDateLabels();
+  const dayId = useId();
+  const [typed, setTyped] = useState(request.date);
+  const yesterday = addDays(today, -1);
+
+  function show(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (typed) router.push(`${base}?${reportQuery({ ...request, date: typed })}`);
+  }
+
+  return (
+    <nav aria-label={t("label")} className="space-y-3">
+      <Stepper t={t} previous={link({ date: addDays(request.date, -1) })} next={link({ date: addDays(request.date, 1) })}>
+        {dates.longDay(request.date)}
+      </Stepper>
+      <div className="flex flex-wrap gap-2">
+        <Pill href={link({ date: today })} chosen={request.date === today}>
+          {t("today")}
+        </Pill>
+        <Pill href={link({ date: yesterday })} chosen={request.date === yesterday}>
+          {t("yesterday")}
+        </Pill>
+      </div>
+      <form onSubmit={show} className="flex flex-wrap items-end gap-3">
+        <div className="space-y-1">
+          <label htmlFor={dayId} className="block text-sm text-muted-foreground">
+            {t("asAt")}
+          </label>
+          <input id={dayId} type="date" required value={typed} onChange={(event) => setTyped(event.target.value)} className={FIELD} />
+        </div>
+        <Button type="submit" variant="outline" className="h-11">
+          {t("goTo")}
+        </Button>
+      </form>
+    </nav>
+  );
 }
 
 interface RangePickerProps {

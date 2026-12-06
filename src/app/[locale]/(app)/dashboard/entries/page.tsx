@@ -9,11 +9,12 @@ import { ShopCatalogProvider } from "@/components/shop-catalog-context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { routing } from "@/i18n/routing";
 import { requireDashboardPage } from "@/lib/auth/dashboard-access";
-import { monthOf, utcIsoDate } from "@/lib/dates";
-import { parseEntryFilters } from "@/lib/entries/entry-filters";
+import { addDays, monthOf, utcIsoDate } from "@/lib/dates";
+import { monthRange, parseEntryFilters } from "@/lib/entries/entry-filters";
 import { EntryRepository } from "@/lib/entries/entry-repository";
 import { dashboardRoutes } from "@/lib/roles";
 import { loadShopCatalogOnce } from "@/lib/shop-catalog";
+import { loadStockCosts } from "@/lib/stock/load-stock-costs";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function generateMetadata({
@@ -55,9 +56,13 @@ async function EntriesContent({ params, searchParams }: PageProps<"/[locale]/das
   const filters = parseEntryFilters(await searchParams, defaultMonth);
 
   const supabase = await createSupabaseServerClient();
-  const [{ entries, truncated }, catalog] = await Promise.all([
+  // The cost of the stock sold and lost belongs to no category, so it only joins an unfiltered month.
+  const { from, before } = monthRange(filters.month);
+  const unfiltered = !filters.type && !filters.category;
+  const [{ entries, truncated }, catalog, stockCosts] = await Promise.all([
     new EntryRepository(supabase).listMonth(membership.business.id, filters),
-    loadShopCatalogOnce(supabase, membership.business.id),
+    loadShopCatalogOnce(supabase, membership.business.id, membership.role === "staff"),
+    unfiltered ? loadStockCosts(supabase, membership.business.id, from, addDays(before, -1)) : Promise.resolve([]),
   ]);
 
   return (
@@ -70,6 +75,7 @@ async function EntriesContent({ params, searchParams }: PageProps<"/[locale]/das
           <EntriesView
             role={membership.role}
             entries={entries}
+            stockCosts={stockCosts}
             filters={filters}
             defaultMonth={defaultMonth}
             truncated={truncated}

@@ -4,7 +4,7 @@ import { MinusIcon, PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { Label } from "@/components/ui/label";
-import type { Product } from "@/lib/products/product";
+import type { Product, ProductUnit } from "@/lib/products/product";
 import { formatQuantity, isQuantityInput, parseQuantity, stepQuantity } from "@/lib/products/quantity";
 import { cn } from "@/lib/utils";
 
@@ -20,6 +20,8 @@ interface ProductPickerProps {
   error?: string;
   /** What the amount was worked out from, e.g. "Rs 650 × 3". */
   hint?: string;
+  /** Count in another unit than the product's own (a bag sold by the kg). */
+  unitOverride?: ProductUnit;
 }
 
 const FIELD_CLASS = cn(
@@ -46,6 +48,7 @@ export function ProductPicker({
   onQuantityChange,
   error,
   hint,
+  unitOverride,
 }: ProductPickerProps) {
   const t = useTranslations("entry");
   const tUnits = useTranslations("units");
@@ -53,6 +56,7 @@ export function ProductPicker({
   const quantityId = useId();
 
   const chosen = products.find((product) => product.id === productId);
+  const unit = unitOverride ?? chosen?.unit;
 
   return (
     <div className="space-y-4">
@@ -87,7 +91,7 @@ export function ProductPicker({
               type="button"
               className={STEP_BUTTON_CLASS}
               aria-label={t("quantityLess")}
-              onClick={() => onQuantityChange(formatQuantity(stepQuantity(parseQuantity(quantity), chosen.unit, -1)))}
+              onClick={() => onQuantityChange(formatQuantity(stepQuantity(parseQuantity(quantity), unit ?? chosen.unit, -1)))}
             >
               <MinusIcon aria-hidden="true" className="size-5" />
             </button>
@@ -107,11 +111,11 @@ export function ProductPicker({
               type="button"
               className={STEP_BUTTON_CLASS}
               aria-label={t("quantityMore")}
-              onClick={() => onQuantityChange(formatQuantity(stepQuantity(parseQuantity(quantity), chosen.unit, 1)))}
+              onClick={() => onQuantityChange(formatQuantity(stepQuantity(parseQuantity(quantity), unit ?? chosen.unit, 1)))}
             >
               <PlusIcon aria-hidden="true" className="size-5" />
             </button>
-            <span className="w-16 shrink-0 text-sm text-pretty text-muted-foreground">{tUnits(chosen.unit)}</span>
+            <span className="w-16 shrink-0 text-sm text-pretty text-muted-foreground">{tUnits(unit ?? chosen.unit)}</span>
           </div>
           {error ? (
             <p id={`${quantityId}-error`} role="alert" className="text-sm text-destructive">

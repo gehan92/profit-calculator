@@ -5,6 +5,9 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { updateEntry } from "@/actions/entries";
+import { undoStockSale } from "@/actions/stock";
+import { useStockError } from "@/components/stock/use-stock-error";
+import { useRouter } from "@/i18n/navigation";
 import { useCalcFormat } from "@/components/calculators/use-calc-format";
 import { useCategoryCatalog } from "@/components/shop-catalog-context";
 import { Button } from "@/components/ui/button";
@@ -39,6 +42,21 @@ export function EditEntrySheet({ entry, role, today, onClose, onDelete }: EditEn
   const dates = useDateLabels();
   const { money } = useCalcFormat();
   const [confirming, setConfirming] = useState(false);
+  const [undoing, setUndoing] = useState(false);
+  const stockError = useStockError();
+  const router = useRouter();
+
+  /** Puts a sale made from stock back on the shelf and removes the sale. */
+  async function undoSale() {
+    setUndoing(false);
+    if (!entry?.id) return;
+    if (!navigator.onLine) return void toast.error(t("offlineAction"));
+    const result = await undoStockSale(entry.id).catch(() => null);
+    if (!result?.ok) return void toast.error(stockError(result && !result.ok ? result.error : "saveFailed"));
+    toast.success(t("saleUndone"));
+    router.refresh();
+    onClose();
+  }
 
   async function save(fields: EntryFields): Promise<SaveResult> {
     if (!entry?.id) return false;
@@ -93,7 +111,16 @@ export function EditEntrySheet({ entry, role, today, onClose, onDelete }: EditEn
             <SheetTitle className="text-xl font-semibold">{t("editTitle")}</SheetTitle>
           </SheetHeader>
 
-          {entry && (
+          {entry?.fromStock && (
+            <div className="space-y-4 px-4 pb-6">
+              <p className="text-pretty">{t("stockSaleBody", { amount: money(entry.amountCents), date: dates.dayMonthYear(entry.entryDate) })}</p>
+              <Button type="button" variant="destructive" className="h-auto min-h-12 w-full py-2 leading-tight whitespace-normal" onClick={() => setUndoing(true)}>
+                {t("undoSale")}
+              </Button>
+            </div>
+          )}
+
+          {entry && !entry.fromStock && (
             <div className="space-y-4 px-4 pb-6">
               <EntryForm
                 key={entry.key}
@@ -119,6 +146,17 @@ export function EditEntrySheet({ entry, role, today, onClose, onDelete }: EditEn
           )}
         </SheetContent>
       </Sheet>
+
+      <ConfirmDialog
+        open={undoing}
+        onOpenChange={setUndoing}
+        title={t("undoSaleTitle")}
+        description={t("undoSaleBody")}
+        confirmLabel={t("undoSale")}
+        cancelLabel={t("cancel")}
+        destructive
+        onConfirm={() => void undoSale()}
+      />
 
       <ConfirmDialog
         open={confirming && entry !== null}

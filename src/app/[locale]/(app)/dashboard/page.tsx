@@ -10,6 +10,7 @@ import { GuestImportPrompt } from "@/components/dashboard/guest-import-prompt";
 import { NoAccessToast } from "@/components/dashboard/no-access-toast";
 import { LowMarginCard } from "@/components/dashboard/low-margin-card";
 import { OwnerHome } from "@/components/dashboard/owner-home";
+import { StockHomeCard } from "@/components/dashboard/stock-home-card";
 import { ShopCatalogProvider } from "@/components/shop-catalog-context";
 import { WelcomeBackToast } from "@/components/dashboard/welcome-back-toast";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,9 @@ import { isFeatureOn } from "@/lib/features";
 import { ProductRepository } from "@/lib/products/product-repository";
 import { can, dashboardRoutes } from "@/lib/roles";
 import { loadShopCatalogOnce } from "@/lib/shop-catalog";
+import { loadStockCosts } from "@/lib/stock/load-stock-costs";
+import { getStockAccess } from "@/lib/stock/stock-access";
+import { loadStockAlerts } from "@/lib/stock/stock-home";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
@@ -69,22 +73,32 @@ async function HomeContent({ params, searchParams }: PageProps<"/[locale]/dashbo
 
   let ownerHome = null;
   let lowMarginCard = null;
+  let stockCard = null;
   if (can(role, "seeTotals")) {
     const supabase = await createSupabaseServerClient();
-    const [entries, catalog, lowMarginOn] = await Promise.all([
-      new EntryRepository(supabase).listSince(business.id, addDays(utcIsoDate(), -HOME_HISTORY_DAYS)),
+    const since = addDays(utcIsoDate(), -HOME_HISTORY_DAYS);
+    const [entries, catalog, lowMarginOn, stockCosts] = await Promise.all([
+      new EntryRepository(supabase).listSince(business.id, since),
       loadShopCatalogOnce(supabase, business.id),
       isFeatureOn("low_margin_alert", locale),
+      // A shop that keeps stock: the cost of what was sold and lost (the phone may be a day ahead).
+      loadStockCosts(supabase, business.id, since, addDays(utcIsoDate(), 1)),
     ]);
     // One card when any product sells at a loss or under the shop's limit (D1.1). A failed lookup just hides it.
     if (lowMarginOn) {
       const lowMargin = await new ProductRepository(supabase).lowMargin(business.id).catch(() => []);
       lowMarginCard = <LowMarginCard products={lowMargin} />;
     }
+    // A shop that keeps stock: what is low, what expires, what suppliers are owed (D11). No card when all is well.
+    const stockAlerts = await loadStockAlerts(locale, business.id);
+    if (stockAlerts) {
+      const stockAccess = await getStockAccess(locale);
+      stockCard = <StockHomeCard alerts={stockAlerts} currency={business.currency} slowReportOpen={stockAccess.reports === "on"} />;
+    }
     ownerHome = (
       <CurrencyProvider currency={business.currency}>
         <ShopCatalogProvider categories={catalog.categories} products={catalog.products}>
-          <OwnerHome shopName={business.name} entries={entries} />
+          <OwnerHome shopName={business.name} entries={entries} stockCosts={stockCosts} />
         </ShopCatalogProvider>
       </CurrencyProvider>
     );
@@ -99,6 +113,8 @@ async function HomeContent({ params, searchParams }: PageProps<"/[locale]/dashbo
       {can(role, "importGuestEntries") && <GuestImportPrompt />}
 
       {ownerHome ?? <AddButtons />}
+
+      {stockCard}
 
       {lowMarginCard}
 

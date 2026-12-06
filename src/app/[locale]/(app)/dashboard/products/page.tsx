@@ -13,6 +13,7 @@ import { isFeatureOn } from "@/lib/features";
 import { ProductRepository } from "@/lib/products/product-repository";
 import { dashboardRoutes } from "@/lib/roles";
 import { loadShopCatalogOnce } from "@/lib/shop-catalog";
+import { loadStockCatalog } from "@/lib/stock/stock-catalog";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function generateMetadata({
@@ -46,13 +47,15 @@ async function ProductsContent({ params }: Pick<PageProps<"/[locale]/dashboard/p
 
   const { membership } = await requireDashboardPage(locale, dashboardRoutes.products);
   const supabase = await createSupabaseServerClient();
-  const [t, catalog, companyNames, pro, lowMarginOn] = await Promise.all([
+  const [t, catalog, companyNames, pro, lowMarginOn, stock] = await Promise.all([
     getTranslations({ locale, namespace: "products" }),
     loadShopCatalogOnce(supabase, membership.business.id),
     new ProductRepository(supabase).companyNames(membership.business.id),
     // If the check fails the page treats the shop as Free; the database enforces the limit either way.
     supabase.rpc("is_pro").then((result) => result.data === true),
     isFeatureOn("low_margin_alert", locale),
+    // The product form offers pack sizes and low-stock levels only to a shop that counts stock.
+    loadStockCatalog(locale, membership.business.id, false),
   ]);
 
   return (
@@ -63,7 +66,7 @@ async function ProductsContent({ params }: Pick<PageProps<"/[locale]/dashboard/p
       </div>
 
       <CurrencyProvider currency={membership.business.currency}>
-        <ShopCatalogProvider categories={catalog.categories} products={catalog.products}>
+        <ShopCatalogProvider categories={catalog.categories} products={catalog.products} stock={stock}>
           <ProductsView companyNames={companyNames} isPro={pro} lowMarginLimit={lowMarginOn ? membership.business.low_margin_pct : null} />
         </ShopCatalogProvider>
       </CurrencyProvider>

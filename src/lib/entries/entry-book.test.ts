@@ -137,3 +137,60 @@ describe("EntryBook.total follows the shop's own hidden-cost choice (Part D9)", 
     expect(EntryBook.total(byKey, shopRule(true)).hiddenCostCents).toBe(100_000);
   });
 });
+
+describe("EntryBook for a shop that keeps stock (spec D11)", () => {
+  // 12 bags sold for 133,200 that cost 128,640, 800,000 paid for a delivery, 1,500 for other costs; a day later 10,720 of stock was lost.
+  const stockCosts = [
+    { date: "2026-12-05", costOfSalesCents: 12_864_000, lossCents: 0 },
+    { date: "2026-12-06", costOfSalesCents: 0, lossCents: 1_072_000 },
+  ];
+  const stockBook = new EntryBook(
+    [
+      entry("income", 13_320_000, "2026-12-05"),
+      { ...entry("expense", 80_000_000, "2026-12-05"), stockPayment: true },
+      entry("expense", 150_000, "2026-12-05", undefined, "other"),
+    ],
+    rule,
+    stockCosts,
+  );
+
+  it("the money paid for a delivery is not a cost: the day's cost is what the sold goods cost", () => {
+    expect(stockBook.forDay("2026-12-05")).toEqual({
+      incomeCents: 13_320_000,
+      expenseCents: 12_864_000 + 150_000,
+      hiddenCostCents: 0,
+      profitCents: 13_320_000 - 12_864_000 - 150_000,
+      realProfitCents: 13_320_000 - 12_864_000 - 150_000,
+      count: 3,
+    });
+  });
+
+  it("stock that was lost is a hidden cost, so it only lowers the real profit", () => {
+    expect(stockBook.forDay("2026-12-06")).toEqual({
+      incomeCents: 0,
+      expenseCents: 0,
+      hiddenCostCents: 1_072_000,
+      profitCents: 0,
+      realProfitCents: -1_072_000,
+      count: 0,
+    });
+  });
+
+  it("a day with only a stock cost is a day of the book", () => {
+    expect(stockBook.days().map((day) => day.date)).toEqual(["2026-12-06", "2026-12-05"]);
+    expect(stockBook.days()[0].entries).toEqual([]);
+  });
+
+  it("the month, the whole book and the days all add up to the same numbers", () => {
+    const month = stockBook.forMonth("2026-12");
+    expect(stockBook.totalAll()).toEqual(month);
+    expect(stockBook.days().reduce((sum, day) => sum + day.totals.realProfitCents, 0)).toBe(month.realProfitCents);
+    expect(month.realProfitCents).toBe(13_320_000 - 12_864_000 - 150_000 - 1_072_000);
+  });
+
+  it("a month without stock costs is added up on the money entries alone, as before", () => {
+    expect(stockBook.forMonth("2026-11")).toMatchObject({ incomeCents: 0, expenseCents: 0, hiddenCostCents: 0 });
+    const plain = new EntryBook([entry("income", 1_000_000, "2026-12-05"), entry("expense", 400_000, "2026-12-05")], rule);
+    expect(plain.totalAll()).toMatchObject({ profitCents: 600_000, count: 2 });
+  });
+});

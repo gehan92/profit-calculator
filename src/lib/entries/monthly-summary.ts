@@ -1,6 +1,7 @@
 import type { CategoryCatalog } from "@/lib/categories/category";
 import { addDays, daysInMonth, firstDayOfMonth, monthOf, shiftMonth, type IsoDate } from "@/lib/dates";
 import { EntryBook, type Totals, type TotalEntry } from "./entry-book";
+import { STOCK_LOSSES_REF, STOCK_SOLD_REF, stockCostsOfDay, stockCostsOfMonth, sumStockCosts, type StockCostDay } from "./stock-costs";
 
 /** An entry as the summary needs it. */
 export type SummaryEntry = TotalEntry & { entryDate: IsoDate };
@@ -63,36 +64,45 @@ export const TOP_COSTS_LIMIT = 3;
  * It uses `EntryBook.total` for every total, so Home, Entries and Summary
  * can never disagree. Entries from other months are ignored. The shop's
  * categories (`catalog`) say which costs are hidden costs.
+ *
+ * A shop that keeps stock also passes the cost of the goods it sold and the stock it
+ * lost (`stockCosts`): the first is the biggest cost in "Top costs", the second a
+ * hidden cost. Money paid for deliveries is not a cost (see `EntryBook`).
  */
 export class MonthlySummary {
   readonly totals: Totals;
   private readonly entries: readonly SummaryEntry[];
   private readonly previousMonth: string;
   private readonly previousTotals: Totals;
+  private readonly costs: readonly StockCostDay[];
 
   /**
    * @param catalog The shop's categories (which costs are hidden costs).
    * @param month "2026-11".
    * @param entries This month's entries (anything from other months is ignored).
    * @param previousEntries Last month's entries, for "vs last month".
+   * @param stockCosts The cost of the stock sold and lost, for this month and for last month.
    */
   constructor(
     private readonly catalog: CategoryCatalog,
     readonly month: string,
     entries: readonly SummaryEntry[],
     previousEntries: readonly SummaryEntry[] = [],
+    stockCosts: { current?: readonly StockCostDay[]; previous?: readonly StockCostDay[] } = {},
   ) {
     this.entries = entries.filter((entry) => monthOf(entry.entryDate) === month);
-    this.totals = EntryBook.total(this.entries, catalog);
+    this.costs = stockCostsOfMonth(stockCosts.current ?? [], month);
+    this.totals = EntryBook.total(this.entries, catalog, this.costs);
     this.previousMonth = shiftMonth(month, -1);
     this.previousTotals = EntryBook.total(
       previousEntries.filter((entry) => monthOf(entry.entryDate) === this.previousMonth),
       catalog,
+      stockCostsOfMonth(stockCosts.previous ?? [], this.previousMonth),
     );
   }
 
   get isEmpty(): boolean {
-    return this.entries.length === 0;
+    return this.entries.length === 0 && this.costs.length === 0;
   }
 
   /** Profit as a percent of income (Part D1: Profit % = Profit ÷ Sales × 100). */
@@ -114,7 +124,7 @@ export class MonthlySummary {
     const first = firstDayOfMonth(this.month);
     return Array.from({ length: daysInMonth(this.month) }, (_, index) => {
       const date = addDays(first, index);
-      const totals = EntryBook.total(byDate.get(date) ?? [], this.catalog);
+      const totals = EntryBook.total(byDate.get(date) ?? [], this.catalog, stockCostsOfDay(this.costs, date));
       return {
         date,
         incomeCents: totals.incomeCents,
@@ -133,11 +143,14 @@ export class MonthlySummary {
   topCosts(limit: number = TOP_COSTS_LIMIT): CostShare[] {
     const byCategory = new Map<string, number>();
     for (const entry of this.entries) {
-      if (entry.type !== "expense" || this.catalog.isHiddenCost(entry.category, "expense")) continue;
+      if (entry.stockPayment || entry.type !== "expense" || this.catalog.isHiddenCost(entry.category, "expense")) continue;
       // The same category counts as one, whether the entry names its id or its key.
       const category = this.catalog.resolve(entry.category, "expense").ref;
       byCategory.set(category, (byCategory.get(category) ?? 0) + entry.amountCents);
     }
+    // What the goods that were sold cost: for a shop that keeps stock this is its biggest cost.
+    const costOfSalesCents = sumStockCosts(this.costs).costOfSalesCents;
+    if (costOfSalesCents !== 0) byCategory.set(STOCK_SOLD_REF, costOfSalesCents);
 
     return [...byCategory.entries()]
       .sort(([, a], [, b]) => b - a)
@@ -157,7 +170,7 @@ export class MonthlySummary {
   hiddenCosts(): HiddenCost[] {
     const amounts = new Map<string, number>();
     for (const entry of this.entries) {
-      if (entry.type !== "expense" || !this.catalog.isHiddenCost(entry.category, "expense")) continue;
+      if (entry.stockPayment || entry.type !== "expense" || !this.catalog.isHiddenCost(entry.category, "expense")) continue;
       const ref = this.catalog.resolve(entry.category, "expense").ref;
       amounts.set(ref, (amounts.get(ref) ?? 0) + entry.amountCents);
     }
@@ -167,7 +180,10 @@ export class MonthlySummary {
       .filter((category) => category.countsAs === "hidden_cost")
       .map((category) => category.ref);
     const putAway = [...amounts.keys()].filter((ref) => !offered.includes(ref));
-    return [...offered, ...putAway].map((category) => ({ category, amountCents: amounts.get(category) ?? 0 }));
+    const hidden = [...offered, ...putAway].map((category) => ({ category, amountCents: amounts.get(category) ?? 0 }));
+    // Stock that was damaged, lost or found missing in a count is a hidden cost too.
+    const lossCents = sumStockCosts(this.costs).lossCents;
+    return lossCents !== 0 ? [...hidden, { category: STOCK_LOSSES_REF, amountCents: lossCents }] : hidden;
   }
 
   /** `null` when last month has no entries, so there is nothing to compare with. */

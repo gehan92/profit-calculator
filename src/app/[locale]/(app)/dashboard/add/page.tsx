@@ -14,6 +14,7 @@ import { requireDashboardPage } from "@/lib/auth/dashboard-access";
 import type { EntryType } from "@/lib/entries/entry";
 import { dashboardRoutes } from "@/lib/roles";
 import { loadShopCatalogOnce } from "@/lib/shop-catalog";
+import { loadStockCatalog } from "@/lib/stock/stock-catalog";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function generateMetadata({
@@ -71,12 +72,16 @@ async function AddEntryContent({
   const { type } = await searchParams;
   const initialType: EntryType = type === "expense" ? "expense" : "income";
 
-  const catalog = await loadShopCatalogOnce(await createSupabaseServerClient(), membership.business.id);
+  const [catalog, stock] = await Promise.all([
+    loadShopCatalogOnce(await createSupabaseServerClient(), membership.business.id, membership.role === "staff"),
+    // What is on the shelf, so a sale of a counted product shows what is left and takes it off.
+    loadStockCatalog(locale, membership.business.id, true),
+  ]);
 
   // `key`: the two home buttons open the same page; start fresh for each type.
   return (
     <CurrencyProvider currency={membership.business.currency}>
-      <ShopCatalogProvider categories={catalog.categories} products={catalog.products}>
+      <ShopCatalogProvider categories={catalog.categories} products={catalog.products} stock={stock}>
         <AddEntryPanel key={initialType} role={membership.role} initialType={initialType} />
       </ShopCatalogProvider>
     </CurrencyProvider>

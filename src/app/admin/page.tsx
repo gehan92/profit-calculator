@@ -102,6 +102,14 @@ const REPORT_NAMES: Record<string, string> = {
   bank: "Bank-ready report",
   products: "Product report",
   year_end: "Year-end report",
+  stock_on_hand: "Stock on hand",
+  stock_movement: "Stock movement",
+  stock_purchases: "Purchase report",
+  stock_batch_profit: "Batch profit",
+  stock_slow: "Slow-moving stock",
+  stock_expiry: "Expiry report",
+  stock_losses: "Losses report",
+  stock_count: "Stock count report",
 };
 
 const LANGUAGE_NAMES: Record<string, string> = { en: "English", si: "Sinhala", ta: "Tamil" };

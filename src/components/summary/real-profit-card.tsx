@@ -18,6 +18,7 @@ import type { HiddenCost } from "@/lib/entries/monthly-summary";
 import { Money } from "@/lib/money";
 import { dashboardRoutes } from "@/lib/roles";
 import { cn } from "@/lib/utils";
+import { useCostLabel } from "./use-cost-label";
 
 interface RealProfitCardProps {
   month: string;
@@ -38,7 +39,7 @@ interface RealProfitCardProps {
  */
 export function RealProfitCard({ month, totals, hiddenCosts, canAdd }: RealProfitCardProps) {
   const t = useTranslations("summary");
-  const catalog = useCategoryCatalog();
+  const costLabel = useCostLabel();
   const { money } = useCalcFormat();
   const [whyOpen, setWhyOpen] = useState(false);
   const whyId = useId();
@@ -94,7 +95,7 @@ export function RealProfitCard({ month, totals, hiddenCosts, canAdd }: RealProfi
               .filter((cost) => cost.amountCents > 0)
               .map((cost) => (
                 <div key={cost.category} className="flex items-baseline justify-between gap-3">
-                  <dt className="text-muted-foreground">− {catalog.label(cost.category, "expense")}</dt>
+                  <dt className="text-muted-foreground">− {costLabel(cost.category)}</dt>
                   <dd className="money font-medium text-loss">{money(cost.amountCents)}</dd>
                 </div>
               ))}

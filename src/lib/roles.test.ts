@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { can, canOpen, dashboardRoutes, landing, MEMBER_ROLES, NAV } from "./roles";
+import { can, canOpen, dashboardRoutes, landing, MEMBER_ROLES, NAV, navItems } from "./roles";
 
 /** Part F2 "Routes and access" table, one row per screen: [path, owner, staff, viewer]. */
 const ROUTE_TABLE: [string, boolean, boolean, boolean][] = [
@@ -13,6 +13,14 @@ const ROUTE_TABLE: [string, boolean, boolean, boolean][] = [
   ["/dashboard/settings/categories", true, false, false],
   ["/dashboard/settings/reports", true, false, false],
   ["/dashboard/team", true, false, false],
+  ["/dashboard/stock", true, true, true],
+  ["/dashboard/stock/in", true, true, false],
+  ["/dashboard/stock/to-buy", true, false, true],
+  ["/dashboard/stock/history", true, false, true],
+  ["/dashboard/stock/count", true, false, false],
+  ["/dashboard/stock/help", true, true, true],
+  ["/dashboard/suppliers", true, false, true],
+  ["/dashboard/settings/stock", true, false, false],
 ];
 
 describe("canOpen (Part F2 routes table)", () => {
@@ -42,17 +50,30 @@ describe("landing", () => {
 });
 
 describe("NAV (Part C1 navigation by role)", () => {
-  it("gives the Owner Home · Add · Summary · Reports · Products · Settings", () => {
-    expect(NAV.owner.map((item) => item.key)).toEqual(["home", "add", "summary", "reports", "products", "settings"]);
+  it("gives the Owner Home · Add · Summary · Reports · Products · Stock · Settings", () => {
+    expect(NAV.owner.map((item) => item.key)).toEqual(["home", "add", "summary", "reports", "products", "stock", "settings"]);
+  });
+
+  it("shows the Stock item only to a shop that uses stock", () => {
+    for (const role of MEMBER_ROLES) {
+      expect(navItems(role, { stock: true }).map((item) => item.key)).toContain("stock");
+      expect(navItems(role, { stock: false }).map((item) => item.key)).not.toContain("stock");
+    }
+    expect(navItems("owner", { stock: false })).toHaveLength(NAV.owner.length - 1);
+  });
+
+  it("gives Staff a Stock tab (quantities only) and the Viewer one too", () => {
+    expect(NAV.staff.map((item) => item.key)).toEqual(["today", "add", "stock", "myEntries"]);
+    expect(NAV.viewer.map((item) => item.key)).toEqual(["summary", "entries", "reports", "stock"]);
   });
 
   it("gives the Viewer Summary · Entries · Reports and the Staff no Reports", () => {
-    expect(NAV.viewer.map((item) => item.key)).toEqual(["summary", "entries", "reports"]);
+    expect(NAV.viewer.map((item) => item.key)).toContain("reports");
     expect(NAV.staff.map((item) => item.key)).not.toContain("reports");
     expect(NAV.owner.map((item) => item.key)).toContain("reports");
   });
 
-  it("keeps the phone's bottom bar at four tabs: Reports and Products are in the laptop menu only", () => {
+  it("keeps the phone's bottom bar at four tabs: Reports, Products and the owner's Stock are in the laptop menu only", () => {
     const phone = NAV.owner.filter((item) => !item.sidebarOnly).map((item) => item.key);
     expect(phone).toEqual(["home", "add", "summary", "settings"]);
     for (const role of MEMBER_ROLES) expect(NAV[role].filter((item) => !item.sidebarOnly).length).toBeLessThanOrEqual(4);
@@ -65,7 +86,7 @@ describe("NAV (Part C1 navigation by role)", () => {
   });
 
   it("knows every route", () => {
-    expect(Object.values(dashboardRoutes)).toHaveLength(10);
+    expect(Object.values(dashboardRoutes)).toHaveLength(18);
   });
 });
 
@@ -102,5 +123,11 @@ describe("can (Part B2 permission matrix)", () => {
   it("lets only the Owner change categories and products (Staff and Viewers only read them)", () => {
     expect(MEMBER_ROLES.filter((role) => can(role, "manageCategories"))).toEqual(["owner"]);
     expect(MEMBER_ROLES.filter((role) => can(role, "manageProducts"))).toEqual(["owner"]);
+  });
+
+  it("lets Owner and Staff sell from stock and add stock in; only the Owner adjusts, counts, pays suppliers and changes Stock settings", () => {
+    expect(MEMBER_ROLES.filter((role) => can(role, "sellStock"))).toEqual(["owner", "staff"]);
+    expect(MEMBER_ROLES.filter((role) => can(role, "addStock"))).toEqual(["owner", "staff"]);
+    expect(MEMBER_ROLES.filter((role) => can(role, "manageStock"))).toEqual(["owner"]);
   });
 });

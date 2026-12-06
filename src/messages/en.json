@@ -65,7 +65,8 @@
     "noAccess": "You don't have access to that page.",
     "welcomeBack": "Welcome back! You already had an account, so we logged you in.",
     "products": "Products",
-    "reports": "Reports"
+    "reports": "Reports",
+    "stock": "Stock"
   },
   "account": {
     "menu": "Account menu",
@@ -90,7 +91,8 @@
   "addEntry": {
     "backHome": "Back to home",
     "saveFailed": "Could not save. Please try again.",
-    "notAllowed": "You can't add records to this shop."
+    "notAllowed": "You can't add records to this shop.",
+    "stockNeedsInternet": "Selling from stock needs the internet. Please connect and try again."
   },
   "entries": {
     "previousMonth": "Previous month",
@@ -201,7 +203,9 @@
     "monthTotal": "Month total",
     "seeRecords": "See all records of this month",
     "truncated": "This month has too many records to add up. The numbers may be incomplete.",
-    "reportsLink": "Reports"
+    "reportsLink": "Reports",
+    "stockSold": "Cost of the stock you sold",
+    "stockLosses": "Stock lost or damaged"
   },
   "settings": {
     "title": "Settings",
@@ -264,7 +268,9 @@
     "lowMarginHint": "A number from 0 to 99. A common starting point is 10%.",
     "lowMarginInvalid": "Type a number from 0 to 99.9.",
     "reportDetailsTitle": "Report details",
-    "reportDetailsBody": "Owner name, address and tax year for your reports"
+    "reportDetailsBody": "Owner name, address and tax year for your reports",
+    "stockTitle": "Stock",
+    "stockBody": "Choose how this shop counts what is on the shelf."
   },
   "accountDeleted": {
     "title": "Your account is deleted",
@@ -317,7 +323,17 @@
     "amountFromProduct": "{price} × {quantity}",
     "newCategory": "New category",
     "addProductsHint": "Sell the same things often? Add products to fill in amounts faster.",
-    "addProductsLink": "Add products"
+    "addProductsLink": "Add products",
+    "inStock": "In stock: {quantity}",
+    "lowStock": "Low stock",
+    "sellBy": "Sell by",
+    "stockNotEnough": "Only {left} left in stock.",
+    "saleUndone": "Sale undone. The stock is back on the shelf.",
+    "stockSaleBody": "This sale of {amount} on {date} took stock off the shelf. To change it, undo the sale and add it again.",
+    "undoSale": "Undo sale",
+    "undoSaleTitle": "Undo this sale?",
+    "undoSaleBody": "The stock goes back on the shelf and the sale is removed. The history keeps a note of it.",
+    "stockPaymentNote": "Stock bought. It counts as a cost when it is sold."
   },
   "myBusiness": {
     "todayProfit": "Today's profit",
@@ -1055,7 +1071,13 @@
     "bottle": "bottle",
     "dozen": "dozen",
     "metre": "metre",
-    "service": "service"
+    "service": "service",
+    "bag": "bag",
+    "sack": "sack",
+    "can": "can",
+    "roll": "roll",
+    "carton": "carton",
+    "tray": "tray"
   },
   "categoryManager": {
     "title": "Categories",
@@ -1179,7 +1201,16 @@
     "notAllowed": "Only the shop owner can change products.",
     "notFound": "This product was already changed. Please reload the page.",
     "lowBadge": "Low {percent}",
-    "lossBadge": "Loss {percent}"
+    "lossBadge": "Loss {percent}",
+    "stockTitle": "Stock",
+    "lowStockLabel": "Warn me when stock is low",
+    "lowStockHint": "Shows \"Low stock\" when {unit} on the shelf drops to this number or less. Leave empty for no warning.",
+    "looseLabel": "I also sell it loose",
+    "looseHint": "For example a bag opened and sold by the kg. Set how much is in one {unit}.",
+    "packSizeLabel": "How much is in one {unit}?",
+    "looseUnitLabel": "Sold loose by",
+    "loosePriceLabel": "Price per {unit} when sold loose",
+    "packNeedsLooseUnit": "Fill in how much is in one pack."
   },
   "accountPage": {
     "title": "Your account",
@@ -1347,6 +1378,38 @@
       "year_end": {
         "name": "Year-end report",
         "about": "Your whole tax year, ready for your accountant."
+      },
+      "stock_on_hand": {
+        "name": "Stock on hand",
+        "about": "What is on the shelf and what it is worth, today or on any past day."
+      },
+      "stock_movement": {
+        "name": "Stock movement",
+        "about": "Everything that came in and went out."
+      },
+      "stock_purchases": {
+        "name": "Purchase report",
+        "about": "What you bought, from whom, and at what cost."
+      },
+      "stock_batch_profit": {
+        "name": "Batch profit",
+        "about": "What each load of stock made."
+      },
+      "stock_slow": {
+        "name": "Slow-moving stock",
+        "about": "Stock that is not selling, and the money stuck in it."
+      },
+      "stock_expiry": {
+        "name": "Expiry report",
+        "about": "What has expired and what expires soon."
+      },
+      "stock_losses": {
+        "name": "Losses report",
+        "about": "Damaged, expired, lost and missing stock."
+      },
+      "stock_count": {
+        "name": "Stock count report",
+        "about": "System against counted, and what the difference is worth."
       }
     },
     "recent": {
@@ -1384,7 +1447,20 @@
         "none": "No comparison",
         "before": "Period before",
         "year": "Same days last year"
-      }
+      },
+      "asAt": "As at",
+      "goTo": "Show this day",
+      "notSoldFor": "Not sold for {count} days",
+      "expiresWithin": "Expires within {count} days",
+      "filters": "Filters",
+      "kind": "What happened",
+      "allKinds": "Everything",
+      "reason": "Reason",
+      "allReasons": "Any reason",
+      "product": "Product",
+      "allProducts": "All products",
+      "supplier": "Supplier",
+      "allSuppliers": "All suppliers"
     },
     "actions": {
       "label": "Report actions",
@@ -1486,7 +1562,15 @@
       "pnl": "{shop}, {period}: income {income}, profit kept {kept}.",
       "products": "{shop}, {period}: best product {name}, profit {profit}.",
       "yearEnd": "{shop}, {period}: income {income}, profit kept {kept}.",
-      "bank": "{shop}, {period}: average monthly income {income}, real profit {profit} a month over {months} months."
+      "bank": "{shop}, {period}: average monthly income {income}, real profit {profit} a month over {months} months.",
+      "stockOnHand": "{shop}, stock on {date}: {count, plural, one {# product} other {# products}} worth {value} at cost.",
+      "stockMovement": "{shop}, {period}: bought {received} of stock, sold for {sold} (cost {cost}).",
+      "stockPurchases": "{shop}, {period}: bought stock for {total}, {owed} still owed.",
+      "stockBatchProfit": "{shop}, {period}: batches made {profit} profit on {sales} of sales.",
+      "stockSlow": "{shop}: {count, plural, one {# product has} other {# products have}} not sold for {days} days. {value} is stuck.",
+      "stockExpiry": "{shop}: {expired, plural, one {# batch has} other {# batches have}} expired ({expiredValue}); {soon, plural, one {# batch expires} other {# batches expire}} within {days} days.",
+      "stockLosses": "{shop}, {period}: stock lost {total}.",
+      "stockCount": "{shop}, count on {date}: {count, plural, one {# batch} other {# batches}} with a difference worth {value}."
     },
     "lockedHint": "Included in Pro",
     "upgrade": {
@@ -1722,6 +1806,210 @@
         "madeAt": "Made on",
         "keyFigures": "Key figures",
         "source": "Made from the shop's own records. Not audited."
+      },
+      "stock": {
+        "noSupplier": "No supplier",
+        "neverSold": "Never",
+        "status": {
+          "expired": "Expired",
+          "soon": "Expires soon"
+        },
+        "sheets": {
+          "onHand": "Stock on hand",
+          "movement": "Movement",
+          "purchases": "Purchases",
+          "suppliers": "Suppliers",
+          "batchProfit": "Batch profit",
+          "slow": "Slow-moving",
+          "expiry": "Expiry",
+          "losses": "Losses",
+          "byReason": "By reason",
+          "count": "Count"
+        },
+        "columns": {
+          "number": "No.",
+          "date": "Date",
+          "product": "Product",
+          "kind": "What happened",
+          "reason": "Reason",
+          "quantity": "Quantity",
+          "value": "Value at cost",
+          "share": "Share",
+          "soldFor": "Sold for",
+          "supplier": "Supplier",
+          "bill": "Bill number",
+          "note": "Note",
+          "costEach": "Cost each",
+          "total": "Total",
+          "paid": "Paid",
+          "owed": "Still owed",
+          "loads": "Loads",
+          "received": "Received",
+          "sold": "Sold",
+          "sales": "Sales",
+          "cost": "Cost",
+          "profit": "Profit",
+          "margin": "Margin",
+          "lastSold": "Last sold",
+          "daysSince": "Days since",
+          "status": "Status",
+          "expires": "Expires",
+          "daysLeft": "Days left",
+          "by": "Recorded by",
+          "lost": "Lost",
+          "lines": "Lines",
+          "system": "System",
+          "counted": "Counted",
+          "difference": "Difference"
+        },
+        "figures": {
+          "totalValue": "Stock value at cost",
+          "products": "Products",
+          "asOf": "As at",
+          "received": "Stock bought, at cost",
+          "soldCost": "Sold, at cost",
+          "soldFor": "Sold for",
+          "losses": "Losses, at cost",
+          "lines": "Lines",
+          "bought": "Stock bought",
+          "paid": "Paid",
+          "owed": "Still owed",
+          "loads": "Loads",
+          "suppliers": "Suppliers",
+          "sales": "Sales",
+          "cost": "Cost of the goods sold",
+          "profit": "Profit",
+          "margin": "Profit margin",
+          "stuck": "Money stuck, at cost",
+          "days": "Days without a sale",
+          "expiredValue": "Expired, at cost",
+          "soonValue": "Expiring soon, at cost",
+          "expiredBatches": "Expired batches",
+          "soonBatches": "Batches expiring soon",
+          "totalLoss": "Stock lost, at cost",
+          "difference": "Value of the differences",
+          "batches": "Batches with a difference"
+        }
+      }
+    },
+    "stockTitle": "Stock reports",
+    "stockIntro": "Reports on the stock you keep: what you have, what moved, what you bought, what is stuck, what expires and what was lost. Every value is at cost.",
+    "stock": {
+      "asAt": "As at {date}",
+      "countOn": "Counted on {date}",
+      "slowLine": "Not sold for {days} days, as at {date}",
+      "expiryLine": "Expired, or expiring within {days} days, as at {date}",
+      "valuesNote": "All values are at cost: what the stock cost the shop, not what it sells for.",
+      "noSupplier": "No supplier",
+      "neverSold": "Never",
+      "person": {
+        "owner": "Owner",
+        "staff": "Staff",
+        "unknown": "–"
+      },
+      "cols": {
+        "product": "Product",
+        "quantity": "Quantity",
+        "value": "Value at cost",
+        "share": "Share",
+        "total": "Total",
+        "date": "Date",
+        "soldFor": "Sold for",
+        "supplier": "Supplier",
+        "loads": "Loads",
+        "paid": "Paid",
+        "owed": "Still owed",
+        "costEach": "Cost each",
+        "batch": "Batch",
+        "sales": "Sales",
+        "cost": "Cost",
+        "profit": "Profit",
+        "margin": "Margin",
+        "lastSold": "Last sold",
+        "expires": "Expires",
+        "reason": "Reason",
+        "lines": "Lines",
+        "lost": "Lost",
+        "system": "System",
+        "counted": "Counted",
+        "difference": "Difference"
+      },
+      "onHand": {
+        "title": "Every product in stock",
+        "sentence": "{count, plural, =0 {Nothing was in stock on {date}.} one {# product was in stock on {date}, worth {value} at cost.} other {# products were in stock on {date}, worth {value} at cost.}}",
+        "totalValue": "Stock value at cost",
+        "products": "Products in stock"
+      },
+      "movement": {
+        "title": "Every stock line",
+        "sentence": "{count, plural, =0 {No stock moved in this period.} one {# line: you bought {received} of stock and sold goods for {sold} (they cost {cost}).} other {# lines: you bought {received} of stock and sold goods for {sold} (they cost {cost}).}}",
+        "filtered": "Showing only: {filters}",
+        "oneProduct": "one product",
+        "oneSupplier": "one supplier",
+        "received": "Stock bought",
+        "soldCost": "Sold, at cost",
+        "soldFor": "Sold for",
+        "losses": "Losses",
+        "bill": "bill {no}",
+        "corrects": "corrects no. {id}",
+        "truncated": "There are too many lines to load them all. Only the newest {count} are shown, and the figures cover those."
+      },
+      "purchases": {
+        "sentence": "{loads, plural, =0 {No stock was bought in this period.} one {You bought stock for {total} in # load. {owed} of it is still owed.} other {You bought stock for {total} in # loads. {owed} of it is still owed.}}",
+        "bought": "Bought",
+        "paid": "Paid",
+        "owed": "Still owed",
+        "bySupplier": "By supplier",
+        "loads": "Every load",
+        "note": "Cost each is the real cost of one pack, with the extra costs (transport, loading). Opening stock is not a purchase."
+      },
+      "batchProfit": {
+        "title": "Profit of each batch",
+        "sentence": "{count, plural, =0 {No batch sold anything in this period.} one {# batch sold goods, with a profit of {profit} on {sales} of sales.} other {# batches sold goods, with a profit of {profit} on {sales} of sales.}}",
+        "sales": "Sales",
+        "cost": "Cost of the goods sold",
+        "profit": "Profit",
+        "margin": "Profit margin",
+        "received": "Received {date}",
+        "sold": "Sold: {quantity}",
+        "note": "Each batch is worked out at its own cost, so an old load and a new load of the same product show their own profit."
+      },
+      "slow": {
+        "title": "Not sold for {days} days",
+        "sentence": "{count, plural, =0 {Nothing is slow-moving: everything in stock sold in the last {days} days.} one {# product has not sold for {days} days. {value} is stuck on the shelf.} other {# products have not sold for {days} days. {value} is stuck on the shelf.}}",
+        "stuck": "Money stuck, at cost",
+        "products": "Slow products",
+        "daysAgo": "{days, plural, one {# day ago} other {# days ago}}",
+        "note": "A product is counted from the day it last sold, or from the day it came in if it never sold."
+      },
+      "expiry": {
+        "sentence": "{expired, plural, =0 {{soon, plural, =0 {No stock has expired, and none expires in the next {days} days.} one {No stock has expired. # batch expires in the next {days} days, worth {soonValue}.} other {No stock has expired. # batches expire in the next {days} days, worth {soonValue}.}}} one {# batch has expired, worth {expiredValue}. {soon, plural, =0 {None more expires in the next {days} days.} one {# more expires in the next {days} days, worth {soonValue}.} other {# more expire in the next {days} days, worth {soonValue}.}}} other {# batches have expired, worth {expiredValue}. {soon, plural, =0 {None more expires in the next {days} days.} one {# more expires in the next {days} days, worth {soonValue}.} other {# more expire in the next {days} days, worth {soonValue}.}}}}",
+        "expiredValue": "Expired, at cost",
+        "soonValue": "Expires in {days} days, at cost",
+        "batches": "{count, plural, one {# batch} other {# batches}}",
+        "expiredTitle": "Already expired",
+        "soonTitle": "Expiring in the next {days} days",
+        "daysAgo": "{days, plural, one {# day ago} other {# days ago}}",
+        "today": "today",
+        "inDays": "{days, plural, one {in # day} other {in # days}}",
+        "note": "Expired batches are skipped when selling. Write them off with Adjust → Expired."
+      },
+      "losses": {
+        "title": "Every loss",
+        "byReason": "By reason",
+        "sentence": "{count, plural, =0 {No stock was lost in this period.} one {# line of lost stock, worth {total} in all.} other {# lines of lost stock, worth {total} in all.}}",
+        "total": "Stock lost, at cost",
+        "lines": "Lines",
+        "by": "recorded by {person}",
+        "note": "Mistakes that were corrected are not shown. A count that found more stock than expected takes the loss down."
+      },
+      "count": {
+        "title": "Batches counted",
+        "sentence": "{count, plural, =0 {No count with a difference was saved on {date}.} one {# batch was counted with a difference on {date}. The difference is worth {value}.} other {# batches were counted with a difference on {date}. Together the differences are worth {value}.}}",
+        "difference": "Value of the differences",
+        "batches": "Batches with a difference",
+        "by": "counted by {person}",
+        "note": "System is what the records said before the count. Each difference is written in the stock history; nothing is overwritten."
       }
     }
   },
@@ -1806,5 +2094,490 @@
     "daysRecorded": "Days with records",
     "different": "If the paper shows different numbers, it was changed after it was made.",
     "notAudited": "These are the shop's own records. They have not been audited."
+  },
+  "unitCount": {
+    "piece": "{count, plural, one {# piece} other {# pieces}}",
+    "kg": "{count} kg",
+    "g": "{count} g",
+    "litre": "{count, plural, one {# litre} other {# litres}}",
+    "ml": "{count} ml",
+    "pack": "{count, plural, one {# pack} other {# packs}}",
+    "box": "{count, plural, one {# box} other {# boxes}}",
+    "bottle": "{count, plural, one {# bottle} other {# bottles}}",
+    "dozen": "{count, plural, one {# dozen} other {# dozen}}",
+    "metre": "{count, plural, one {# metre} other {# metres}}",
+    "service": "{count, plural, one {# service} other {# services}}",
+    "bag": "{count, plural, one {# bag} other {# bags}}",
+    "sack": "{count, plural, one {# sack} other {# sacks}}",
+    "can": "{count, plural, one {# can} other {# cans}}",
+    "roll": "{count, plural, one {# roll} other {# rolls}}",
+    "carton": "{count, plural, one {# carton} other {# cartons}}",
+    "tray": "{count, plural, one {# tray} other {# trays}}"
+  },
+  "stock": {
+    "title": "Stock",
+    "subtitle": "What is on the shelf, what it is worth and what is running out.",
+    "stockIn": "Stock in",
+    "suppliers": {
+      "title": "Suppliers",
+      "subtitle": "Who you buy from and what you owe them.",
+      "add": "Add a supplier",
+      "owedTotal": "You owe your suppliers",
+      "emptyTitle": "No suppliers yet",
+      "emptyBody": "Add a supplier when you record stock you buy. Then you can see what you still owe.",
+      "overdue": "Overdue",
+      "boughtPaid": "Bought {bought} · Paid {paid}",
+      "owes": "You owe {amount}",
+      "nothingOwed": "Nothing owed",
+      "due": "Next payment due {date}",
+      "pay": "Pay",
+      "edit": "Edit",
+      "editTitle": "Change supplier",
+      "addTitle": "New supplier",
+      "name": "Name",
+      "phone": "Phone (optional)",
+      "notes": "Notes (optional)",
+      "save": "Save",
+      "saved": "Supplier saved.",
+      "putAway": "Supplier put away.",
+      "putAwayButton": "Put away",
+      "putAwayTitle": "Put this supplier away?",
+      "putAwayBody": "Their old bills and payments stay. They just stop showing in this list.",
+      "cancel": "Cancel",
+      "offline": "You are offline. Connect to the internet and try again.",
+      "payTitle": "Pay {name}",
+      "payBody": "You owe {amount}.",
+      "payAmount": "Amount paid",
+      "payDate": "Date paid",
+      "payButton": "Save payment",
+      "paid": "Payment saved.",
+      "note": "Note (optional)"
+    },
+    "totalValue": "Stock on the shelf, at cost",
+    "emptyTitle": "No stock yet",
+    "emptyBody": "Tap Stock in to record the goods you buy. After that, every sale takes them off the shelf by itself.",
+    "emptyBodyNoAdd": "Nothing is counted yet. The owner adds stock.",
+    "searchLabel": "Search stock",
+    "searchPlaceholder": "Search by name",
+    "filterLegend": "Show",
+    "filter": {
+      "all": "All",
+      "low": "Low",
+      "expiring": "Expiring",
+      "out": "Out"
+    },
+    "nothingFound": "Nothing matches.",
+    "badge": {
+      "out": "Out of stock",
+      "low": "Low stock",
+      "expired": "Expired",
+      "expiresOn": "Expires {date}",
+      "opening": "Opening stock",
+      "used": "Used up"
+    },
+    "sellsFor": "Sells for {price} per {unit}",
+    "worth": "worth {value}",
+    "backToStock": "Back to stock",
+    "onShelf": "On the shelf",
+    "worthAtCost": "Worth {value} at cost",
+    "adjust": "Adjust",
+    "count": "Count",
+    "batches": "Batches",
+    "noBatches": "No stock has been added for this product yet.",
+    "receivedOn": "Received {date}",
+    "left": "{left} left of {of}",
+    "costAndPrice": "Cost {cost} · Sells {price}",
+    "billNo": "bill {no}",
+    "stillOwed": "Still owed to the supplier: {amount}",
+    "history": "History",
+    "noHistory": "Nothing has happened yet.",
+    "correct": "Correct",
+    "correctTitle": "Correct this line?",
+    "correctBody": "The history is never changed. A new line with the opposite numbers is added, and the stock goes back to what it was.",
+    "cancel": "Cancel",
+    "corrected": "Corrected.",
+    "offline": "You are offline. Connect to the internet and try again.",
+    "correctionOf": "Correction: {what}",
+    "kind": {
+      "in": "Stock in",
+      "sale": "Sale",
+      "open": "Pack opened",
+      "adjust": "Adjusted",
+      "count": "Counted"
+    },
+    "reason": {
+      "damaged": "Damaged",
+      "expired": "Expired",
+      "lost": "Lost",
+      "own_use": "Own use",
+      "returned_to_supplier": "Returned to supplier",
+      "found": "Found",
+      "mistake": "Mistake fixed",
+      "count_difference": "Count difference"
+    },
+    "openPack": {
+      "button": "Open a pack",
+      "title": "Open a pack",
+      "body": "Opening turns 1 {pack} into {loose} you can sell loose.",
+      "count": "How many packs?",
+      "countInvalid": "Enter a whole number, 1 or more.",
+      "result": "{packs} becomes {loose}.",
+      "save": "Open",
+      "done": "Pack opened.",
+      "offline": "You are offline. Connect to the internet and try again."
+    },
+    "upgrade": {
+      "title": "Stock is part of Pro",
+      "about": "Count what is on the shelf, see what each load really cost and know what you owe your suppliers.",
+      "body": "Switch to Pro to count your stock. Everything you have written down stays as it is.",
+      "button": "See Pro"
+    },
+    "errors": {
+      "notLoggedIn": "Please log in again.",
+      "notAllowed": "You are not allowed to do that.",
+      "tooMany": "Too many changes too fast. Wait a moment and try again.",
+      "invalid": "Something does not look right. Please check and try again.",
+      "stockOff": "Stock is switched off for this shop.",
+      "proRequired": "Stock needs the Pro plan.",
+      "openPacksOff": "Opening packs is switched off in Stock settings.",
+      "noLooseUnit": "This product has no loose unit. Set a pack size on the product first.",
+      "notEnoughStock": "There is not enough stock for that.",
+      "notFound": "That could not be found. It may have been removed.",
+      "quantityRequired": "Enter a quantity above 0 (up to 3 decimals).",
+      "paidTooMuch": "You cannot pay more than the bill.",
+      "noPrice": "There is no price for this. Type the amount you sold it for.",
+      "lossMustReduce": "A loss must take stock away. Choose \"Found\" to add stock.",
+      "notAStockSale": "That sale did not come off the shelf, so there is nothing to put back.",
+      "useUndoSale": "Use \"Undo sale\" for this one.",
+      "alreadyCorrected": "That line has already been corrected.",
+      "stockAlreadyUsed": "Some of that stock has already been sold, so it cannot be corrected.",
+      "nameTaken": "You already have a supplier with this name.",
+      "saveFailed": "Could not save. Please try again.",
+      "invalidAmount": "Enter a valid amount.",
+      "invalidDate": "Enter a real date.",
+      "futureDate": "The date cannot be in the future.",
+      "noteTooLong": "The note is too long (200 letters at most).",
+      "billTooLong": "The bill number is too long (40 letters at most).",
+      "supplierRequired": "Choose a supplier, so we know who you still owe.",
+      "nameRequired": "Enter a name.",
+      "nameTooLong": "The name is too long (80 letters at most).",
+      "phoneTooLong": "The phone number is too long.",
+      "notesTooLong": "The notes are too long (200 letters at most)."
+    },
+    "form": {
+      "product": "Product",
+      "chooseProduct": "Choose a product",
+      "noProducts": "Add a product first, on the Products screen.",
+      "quantity": "How many came in?",
+      "cost": "Cost of one",
+      "price": "Selling price of one",
+      "loosePrice": "Selling price per {unit} (loose)",
+      "loosePriceHint": "One pack holds {size} of {unit}.",
+      "extraTitle": "Transport or labour (optional)",
+      "extraHint": "Extra money spent to bring this stock in. It is added to the cost, so your profit is true.",
+      "extra": "Extra cost",
+      "extraPerLegend": "The extra cost is",
+      "extraPerUnit": "for each one",
+      "extraPerLoad": "for the whole load",
+      "opening": "This stock is already on my shelf",
+      "openingHint": "Use this when you start counting stock. No money is spent and nothing is owed.",
+      "supplier": "Supplier (optional)",
+      "noSupplier": "No supplier",
+      "newSupplier": "Or type a new supplier's name",
+      "bill": "Bill number (optional)",
+      "expiry": "Expiry date (optional)",
+      "total": "Total cost of this load",
+      "paid": "Paid now",
+      "owing": "Still owed: {amount}",
+      "due": "Pay by (optional)",
+      "date": "Date received",
+      "note": "Note (optional)",
+      "save": "Save stock",
+      "saved": "Stock added.",
+      "offline": "You are offline. Connect to the internet and try again."
+    },
+    "batchSheet": {
+      "adjustTitle": "Adjust stock",
+      "countTitle": "Count stock",
+      "adjustHint": "Take away damaged, expired or lost stock, or add what you found.",
+      "countHint": "Type what is really on the shelf. The difference is recorded.",
+      "systemSays": "The system says: {quantity}",
+      "reason": "What happened?",
+      "direction": "The mistake was",
+      "less": "Too much was counted",
+      "more": "Too little was counted",
+      "changeBy": "How many ({unit})?",
+      "countedLabel": "Counted ({unit})",
+      "note": "Note (optional)",
+      "offline": "You are offline. Connect to the internet and try again.",
+      "saveAdjust": "Save",
+      "saveCount": "Save count",
+      "adjustedDone": "Stock adjusted.",
+      "countedDone": "Count saved."
+    },
+    "settings": {
+      "title": "Stock settings",
+      "subtitle": "Choose what this shop counts. Every shop type starts with a sensible choice.",
+      "back": "Back to settings",
+      "saved": "Saved.",
+      "offline": "You are offline. Connect to the internet and try again.",
+      "stock": {
+        "title": "Count my stock",
+        "body": "Turn this on to count what is on the shelf. Each sale then takes stock off by itself."
+      },
+      "batches": {
+        "title": "Keep each load separate",
+        "body": "Each delivery keeps its own cost and price, so you see which load earned what."
+      },
+      "open_packs": {
+        "title": "Open packs and sell loose",
+        "body": "Open one bag and sell it by the kg. Sales open packs by themselves when needed."
+      },
+      "expiry": {
+        "title": "Track expiry dates",
+        "body": "Add an expiry date to each load. Expired stock is skipped when selling."
+      },
+      "staff_stock_in": {
+        "title": "Staff may add stock",
+        "body": "Let your staff record new deliveries. They still never see what anything cost."
+      }
+    },
+    "subtitleStaff": "What is on the shelf and what is running out.",
+    "home": {
+      "title": "Stock needs a look",
+      "low": "{count, plural, one {# product is} other {# products are}} low on stock",
+      "expired": "{count, plural, one {# batch has} other {# batches have}} expired",
+      "expiring": "{count, plural, one {# batch expires} other {# batches expire}} within 30 days",
+      "owed": "{amount} owed to suppliers",
+      "nextDue": "Next due {date}",
+      "slow": "{count, plural, one {# product has} other {# products have}} not sold for {days} days",
+      "slowStuck": "{amount} is stuck on the shelf",
+      "overdue": "Payment was due {date}",
+      "dueSoon": "{days, plural, =0 {Payment is due today ({date})} one {Payment is due tomorrow ({date})} other {Payment is due in # days ({date})}}"
+    },
+    "toBuy": {
+      "title": "To buy list",
+      "subtitle": "Products that are low or finished, with what you paid last time.",
+      "open": "To buy list",
+      "emptyTitle": "Nothing to buy",
+      "emptyBody": "Every product is above its low-stock level.",
+      "left": "{quantity} left",
+      "lastBought": "Last bought: {cost} for {unit} from {supplier}, {date}",
+      "lastBoughtNoSupplier": "Last bought: {cost} for {unit}, {date}",
+      "neverBought": "No buying price saved yet",
+      "share": "Share on WhatsApp",
+      "shareTitle": "To buy – {shop}",
+      "shareLine": "• {name}: {quantity} left",
+      "shareOut": "• {name}: finished",
+      "shareLast": " (last paid {cost}, {supplier})",
+      "shareLastNoSupplier": " (last paid {cost})"
+    },
+    "historyCsv": {
+      "number": "No.",
+      "date": "Date",
+      "product": "Product",
+      "type": "What happened",
+      "reason": "Reason",
+      "packs": "Packs",
+      "loose": "Loose",
+      "value": "Value at cost",
+      "amount": "Sold for",
+      "supplier": "Supplier",
+      "bill": "Bill number",
+      "note": "Note",
+      "correction": "Corrects no."
+    },
+    "historyScreen": {
+      "title": "Stock history",
+      "subtitle": "Every change to your stock: stock in, sales, opened packs, adjustments and counts. Nothing here is ever edited or deleted.",
+      "open": "History",
+      "filters": "Filter the history",
+      "searchLabel": "Search the history",
+      "searchPlaceholder": "Search product, bill number or supplier",
+      "product": "Product",
+      "allProducts": "All products",
+      "kind": "What happened",
+      "allKinds": "Everything",
+      "reason": "Reason",
+      "allReasons": "Any reason",
+      "supplier": "Supplier",
+      "allSuppliers": "All suppliers",
+      "period": "Days",
+      "allDays": "All days",
+      "periods": {
+        "today": "Today",
+        "week": "This week",
+        "month": "This month",
+        "custom": "Choose days"
+      },
+      "from": "From",
+      "to": "To",
+      "customHint": "To choose days, fill in both From and To.",
+      "apply": "Show",
+      "clear": "Clear filters",
+      "count": "{count, plural, one {# line} other {# lines}}",
+      "nothingFound": "Nothing matches these filters.",
+      "pages": "Pages of the history",
+      "newer": "Newer",
+      "older": "Older",
+      "pageOf": "Page {page} of {pages}",
+      "export": "Download",
+      "exporting": "Preparing…",
+      "exportDone": "{count, plural, one {# line downloaded} other {# lines downloaded}}.",
+      "exportEmpty": "There is nothing to download with these filters.",
+      "exportFailed": "The download did not work. Please try again.",
+      "exportTruncated": "The history was too long, so only the newest lines are in the file.",
+      "offline": "You are offline. Connect to the internet and try again."
+    },
+    "countScreen": {
+      "title": "Stock count",
+      "subtitle": "Type what is really on the shelf. Leave a box empty to skip that batch. The differences are shown before anything is saved.",
+      "open": "Count stock",
+      "emptyTitle": "Nothing to count",
+      "emptyBody": "Batches that still have stock appear here.",
+      "batchFrom": "Received {date}",
+      "systemSays": "System: {quantity}",
+      "counted": "Counted ({unit})",
+      "difference": "Difference: {change} (worth {value})",
+      "matches": "Matches the system.",
+      "nothingCounted": "Type a count in at least one box.",
+      "allMatch": "{count, plural, one {# batch counted} other {# batches counted}}. Everything matches.",
+      "summary": "{counted, plural, one {# batch counted} other {# batches counted}}, {differ, plural, one {# differs} other {# differ}}. Together worth {value}.",
+      "save": "{count, plural, =0 {Save count} one {Save # difference} other {Save # differences}}",
+      "saving": "Saving…",
+      "confirmTitle": "{count, plural, one {Save # difference?} other {Save # differences?}}",
+      "confirmBody": "The stock will be changed to what you counted. Together the differences are worth {value}. Each one is written in the history; nothing is overwritten.",
+      "confirm": "Save count",
+      "cancel": "Cancel",
+      "saved": "{count, plural, one {# count saved.} other {# counts saved.}}",
+      "savedSome": "{saved} of {total} counts were saved. {reason}",
+      "offline": "You are offline. Connect to the internet and try again."
+    },
+    "help": {
+      "title": "Stock guide",
+      "subtitle": "Short guides for every part of stock.",
+      "open": "Stock guide",
+      "back": "Back to the guide",
+      "tipTitle": "Good to know",
+      "nextGuide": "Next guide: {title}",
+      "topics": {
+        "start": {
+          "title": "How to start stock",
+          "summary": "Tell the app what is already on your shelf.",
+          "steps": [
+            "Open Products and check that every product you count is there, with its unit (bag, kg, bottle) and its selling price.",
+            "Open Stock and tap Stock in.",
+            "Choose the product and type how many you have now. Type what one cost you.",
+            "Tick \"This stock is already on my shelf\". No money is spent and nothing is owed.",
+            "Tap Save stock. Repeat for each product (or each load, if the loads cost different amounts)."
+          ],
+          "tip": "You only do this once. After this, every sale from Add makes the stock go down by itself."
+        },
+        "stockIn": {
+          "title": "Stock in",
+          "summary": "Record a new delivery.",
+          "steps": [
+            "Open Stock and tap Stock in.",
+            "Choose the product. Type how many came in, what one cost, and the selling price of one.",
+            "If you paid for transport or labour, type it under \"Transport or labour\". It is added to the cost, so your profit stays true.",
+            "Choose the supplier and type the bill number if you want to keep them.",
+            "Type how much you paid now. If you paid less than the total, the rest shows as owed to the supplier.",
+            "Tap Save stock."
+          ],
+          "tip": "Each delivery is kept as its own load, so an old load and a new load can have different costs and prices."
+        },
+        "sellByBagOrKg": {
+          "title": "Selling by bag or kg",
+          "summary": "Sell a whole pack or a part of it.",
+          "steps": [
+            "Open Add and choose Income.",
+            "Choose the product. The screen shows how much is in stock.",
+            "Under Sell by, choose the pack (bag) or the loose unit (kg).",
+            "Type the quantity. The amount is filled in from the selling price. You can change it.",
+            "Tap Save income. The stock goes down by itself, and the cost of what you sold is worked out from the load it came from."
+          ],
+          "tip": "Saved a sale by mistake? Open it in the entries list and tap Undo sale. The stock goes back."
+        },
+        "openPack": {
+          "title": "Opening a pack",
+          "summary": "Turn one bag into kilos you can sell loose.",
+          "steps": [
+            "Open Stock, tap the product, and tap Open a pack.",
+            "Type how many packs to open and tap Open.",
+            "The bag becomes loose kilos (for example 1 bag becomes 50 kg)."
+          ],
+          "tip": "You do not have to do this by hand. When you sell 5 kg and no pack is open, the app opens one by itself. You can turn this on or off in Stock settings."
+        },
+        "damagedExpired": {
+          "title": "Damaged and expired stock",
+          "summary": "Write off what you cannot sell.",
+          "steps": [
+            "Open Stock, tap the product, and tap Adjust.",
+            "Choose what happened: Damaged, Expired, Lost, Own use or Returned to supplier.",
+            "Type how many and tap Save.",
+            "The loss is written in the history at what the stock cost, and it shows in your Summary as a hidden cost."
+          ],
+          "tip": "Found some stock, or counted wrong? Choose Found or Mistake fixed to add stock back. Expired batches are skipped when you sell, unless you pick that batch on purpose."
+        },
+        "counting": {
+          "title": "Counting stock",
+          "summary": "Check the shelf against the app.",
+          "steps": [
+            "Open Stock and tap Count stock.",
+            "For each batch, type what is really on the shelf. Leave a box empty to skip that batch.",
+            "The differences are shown before anything is saved.",
+            "Tap Save, then Save count to confirm."
+          ],
+          "tip": "Nothing is overwritten. Each difference is written in the history, so you can always see what changed. Only the owner can count."
+        },
+        "payingSuppliers": {
+          "title": "Paying suppliers",
+          "summary": "See what you owe and record payments.",
+          "steps": [
+            "When you record Stock in, type how much you paid now. The rest is owed to the supplier.",
+            "Open Stock and tap Suppliers. Each supplier shows what you owe.",
+            "Tap Pay, check the amount and the date, and tap Save payment.",
+            "Home reminds you when a payment is due within 7 days."
+          ],
+          "tip": "Money you pay for stock is not counted as a cost when you pay. The cost is counted when you sell the goods."
+        },
+        "readingReports": {
+          "title": "Reading the stock reports",
+          "summary": "What each of the 8 stock reports tells you.",
+          "steps": [
+            "Stock on hand: what is on the shelf and what it is worth, today or on any past day.",
+            "Stock movement: every stock in, sale, adjustment and count, with filters.",
+            "Purchase report: what you bought, from whom, and what you still owe.",
+            "Batch profit: how much each load earned, at its own cost.",
+            "Slow-moving stock: products not sold for 30, 60 or 90 days, and the money stuck in them.",
+            "Expiry report: what has expired and what expires soon.",
+            "Losses report: damaged, expired, lost and missing stock, and who wrote it down.",
+            "Stock count report: what the system said against what you counted."
+          ],
+          "tip": "You find them in Reports, under Stock reports. They are part of Pro. Every value is at cost: what the stock cost you, not what it sells for."
+        }
+      }
+    },
+    "tour": {
+      "title": "Start with stock in 3 steps",
+      "stepOf": "Step {current} of {total}",
+      "step1": {
+        "title": "Enter what you have",
+        "body": "Tap Stock in and add each product with how many are on your shelf now. Tick \"This stock is already on my shelf\"."
+      },
+      "step2": {
+        "title": "Sell as usual",
+        "body": "Use Add like always. Choose the product and the quantity. The stock goes down by itself."
+      },
+      "step3": {
+        "title": "Check Stock each morning",
+        "body": "Open Stock to see what is low or about to expire, and what to buy."
+      },
+      "next": "Next",
+      "back": "Back",
+      "skip": "Skip",
+      "done": "Got it",
+      "guide": "Read the stock guide"
+    }
   }
 }

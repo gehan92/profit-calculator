@@ -8,7 +8,7 @@ import type { Database, Tables } from "@/lib/supabase/types";
 /** The shop fields pages need. */
 export type Business = Pick<
   Tables<"businesses">,
-  "id" | "name" | "currency" | "locale" | "plan" | "business_type" | "low_margin_pct"
+  "id" | "name" | "currency" | "locale" | "plan" | "business_type" | "low_margin_pct" | "stock_settings"
 >;
 
 export interface Membership {
@@ -24,7 +24,7 @@ export class BusinessQueryError extends Error {
   }
 }
 
-const BUSINESS_COLUMNS = "id, name, currency, locale, plan, business_type, low_margin_pct" as const;
+const BUSINESS_COLUMNS = "id, name, currency, locale, plan, business_type, low_margin_pct, stock_settings" as const;
 
 /** What the Settings screen changes about a shop (Part D2 Settings). */
 export interface ShopSettings {

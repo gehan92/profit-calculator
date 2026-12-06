@@ -26,6 +26,14 @@ export interface AnalyticsEvents {
   report_downloaded: { kind: string; format: string };
   /** Monthly summary opened (Day 10). */
   summary_viewed: { role: string };
+  /** A load of stock saved (spec D11). No product, no amount. */
+  stock_in: Record<string, never>;
+  /** A sale taken from stock; `loose` is true when sold by the kg and not by the bag. */
+  stock_sale: { loose: boolean };
+  /** A pack opened into loose units. */
+  pack_opened: Record<string, never>;
+  /** A stock count saved. */
+  stock_counted: Record<string, never>;
   /** Added to the home screen (Day 12). */
   pwa_installed: Record<string, never>;
   /** Feedback submitted. */

@@ -280,3 +280,61 @@ describe("MonthlySummary with a shop's own categories (Part D9)", () => {
     expect(summary.topCosts().map((cost) => cost.category)).toEqual([ID(2), ID(6)]);
   });
 });
+
+describe("MonthlySummary for a shop that keeps stock (spec D11)", () => {
+  // December: 12 bags sold for 133,200 (cost 128,640), 800,000 paid for a delivery, rent 5,000, 10,720 of stock lost.
+  const entries: SummaryEntry[] = [
+    entry("income", "sales", 13_320_000, "2026-12-05"),
+    { ...entry("expense", "stock", 80_000_000, "2026-12-05"), stockPayment: true },
+    entry("expense", "rent", 500_000, "2026-12-01"),
+  ];
+  const stockCosts = {
+    current: [
+      { date: "2026-12-05", costOfSalesCents: 12_864_000, lossCents: 0 },
+      { date: "2026-12-07", costOfSalesCents: 0, lossCents: 1_072_000 },
+    ],
+    previous: [{ date: "2026-11-20", costOfSalesCents: 1_000_000, lossCents: 0 }],
+  };
+  const previous = [entry("income", "sales", 2_000_000, "2026-11-20")];
+  const summary = new RealMonthlySummary(catalog, "2026-12", entries, previous, stockCosts);
+
+  it("profit counts the cost of what was sold, not the money paid for the delivery", () => {
+    expect(summary.totals).toMatchObject({
+      incomeCents: 13_320_000,
+      expenseCents: 12_864_000 + 500_000,
+      hiddenCostCents: 1_072_000,
+      profitCents: 13_320_000 - 12_864_000 - 500_000,
+      realProfitCents: 13_320_000 - 12_864_000 - 500_000 - 1_072_000,
+    });
+  });
+
+  it("the cost of the stock sold is the biggest cost, with its share of the expenses", () => {
+    const [biggest, next] = summary.topCosts();
+    expect(biggest).toMatchObject({ category: "stock_sold", amountCents: 12_864_000 });
+    expect(biggest.percent).toBeCloseTo((12_864_000 / 13_364_000) * 100, 6);
+    expect(next.amountCents).toBe(500_000);
+  });
+
+  it("stock that was lost is listed with the hidden costs", () => {
+    expect(summary.hiddenCosts().at(-1)).toEqual({ category: "stock_losses", amountCents: 1_072_000 });
+    expect(summary.hiddenCosts().filter((cost) => cost.category !== "stock_losses").every((cost) => cost.amountCents === 0)).toBe(true);
+  });
+
+  it("every day of the month has the cost of what was sold that day", () => {
+    const days = summary.dailyTotals();
+    expect(days.find((day) => day.date === "2026-12-05")).toMatchObject({ incomeCents: 13_320_000, expenseCents: 12_864_000, profitCents: 456_000 });
+    expect(days).toHaveLength(31);
+  });
+
+  it("last month's stock cost is used for the comparison", () => {
+    // This month -44,000 against last month 2,000,000 − 1,000,000 = 1,000,000.
+    expect(summary.comparison()).toMatchObject({ profitChangeCents: -44_000 - 1_000_000 });
+  });
+
+  it("a shop that keeps no stock gets the same numbers as before", () => {
+    const plain = new RealMonthlySummary(catalog, "2026-12", [entry("income", "sales", 1_000_000, "2026-12-05"), entry("expense", "rent", 300_000, "2026-12-01")]);
+    expect(plain.totals).toMatchObject({ profitCents: 700_000, hiddenCostCents: 0 });
+    expect(plain.topCosts().map((cost) => cost.category)).toEqual(["rent"]);
+    expect(plain.hiddenCosts().every((cost) => cost.category !== "stock_losses")).toBe(true);
+  });
+});

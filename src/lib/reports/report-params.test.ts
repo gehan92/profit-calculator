@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { isProReport, isReportKind, kindFromSlug, REPORT_KINDS, REPORT_KIND_INFO, slugOf } from "./report-kinds";
+import { isProReport, isReportKind, isStockKind, kindFromSlug, MONEY_REPORT_KINDS, REPORT_KINDS, REPORT_KIND_INFO, slugOf, STOCK_REPORT_KINDS } from "./report-kinds";
 import { chipOf, chipPeriod, MAX_REPORT_DAYS, parseReportRequest, periodShape, reportQuery, requestOf } from "./report-params";
 
 const TODAY = "2026-11-14";
 
 describe("which report an address names", () => {
-  it("knows the slugs of the 8 reports and which 4 are Pro", () => {
-    expect(REPORT_KINDS).toHaveLength(8);
+  it("knows the slugs of the 16 reports and which 12 are Pro", () => {
+    expect(REPORT_KINDS).toHaveLength(16);
+    expect(MONEY_REPORT_KINDS).toHaveLength(8);
+    expect(STOCK_REPORT_KINDS).toHaveLength(8);
     expect(kindFromSlug("real-profit")).toBe("real_profit");
     expect(kindFromSlug("profit-and-loss")).toBe("pnl");
     expect(kindFromSlug("year-end")).toBe("year_end");
@@ -14,13 +16,18 @@ describe("which report an address names", () => {
     expect(isReportKind("bank")).toBe(true);
     expect(isReportKind("stock")).toBe(false);
     expect(isReportKind(5)).toBe(false);
-    expect(REPORT_KINDS.filter(isProReport)).toEqual(["pnl", "bank", "products", "year_end"]);
+    expect(REPORT_KINDS.filter(isProReport)).toEqual(["pnl", "bank", "products", "year_end", ...STOCK_REPORT_KINDS]);
+    expect(kindFromSlug("slow-moving-stock")).toBe("stock_slow");
+    expect(kindFromSlug("stock-count-report")).toBe("stock_count");
+    expect(REPORT_KINDS.filter(isStockKind)).toEqual([...STOCK_REPORT_KINDS]);
   });
 
   it("gives every report its own slug and switch, free reports first", () => {
     const slugs = REPORT_KINDS.map(slugOf);
-    expect(new Set(slugs).size).toBe(8);
-    expect(new Set(REPORT_KINDS.map((kind) => REPORT_KIND_INFO[kind].switchKey)).size).toBe(8);
+    expect(new Set(slugs).size).toBe(16);
+    // The 8 money reports have a switch each; the 8 stock reports share one.
+    expect(new Set(REPORT_KINDS.map((kind) => REPORT_KIND_INFO[kind].switchKey)).size).toBe(9);
+    expect(new Set(STOCK_REPORT_KINDS.map((kind) => REPORT_KIND_INFO[kind].switchKey))).toEqual(new Set(["stock_reports"]));
     expect(REPORT_KINDS.filter((kind) => REPORT_KIND_INFO[kind].plan === "free")).toEqual([
       "daily",
       "monthly",
@@ -158,5 +165,56 @@ describe("the Pro reports' choices", () => {
     expect(reportQuery(requestOf("monthly", { start: "2026-10-01", end: "2026-10-31" }))).toBe("month=2026-10");
     expect(reportQuery(requestOf("daily", { start: "2026-11-03", end: "2026-11-03" }))).toBe("date=2026-11-03");
     expect(reportQuery(requestOf("expenses", { start: "2026-04-01", end: "2026-04-30" }))).toBe("from=2026-04-01&to=2026-04-30");
+  });
+});
+
+describe("the stock reports' choices", () => {
+  const PRODUCT = "11111111-1111-4111-8111-111111111111";
+  const SUPPLIER = "22222222-2222-4222-8222-222222222222";
+
+  it("opens stock on hand and a count on today, or on a chosen day", () => {
+    expect(parseReportRequest("stock_on_hand", {}, TODAY)).toMatchObject({ date: TODAY, period: { start: TODAY, end: TODAY } });
+    expect(parseReportRequest("stock_on_hand", { date: "2026-10-31" }, TODAY).period).toEqual({ start: "2026-10-31", end: "2026-10-31" });
+    expect(parseReportRequest("stock_count", { date: "2026-10-31" }, TODAY).date).toBe("2026-10-31");
+    expect(parseReportRequest("stock_count", { date: "not a day" }, TODAY).date).toBe(TODAY);
+  });
+
+  it("opens slow-moving stock on 60 days and expiry on 30, and only 30, 60 or 90 are allowed", () => {
+    expect(parseReportRequest("stock_slow", {}, TODAY)).toMatchObject({ days: 60, period: { start: "2026-09-15", end: TODAY } });
+    expect(parseReportRequest("stock_expiry", {}, TODAY)).toMatchObject({ days: 30, period: { start: TODAY, end: "2026-12-14" } });
+    expect(parseReportRequest("stock_slow", { days: "90" }, TODAY).days).toBe(90);
+    expect(parseReportRequest("stock_slow", { days: "45" }, TODAY).days).toBe(60);
+    expect(parseReportRequest("stock_expiry", { days: "x" }, TODAY).days).toBe(30);
+  });
+
+  it("opens the others on this month, or on the range in the address", () => {
+    for (const kind of ["stock_movement", "stock_purchases", "stock_batch_profit", "stock_losses"] as const) {
+      expect(parseReportRequest(kind, {}, TODAY).period).toEqual({ start: "2026-11-01", end: "2026-11-30" });
+      expect(parseReportRequest(kind, { from: "2026-10-01", to: "2026-10-15" }, TODAY).period).toEqual({ start: "2026-10-01", end: "2026-10-15" });
+    }
+  });
+
+  it("reads the history filters for the movement report only", () => {
+    const search = { kind: "sale", reason: "damaged", product: PRODUCT, supplier: SUPPLIER };
+    expect(parseReportRequest("stock_movement", search, TODAY).filters).toEqual({ kind: "sale", reason: "damaged", product: PRODUCT, supplier: SUPPLIER });
+    expect(parseReportRequest("stock_purchases", search, TODAY).filters).toEqual({ kind: null, reason: null, product: null, supplier: null });
+    // anything unknown is ignored
+    expect(parseReportRequest("stock_movement", { kind: "steal", product: "urea" }, TODAY).filters).toEqual({ kind: null, reason: null, product: null, supplier: null });
+  });
+
+  it("writes only what each stock report needs into its link", () => {
+    expect(reportQuery(parseReportRequest("stock_on_hand", { date: "2026-10-31" }, TODAY))).toBe("date=2026-10-31");
+    expect(reportQuery(parseReportRequest("stock_count", {}, TODAY))).toBe(`date=${TODAY}`);
+    expect(reportQuery(parseReportRequest("stock_slow", { days: "90" }, TODAY))).toBe("days=90");
+    expect(reportQuery(parseReportRequest("stock_expiry", {}, TODAY))).toBe("days=30");
+    expect(reportQuery(parseReportRequest("stock_purchases", {}, TODAY))).toBe("from=2026-11-01&to=2026-11-30");
+    expect(reportQuery(parseReportRequest("stock_movement", { kind: "sale", product: PRODUCT }, TODAY))).toBe(`from=2026-11-01&to=2026-11-30&product=${PRODUCT}&kind=sale`);
+  });
+
+  it("reopens a stock report that was made on the same days", () => {
+    expect(reportQuery(requestOf("stock_on_hand", { start: "2026-10-31", end: "2026-10-31" }))).toBe("date=2026-10-31");
+    expect(reportQuery(requestOf("stock_slow", { start: "2026-08-16", end: "2026-11-14" }))).toBe("days=90");
+    expect(reportQuery(requestOf("stock_expiry", { start: "2026-11-14", end: "2026-12-14" }))).toBe("days=30");
+    expect(reportQuery(requestOf("stock_losses", { start: "2026-10-01", end: "2026-10-31" }))).toBe("from=2026-10-01&to=2026-10-31");
   });
 });

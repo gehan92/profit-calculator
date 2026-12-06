@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { IsoDate } from "@/lib/dates";
 import type { FeaturePlan } from "@/lib/features/flag";
 import type { Period } from "@/lib/report-periods";
-import type { Database, Tables } from "@/lib/supabase/types";
+import type { Database, Json, Tables } from "@/lib/supabase/types";
 import { bankCodeExpiry } from "./bank-code";
 import type { BankCheckSummary, ProductRow } from "./pro-report-model";
 import { parseReportDetails, reportDetailsToJson, type ReportDetails } from "./report-details";
@@ -30,6 +30,8 @@ export interface ShopReportSettings {
   logoPath: string | null;
   /** The day the shop was set up: "Recording on Profit Calculator since" (UTC date). */
   startedOn: IsoDate;
+  /** The shop's owner (to tell the owner's stock lines from Staff's). */
+  ownerId: string;
 }
 
 /** One line of "Recent reports". */
@@ -130,11 +132,18 @@ export class ReportRepository {
     return plans.includes(data) ? (data as FeaturePlan) : null;
   }
 
+  /** What decides whether a shop keeps stock: its business type and its own Stock settings (raw, as saved). */
+  async stockSettings(businessId: string): Promise<{ businessType: string | null; stockSettings: Json }> {
+    const { data, error } = await this.db.from("businesses").select("business_type, stock_settings").eq("id", businessId).single();
+    if (error) throw new ReportQueryError("load the stock settings", error);
+    return { businessType: data.business_type, stockSettings: data.stock_settings };
+  }
+
   /** The owner's choices for the reports, with sensible empty values. */
   async settings(businessId: string): Promise<ShopReportSettings> {
     const { data, error } = await this.db
       .from("businesses")
-      .select("report_details, year_start_month, logo_path, created_at")
+      .select("report_details, year_start_month, logo_path, created_at, owner_id")
       .eq("id", businessId)
       .single();
     if (error) throw new ReportQueryError("load the report details", error);
@@ -143,6 +152,7 @@ export class ReportRepository {
       yearStartMonth: data.year_start_month,
       logoPath: data.logo_path,
       startedOn: data.created_at.slice(0, 10),
+      ownerId: data.owner_id,
     };
   }
 

@@ -2,6 +2,7 @@
 
 import {
   BarChart3Icon,
+  BoxesIcon,
   CalendarCheckIcon,
   HomeIcon,
   ListChecksIcon,
@@ -14,7 +15,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
-import { dashboardRoutes, NAV, type DashboardRoute, type MemberRole, type NavKey } from "@/lib/roles";
+import { dashboardRoutes, navItems, type DashboardRoute, type MemberRole, type NavKey } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 
 const ICONS: Record<NavKey, LucideIcon> = {
@@ -23,6 +24,7 @@ const ICONS: Record<NavKey, LucideIcon> = {
   summary: BarChart3Icon,
   reports: FileTextIcon,
   products: PackageIcon,
+  stock: BoxesIcon,
   settings: SettingsIcon,
   today: CalendarCheckIcon,
   myEntries: ListChecksIcon,
@@ -41,6 +43,7 @@ const READY = new Set<DashboardRoute>([
   dashboardRoutes.summary,
   dashboardRoutes.reports,
   dashboardRoutes.products,
+  dashboardRoutes.stock,
   dashboardRoutes.settings,
 ]);
 
@@ -53,6 +56,8 @@ interface DashboardNavProps {
   role: MemberRole;
   /** "tabs": fixed bar at the bottom of phones. "sidebar": column on laptops. */
   variant: "tabs" | "sidebar";
+  /** The shop uses stock (switch On or waiting for Pro, and the shop's own setting): the Stock item shows. */
+  showStock: boolean;
 }
 
 /**
@@ -60,11 +65,12 @@ interface DashboardNavProps {
  * Sidebar"). The items come from the role, so each role sees only its own
  * screens.
  */
-export function DashboardNav({ role, variant }: DashboardNavProps) {
+export function DashboardNav({ role, variant, showStock }: DashboardNavProps) {
   const t = useTranslations("appNav");
   const pathname = usePathname();
   // The phone's bottom bar has room for four labels; sidebar-only items (Products) live in the laptop menu.
-  const items = variant === "tabs" ? NAV[role].filter((item) => !item.sidebarOnly) : NAV[role];
+  const menu = navItems(role, { stock: showStock });
+  const items = variant === "tabs" ? menu.filter((item) => !item.sidebarOnly) : menu;
 
   if (variant === "tabs") {
     return (

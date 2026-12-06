@@ -124,3 +124,30 @@ describe("resolveReportSwitches", () => {
     expect(switches(null, "free").locked).toContain("pnl");
   });
 });
+
+describe("the stock reports", () => {
+  const STOCK = ["stock_on_hand", "stock_movement", "stock_purchases", "stock_batch_profit", "stock_slow", "stock_expiry", "stock_losses", "stock_count"];
+
+  it("are off unless the shop's stock access says otherwise, whatever the other switches say", () => {
+    expect(switches("pro").open).not.toContain("stock_on_hand");
+    expect(switches("pro").locked).not.toContain("stock_on_hand");
+  });
+
+  it("follow the stock access of the person in the shop: open, locked or off", () => {
+    const input = (stockReports: "on" | "locked" | "off") =>
+      resolveReportSwitches({ enabledKeys: keysFor("pro"), flags: FLAGS, context: { role: "owner", locale: "en" }, shopTier: "pro", stockReports });
+    expect(input("on").open).toEqual(expect.arrayContaining(STOCK));
+    expect(input("on").locked).toEqual([]);
+    expect(input("locked").locked).toEqual(STOCK);
+    expect(input("locked").open).not.toContain("stock_slow");
+    expect(input("off").open).not.toContain("stock_slow");
+    expect(input("off").locked).not.toContain("stock_slow");
+  });
+
+  it("do not change the money reports", () => {
+    const input = resolveReportSwitches({ enabledKeys: keysFor("free"), flags: FLAGS, context: { role: "owner", locale: "en" }, shopTier: "free", stockReports: "on" });
+    expect(input.open).toEqual(expect.arrayContaining(["daily", "monthly", "expenses", "real_profit"]));
+    expect(input.locked).toEqual(expect.arrayContaining(["pnl", "bank", "products", "year_end"]));
+  });
+});
+

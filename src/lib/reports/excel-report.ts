@@ -9,7 +9,7 @@ import { loadShopCatalog } from "@/lib/shop-catalog";
 import { makeWorkbookFile } from "./excel-maker";
 import type { OpenedDownload } from "./report-download";
 import { reportDay, reportTime, shortReportId, timeZoneOf } from "./report-format";
-import { REPORT_KIND_INFO } from "./report-kinds";
+import { isStockKind, REPORT_KIND_INFO } from "./report-kinds";
 import { loadReport } from "./report-loader";
 import { buildWorkbook, type Say, type WorkbookEntry } from "./workbook-model";
 
@@ -27,13 +27,16 @@ export async function makeReportExcel(
 ): Promise<{ bytes: Uint8Array; fileTitle: string }> {
   const { db, business, locale, kind, request, facts, settings } = download;
 
-  const [loaded, catalogData, entryList, t, tWelcome, tCategory, text] = await Promise.all([
-    loadReport(db, business.id, request, facts),
-    loadShopCatalog(db, business.id),
-    new EntryRepository(db).listRange(business.id, request.period, EXCEL_ENTRY_PAGES),
+  // A stock report is not made of the shop's money entries: it has no Entries sheet, and an Excel file takes more lines than the screen.
+  const stock = isStockKind(kind);
+  const [loaded, catalogData, entryList, t, tWelcome, tCategory, tStock, text] = await Promise.all([
+    loadReport(db, business.id, request, facts, "file"),
+    stock ? { categories: [], products: [] } : loadShopCatalog(db, business.id),
+    stock ? { entries: [], truncated: false } : new EntryRepository(db).listRange(business.id, request.period, EXCEL_ENTRY_PAGES),
     getTranslations({ locale, namespace: "reports" }),
     getTranslations({ locale, namespace: "welcome" }),
     getTranslations({ locale, namespace: "categories" }),
+    getTranslations({ locale, namespace: "stock" }),
     getReportText(locale, business.currency),
   ]);
 
@@ -67,6 +70,11 @@ export async function makeReportExcel(
     madeAt: when,
     entries,
     entriesCut: entryList.truncated,
+    stockLabels: {
+      kind: (value) => tStock(`kind.${value as "in"}`),
+      reason: (value) => tStock(`reason.${value as "damaged"}`),
+      person: (value) => t(`stock.person.${value ?? "unknown"}`),
+    },
   });
 
   return {

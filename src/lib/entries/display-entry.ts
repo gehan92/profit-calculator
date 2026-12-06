@@ -12,6 +12,10 @@ export interface DisplayEntry extends EntryFields {
   createdAt: string;
   /** True while the entry waits on this phone to be sent. */
   pending: boolean;
+  /** A sale made from stock: offered "Undo sale" instead of edit and delete. */
+  fromStock?: boolean;
+  /** Money paid for stock: shown with a note, and left out of profit (the cost comes when it is sold). */
+  stockPayment?: boolean;
 }
 
 /**
@@ -40,6 +44,8 @@ export function mergeQueuedEntries(
       id: entry.id,
       createdAt: entry.createdAt,
       pending: false,
+      ...(entry.fromStock ? { fromStock: true } : {}),
+      ...(entry.stockPayment ? { stockPayment: true } : {}),
     }),
   );
 

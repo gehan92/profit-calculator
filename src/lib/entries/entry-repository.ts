@@ -70,10 +70,10 @@ export const SUMMARY_MAX_PAGES = 50;
 /** The most pages one export reads (200 × 1,000 = 200,000 entries). */
 export const EXPORT_MAX_PAGES = 200;
 
-const SUMMARY_COLUMNS = "type, category, category_id, amount_cents, entry_date" as const;
+const SUMMARY_COLUMNS = "type, category, category_id, amount_cents, entry_date, stock_batch_id, supplier_payment_id" as const;
 
 const LIST_COLUMNS =
-  "id, type, category, category_id, amount_cents, entry_date, note, created_at, client_id, product_id, quantity" as const;
+  "id, type, category, category_id, amount_cents, entry_date, note, created_at, client_id, product_id, quantity, from_stock, stock_batch_id, supplier_payment_id" as const;
 type ListRow = Pick<
   Tables<"entries">,
   | "id"
@@ -87,7 +87,14 @@ type ListRow = Pick<
   | "client_id"
   | "product_id"
   | "quantity"
+  | "from_stock"
+  | "stock_batch_id"
+  | "supplier_payment_id"
 >;
+
+/** Paying for stock (a delivery, or a supplier): cash out that is not a cost until the goods are sold. */
+const isStockPayment = (row: { stock_batch_id?: string | null; supplier_payment_id?: string | null }): boolean =>
+  Boolean(row.stock_batch_id) || Boolean(row.supplier_payment_id);
 
 /**
  * The columns that name an entry's category. An id goes into `category_id`; a
@@ -208,6 +215,7 @@ export class EntryRepository {
           category: row.category_id ?? row.category ?? "",
           amountCents: row.amount_cents,
           entryDate: row.entry_date,
+          ...(isStockPayment(row) ? { stockPayment: true } : {}),
         })),
       );
       if (data.length < ENTRIES_PAGE_LIMIT) return { entries, truncated: false };
@@ -409,6 +417,8 @@ export class EntryRepository {
       quantity: row.quantity,
       createdAt: row.created_at,
       clientId: row.client_id,
+      ...(row.from_stock ? { fromStock: true } : {}),
+      ...(isStockPayment(row) ? { stockPayment: true } : {}),
     };
   }
 

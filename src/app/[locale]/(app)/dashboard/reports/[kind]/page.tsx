@@ -21,6 +21,7 @@ import { loadReport, prepareReport } from "@/lib/reports/report-loader";
 import { ReportLogoStore } from "@/lib/reports/report-logo";
 import { shareTextOf } from "@/lib/reports/report-share";
 import { planIncludes } from "@/lib/reports/report-switches";
+import { StockReportRepository } from "@/lib/reports/stock-report-repository";
 import { dashboardRoutes } from "@/lib/roles";
 import { loadShopCatalogOnce } from "@/lib/shop-catalog";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -94,13 +95,15 @@ async function ReportContent({ params, searchParams }: PageProps<"/[locale]/dash
   const business = membership.business;
   const supabase = await createSupabaseServerClient();
   const { request, settings, facts } = await prepareReport(supabase, business, kind, await searchParams, today);
-  const [loaded, shop, tShare, text, logo] = await Promise.all([
+  const [loaded, shop, tShare, text, logo, stockChoices] = await Promise.all([
     loadReport(supabase, business.id, request, facts),
     loadShopCatalogOnce(supabase, business.id),
     getTranslations({ locale, namespace: "reports.share" }),
     getReportText(locale, business.currency),
     // The logo is a Pro feature: a shop that left Pro keeps the file but it is not printed.
     planIncludes(switches.shopTier, "pro") ? new ReportLogoStore(supabase).dataUrl(settings.logoPath) : null,
+    // The Stock movement report can be narrowed to a product or a supplier of this shop.
+    kind === "stock_movement" ? new StockReportRepository(supabase).choices(business.id) : undefined,
   ]);
 
   const period = periodOfReport(loaded.report);
@@ -116,7 +119,7 @@ async function ReportContent({ params, searchParams }: PageProps<"/[locale]/dash
     <div className="space-y-5">
       {backLink}
 
-      <ReportPeriodPicker request={request} yearStartMonth={settings.yearStartMonth} serverToday={today} />
+      <ReportPeriodPicker request={request} yearStartMonth={settings.yearStartMonth} serverToday={today} stockChoices={stockChoices} />
 
       <ReportDocument
         locale={locale}

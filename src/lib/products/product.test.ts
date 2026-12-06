@@ -7,6 +7,8 @@ import {
   productMargin,
   suggestCompanies,
   unitAmountCents,
+  withoutCost,
+  type Product,
 } from "./product";
 
 const base = {
@@ -21,6 +23,33 @@ const base = {
 };
 
 describe("productFieldsSchema", () => {
+  it("fills the stock fields with nothing when the form does not send them", () => {
+    const parsed = productFieldsSchema.safeParse(base);
+    expect(parsed.success && parsed.data).toMatchObject({ packSize: null, looseUnit: null, loosePriceCents: null, lowStockLevel: null });
+  });
+
+  it("keeps a pack size with its loose unit and price (1 bag = 50 kg)", () => {
+    const parsed = productFieldsSchema.safeParse({ ...base, unit: "bag", packSize: 50, looseUnit: "kg", loosePriceCents: 2_400, lowStockLevel: 10 });
+    expect(parsed.success && parsed.data).toMatchObject({ unit: "bag", packSize: 50, looseUnit: "kg", loosePriceCents: 2_400, lowStockLevel: 10 });
+  });
+
+  it("wants a pack size and a loose unit together", () => {
+    const missingUnit = productFieldsSchema.safeParse({ ...base, packSize: 50 });
+    expect(!missingUnit.success && missingUnit.error.issues[0]?.message).toBe("packNeedsLooseUnit");
+    expect(productFieldsSchema.safeParse({ ...base, looseUnit: "kg" }).success).toBe(false);
+  });
+
+  it("drops a loose price when there is no pack to open", () => {
+    const parsed = productFieldsSchema.safeParse({ ...base, loosePriceCents: 500 });
+    expect(parsed.success && parsed.data.loosePriceCents).toBeNull();
+  });
+
+  it("accepts the stock units", () => {
+    for (const unit of ["bag", "sack", "can", "roll", "carton", "tray"]) {
+      expect(productFieldsSchema.safeParse({ ...base, unit }).success).toBe(true);
+    }
+  });
+
   it("accepts a product made by the shop and trims what was typed", () => {
     const parsed = productFieldsSchema.safeParse({ ...base, name: "  Chocolate cake  ", notes: "  fresh daily " });
     expect(parsed.success && parsed.data).toMatchObject({ name: "Chocolate cake", notes: "fresh daily", companyName: null });
@@ -80,6 +109,28 @@ describe("margin and amounts", () => {
     expect(lineAmountCents(65_000, 3)).toBe(195_000);
     expect(lineAmountCents(12_000, 1.5)).toBe(18_000);
     expect(lineAmountCents(333, 0.5)).toBe(167);
+  });
+});
+
+describe("withoutCost (Staff never see what goods cost)", () => {
+  const product: Product = {
+    ...base,
+    id: "p1",
+    archived: false,
+    trackStock: true,
+    packSize: 50,
+    looseUnit: "kg",
+    loosePriceCents: 24_000,
+    lowStockLevel: 5,
+  };
+
+  it("sets the cost to nothing and keeps everything else", () => {
+    expect(withoutCost(product)).toEqual({ ...product, costCents: 0 });
+  });
+
+  it("leaves the original product alone", () => {
+    withoutCost(product);
+    expect(product.costCents).toBe(40_000);
   });
 });
 

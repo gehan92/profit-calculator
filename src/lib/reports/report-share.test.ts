@@ -1,3 +1,4 @@
+import { IntlMessageFormat } from "intl-messageformat";
 import { describe, expect, it } from "vitest";
 import { createDateLabels, type DatesTranslator } from "@/lib/date-labels";
 import { monthPeriod } from "@/lib/report-periods";
@@ -14,13 +15,21 @@ import {
 import { buildBankReport, buildPnlReport, buildProductsReport, buildYearEndReport, type ProductRow } from "./pro-report-model";
 import { shareTextOf, type ShareTranslator } from "./report-share";
 import { createReportText } from "./report-text";
+import {
+  buildStockExpiryReport,
+  buildStockLossesReport,
+  buildStockOnHandReport,
+  buildStockPurchaseReport,
+  buildStockSlowReport,
+} from "./stock-report-model";
 
 const rs = (n: number) => n * 100;
 const totals = (over: Partial<Totals>): Totals => ({ ...EMPTY_TOTALS, ...over });
 
 /** The English messages, so the test reads the sentences a real shop would send. */
 function translator(): ShareTranslator {
-  return (key, values = {}) => en.reports.share[key].replace(/\{(\w+)\}/g, (_, name: string) => values[name] ?? `{${name}}`);
+  // The real message format, so the plural words of the stock messages read as a shop would see them.
+  return (key, values = {}) => String(new IntlMessageFormat(en.reports.share[key], "en").format(values));
 }
 
 const datesT: DatesTranslator = (key, values = {}) => {
@@ -148,5 +157,59 @@ describe("the WhatsApp text", () => {
       entries: [{ ...entry, note: "secret supplier name" }],
     });
     expect(send(report)).not.toContain("secret");
+  });
+});
+
+describe("the WhatsApp text of the stock reports", () => {
+  const period = { start: "2026-11-01", end: "2026-11-30" };
+  const units = new Map([["p1", { unit: "bag", looseUnit: "kg" }]]);
+  const names = new Map([["p1", "Urea"]]);
+
+  it("Stock on hand: the products and their value at cost", () => {
+    const report = buildStockOnHandReport({ asOf: "2026-11-14", rows: [{ productId: "p1", name: "Urea", qty: 96, loose: 45, valueCents: rs(942_288) }], units });
+    expect(send(report)).toBe("Kamala Stores, stock on Sat, Nov 14: 1 product worth Rs 942,288 at cost.\nMade with Profit Calculator");
+  });
+
+  it("Slow-moving: how many products, the days and the money stuck", () => {
+    const report = buildStockSlowReport({
+      asOf: "2026-11-14",
+      days: 60,
+      rows: [
+        { productId: "p1", name: "Urea", qty: 3, loose: 0, valueCents: rs(30_000), lastSold: "2026-08-01" },
+        { productId: "p2", name: "Seed", qty: 3, loose: 0, valueCents: rs(5_000), lastSold: null },
+      ],
+      units,
+    });
+    expect(send(report)).toBe("Kamala Stores: 2 products have not sold for 60 days. Rs 35,000 is stuck.\nMade with Profit Calculator");
+  });
+
+  it("Expiry: the batches that expired and the ones that expire soon", () => {
+    const report = buildStockExpiryReport({
+      asOf: "2026-11-14",
+      days: 30,
+      rows: [
+        { batchId: "b1", productId: "p1", product: "Urea", expiryDate: "2026-11-10", qty: 2, loose: 0, valueCents: rs(2_000), status: "expired" },
+        { batchId: "b2", productId: "p1", product: "Urea", expiryDate: "2026-11-20", qty: 1, loose: 0, valueCents: rs(1_000), status: "soon" },
+      ],
+      units,
+    });
+    expect(send(report)).toContain("1 batch has expired (Rs 2,000); 1 batch expires within 30 days.");
+  });
+
+  it("Purchases: what was bought and what is still owed", () => {
+    const report = buildStockPurchaseReport({
+      period,
+      rows: [{ batchId: "b1", productId: "p1", receivedOn: "2026-11-05", qtyIn: 100, unitCostCents: rs(10_720), totalCents: rs(1_072_000), paidCents: rs(800_000), supplierId: null, billNo: null }],
+      truncated: false,
+      productNames: names,
+      units,
+      supplierNames: new Map(),
+    });
+    expect(send(report)).toBe("Kamala Stores, November 2026: bought stock for Rs 1,072,000, Rs 272,000 still owed.\nMade with Profit Calculator");
+  });
+
+  it("says nothing was recorded when a stock report is empty", () => {
+    const report = buildStockLossesReport({ period, changes: [], corrected: new Set(), ownerId: "o", truncated: false, productNames: names, units });
+    expect(send(report)).toBe("Kamala Stores, November 2026: nothing recorded.\nMade with Profit Calculator");
   });
 });

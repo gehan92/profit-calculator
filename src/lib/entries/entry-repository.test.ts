@@ -314,6 +314,19 @@ describe("EntryRepository.listMonthForSummary (every entry, not just the first 1
     expect(calls.filter((c) => c.method === "order").map((c) => c.args[0])).toEqual(["entry_date", "id"]);
   });
 
+  it("marks the money paid for stock (a delivery or a supplier), so profit leaves it out", async () => {
+    const paid = { ...row(500), type: "expense", category: "stock" };
+    const { db } = fakeDb(() => ({
+      data: [
+        { ...paid, stock_batch_id: "batch-1", supplier_payment_id: null },
+        { ...paid, stock_batch_id: null, supplier_payment_id: "payment-1" },
+        { ...paid, stock_batch_id: null, supplier_payment_id: null },
+      ],
+    }));
+    const result = await new EntryRepository(db).listMonthForSummary("shop-1", "2026-11");
+    expect(result.entries.map((entry) => entry.stockPayment === true)).toEqual([true, true, false]);
+  });
+
   it("says so when the month is bigger than the page limit", async () => {
     const { db } = fakeDb(() => ({ data: page(ENTRIES_PAGE_LIMIT) }));
     const result = await new EntryRepository(db).listMonthForSummary("shop-1", "2026-11");

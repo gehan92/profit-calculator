@@ -26,6 +26,8 @@ import type { ReportKind } from "./report-kinds";
 import { parseReportRequest, type ReportRequest, type SearchParams } from "./report-params";
 import { ReportRepository, type ShopReportSettings } from "./report-repository";
 import type { Report } from "./report-types";
+import { loadStockReport } from "./stock-report-loader";
+import type { StockReportSize } from "./stock-report-repository";
 
 /** A report and a flag saying the numbers are not complete (a day with more records than one page holds). */
 export interface LoadedReport {
@@ -40,19 +42,23 @@ export interface ReportShopFacts {
   /** 1 = January … 12 = December. */
   yearStartMonth: number;
   startedOn: IsoDate;
+  /** The shop's owner, to say whether the owner or somebody else wrote a stock line down. */
+  ownerId: string;
 }
 
 /**
  * Collects what one report needs and builds it. Everything is asked in parallel
  * through the person's own login (so Row Level Security and the role check in the
  * database apply), and the numbers come from the same report functions for the
- * screen, the print page, the PDF and the Excel file.
+ * screen, the print page, the PDF and the Excel file. `size` is how many lines a
+ * stock report may load (an Excel file takes more than the screen).
  */
 export async function loadReport(
   db: SupabaseClient<Database>,
   businessId: string,
   request: ReportRequest,
   facts: ReportShopFacts,
+  size: StockReportSize = "page",
 ): Promise<LoadedReport> {
   const reports = new ReportRepository(db);
   const { period } = request;
@@ -165,6 +171,16 @@ export async function loadReport(
         truncated: false,
       };
     }
+
+    case "stock_on_hand":
+    case "stock_movement":
+    case "stock_purchases":
+    case "stock_batch_profit":
+    case "stock_slow":
+    case "stock_expiry":
+    case "stock_losses":
+    case "stock_count":
+      return loadStockReport(db, businessId, request, facts, size);
   }
 }
 
@@ -191,6 +207,11 @@ export async function prepareReport(
   return {
     settings,
     request: parseReportRequest(kind, search, today, { yearStartMonth: settings.yearStartMonth }),
-    facts: { lowMarginPct: business.low_margin_pct, yearStartMonth: settings.yearStartMonth, startedOn: settings.startedOn },
+    facts: {
+      lowMarginPct: business.low_margin_pct,
+      yearStartMonth: settings.yearStartMonth,
+      startedOn: settings.startedOn,
+      ownerId: settings.ownerId,
+    },
   };
 }

@@ -30,12 +30,28 @@ export const dashboardRoutes = {
   reportDetails: "/dashboard/settings/reports",
   /** Settings → Categories (add, rename, hide, reorder, hidden cost): Owner only. */
   categories: "/dashboard/settings/categories",
+  /** Stock: what is on the shelf (spec D11). Everybody sees quantities; only Owner and Viewer see costs. */
+  stock: "/dashboard/stock",
+  /** Stock in: a new load becomes a batch. Owner; Staff only when the owner allows it (Stock settings). */
+  stockIn: "/dashboard/stock/in",
+  /** The To buy list: low and finished products with the last price and supplier: Owner and Viewer (it shows costs). */
+  stockToBuy: "/dashboard/stock/to-buy",
+  /** Every change to stock with filters and a download: Owner and Viewer (it shows costs). */
+  stockHistory: "/dashboard/stock/history",
+  /** The stock guide: 8 short help pages and the first-time tour's link. Everybody who may open Stock. */
+  stockHelp: "/dashboard/stock/help",
+  /** Counting what is really on the shelf, batch by batch: Owner only. */
+  stockCount: "/dashboard/stock/count",
+  /** The people the shop buys from and what they are owed: Owner and Viewer. */
+  suppliers: "/dashboard/suppliers",
+  /** Settings → Stock: which stock features this shop uses: Owner only. */
+  stockSettings: "/dashboard/settings/stock",
 } as const;
 
 export type DashboardRoute = (typeof dashboardRoutes)[keyof typeof dashboardRoutes];
 
 /** Label keys of the menu items ("appNav" in messages/*.json). */
-export type NavKey = "home" | "add" | "summary" | "reports" | "products" | "settings" | "today" | "myEntries" | "entries";
+export type NavKey = "home" | "add" | "summary" | "reports" | "products" | "stock" | "settings" | "today" | "myEntries" | "entries";
 
 export interface NavItem {
   href: DashboardRoute;
@@ -52,25 +68,46 @@ export const NAV: Record<MemberRole, readonly NavItem[]> = {
     { href: dashboardRoutes.summary, key: "summary" },
     { href: dashboardRoutes.reports, key: "reports", sidebarOnly: true },
     { href: dashboardRoutes.products, key: "products", sidebarOnly: true },
+    { href: dashboardRoutes.stock, key: "stock", sidebarOnly: true },
     { href: dashboardRoutes.settings, key: "settings" },
   ],
   staff: [
     { href: dashboardRoutes.home, key: "today" },
     { href: dashboardRoutes.add, key: "add" },
+    { href: dashboardRoutes.stock, key: "stock" },
     { href: dashboardRoutes.entries, key: "myEntries" },
   ],
   viewer: [
     { href: dashboardRoutes.summary, key: "summary" },
     { href: dashboardRoutes.entries, key: "entries" },
     { href: dashboardRoutes.reports, key: "reports" },
+    { href: dashboardRoutes.stock, key: "stock" },
   ],
 };
+
+/**
+ * The menu for a role. The Stock item is there only when the shop uses stock
+ * (the switch is On and the shop's own setting says so): a shop that does not
+ * count stock never sees it.
+ */
+export function navItems(role: MemberRole, options: { stock: boolean }): readonly NavItem[] {
+  return NAV[role].filter((item) => item.key !== "stock" || options.stock);
+}
 
 /** Screens each role may open (Part F2 "Routes and access"). */
 const ALLOWED: Record<MemberRole, readonly DashboardRoute[]> = {
   owner: Object.values(dashboardRoutes),
-  staff: [dashboardRoutes.home, dashboardRoutes.add, dashboardRoutes.entries],
-  viewer: [dashboardRoutes.summary, dashboardRoutes.entries, dashboardRoutes.reports],
+  staff: [dashboardRoutes.home, dashboardRoutes.add, dashboardRoutes.entries, dashboardRoutes.stock, dashboardRoutes.stockIn, dashboardRoutes.stockHelp],
+  viewer: [
+    dashboardRoutes.summary,
+    dashboardRoutes.entries,
+    dashboardRoutes.reports,
+    dashboardRoutes.stock,
+    dashboardRoutes.stockToBuy,
+    dashboardRoutes.stockHistory,
+    dashboardRoutes.stockHelp,
+    dashboardRoutes.suppliers,
+  ],
 };
 
 /** True if this role may open this dashboard screen. Exact paths only. */
@@ -110,6 +147,12 @@ const PERMISSIONS = {
   editReportDetails: ["owner"],
   /** Add, change and put away products (Part D8). Staff and Viewers only read them. */
   manageProducts: ["owner"],
+  /** Sell from stock, open a pack, and undo one's own sale (spec D11). Staff never see costs. */
+  sellStock: ["owner", "staff"],
+  /** Stock in: Owner, and Staff when Stock settings allow it (the database checks that setting). */
+  addStock: ["owner", "staff"],
+  /** Adjust, count, correct, suppliers and their payments, Stock settings: Owner only. */
+  manageStock: ["owner"],
 } as const satisfies Record<string, readonly MemberRole[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

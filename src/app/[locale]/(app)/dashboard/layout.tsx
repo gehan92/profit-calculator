@@ -13,6 +13,7 @@ import { OfflinePages } from "@/components/pwa/offline-pages";
 import type { AppLocale } from "@/i18n/config";
 import { routing } from "@/i18n/routing";
 import { getDashboardContext } from "@/lib/auth/dashboard-access";
+import { getStockAccess } from "@/lib/stock/stock-access";
 
 /**
  * Shell for every dashboard screen (Part F2 folder structure): loads the
@@ -71,5 +72,10 @@ export default async function DashboardLayout({ children, params }: LayoutProps<
 
 async function RoleNav({ locale, variant }: { locale: AppLocale; variant: "tabs" | "sidebar" }) {
   const { membership } = await getDashboardContext(locale);
-  return <DashboardNav role={membership.role} variant={variant} />;
+  // The menu must still work if the stock check fails: then it simply has no Stock item.
+  const showStock = await getStockAccess(locale).then(
+    (access) => access.state !== "off",
+    () => false,
+  );
+  return <DashboardNav role={membership.role} variant={variant} showStock={showStock} />;
 }

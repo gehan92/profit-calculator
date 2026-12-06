@@ -1,5 +1,5 @@
 import { allowedHere, resolveFeatures, type FeatureContext, type FeatureFlag, type FeaturePlan } from "@/lib/features/flag";
-import { EMAIL_SWITCH, EXCEL_SWITCH, PDF_SWITCH, REPORT_KINDS, REPORT_KIND_INFO, type ReportKind } from "./report-kinds";
+import { EMAIL_SWITCH, EXCEL_SWITCH, isStockKind, PDF_SWITCH, REPORT_KINDS, REPORT_KIND_INFO, type ReportKind } from "./report-kinds";
 
 /** The plan a shop is on: the plan of its owner (`business_tier()`), or `null` when it is not known. */
 export type ShopTier = FeaturePlan | null;
@@ -56,15 +56,25 @@ export function switchState(key: string, input: ReportSwitchInput, resolved: Rea
   return planIncludes(input.shopTier, flag.minPlan) ? "on" : "locked";
 }
 
+export interface ReportSwitchesInput extends ReportSwitchInput {
+  /**
+   * What this person may do with the 8 stock reports in this shop (`resolveStockAccess(...).reports`):
+   * the stock reports also depend on the shop keeping stock, so the switch alone does not say.
+   * Left out, they are off.
+   */
+  stockReports?: SwitchState;
+}
+
 /** Which reports (and downloads) are open or locked for this person, in this shop and language. */
-export function resolveReportSwitches(input: ReportSwitchInput): ReportSwitches {
+export function resolveReportSwitches(input: ReportSwitchesInput): ReportSwitches {
   const resolved = resolveFeatures(input.enabledKeys, input.flags, input.context);
   const state = (key: string) => switchState(key, input, resolved);
+  const stateOf = (kind: ReportKind): SwitchState => (isStockKind(kind) ? (input.stockReports ?? "off") : state(REPORT_KIND_INFO[kind].switchKey));
 
   return {
     shopTier: input.shopTier,
-    open: REPORT_KINDS.filter((kind) => state(REPORT_KIND_INFO[kind].switchKey) === "on"),
-    locked: REPORT_KINDS.filter((kind) => state(REPORT_KIND_INFO[kind].switchKey) === "locked"),
+    open: REPORT_KINDS.filter((kind) => stateOf(kind) === "on"),
+    locked: REPORT_KINDS.filter((kind) => stateOf(kind) === "locked"),
     pdf: state(PDF_SWITCH) === "on",
     excel: state(EXCEL_SWITCH) === "on",
     email: state(EMAIL_SWITCH) === "on",

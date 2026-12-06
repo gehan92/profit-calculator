@@ -12,8 +12,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { requireDashboardPage } from "@/lib/auth/dashboard-access";
-import { monthOf, shiftMonth, utcIsoDate } from "@/lib/dates";
-import { parseMonthParam } from "@/lib/entries/entry-filters";
+import { addDays, monthOf, shiftMonth, utcIsoDate } from "@/lib/dates";
+import { monthRange, parseMonthParam } from "@/lib/entries/entry-filters";
 import { EntryRepository } from "@/lib/entries/entry-repository";
 import { MonthlySummary } from "@/lib/entries/monthly-summary";
 import { CategoryCatalog } from "@/lib/categories/category";
@@ -21,6 +21,7 @@ import { categoryNameOf } from "@/lib/categories/category-labels";
 import { reportSwitches } from "@/lib/reports/report-access";
 import { dashboardRoutes } from "@/lib/roles";
 import { loadShopCatalogOnce } from "@/lib/shop-catalog";
+import { loadStockCosts } from "@/lib/stock/load-stock-costs";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function generateMetadata({
@@ -66,16 +67,21 @@ async function SummaryContent({ params, searchParams }: PageProps<"/[locale]/das
   const supabase = await createSupabaseServerClient();
   const entries = new EntryRepository(supabase);
   const businessId = membership.business.id;
-  const [current, previous, shop, tCategory, reports] = await Promise.all([
+  const lastMonth = shiftMonth(month, -1);
+  const [thisRange, lastRange] = [monthRange(month), monthRange(lastMonth)];
+  const [current, previous, currentCosts, previousCosts, shop, tCategory, reports] = await Promise.all([
     entries.listMonthForSummary(businessId, month),
-    entries.listMonthForSummary(businessId, shiftMonth(month, -1)),
+    entries.listMonthForSummary(businessId, lastMonth),
+    // The cost of the stock sold and lost (a shop that keeps stock); nothing for a shop that does not.
+    loadStockCosts(supabase, businessId, thisRange.from, addDays(thisRange.before, -1)),
+    loadStockCosts(supabase, businessId, lastRange.from, addDays(lastRange.before, -1)),
     loadShopCatalogOnce(supabase, businessId),
     getTranslations({ locale, namespace: "categories" }),
     reportSwitches(context, locale),
   ]);
   // The shop's own categories decide which costs are hidden costs (Settings → Categories).
   const catalog = new CategoryCatalog(shop.categories, (key) => categoryNameOf(tCategory, key));
-  const summary = new MonthlySummary(catalog, month, current.entries, previous.entries);
+  const summary = new MonthlySummary(catalog, month, current.entries, previous.entries, { current: currentCosts, previous: previousCosts });
 
   return (
     <div className="space-y-5">
