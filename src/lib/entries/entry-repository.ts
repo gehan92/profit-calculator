@@ -158,6 +158,24 @@ export class EntryRepository {
   }
 
   /**
+   * The entries of one day in the order they were made, for the Daily report
+   * (spec D10). One page is plenty for a day; `truncated` is true past that.
+   */
+  async listDay(businessId: string, date: IsoDate): Promise<{ entries: StoredEntry[]; truncated: boolean }> {
+    const { data, error } = await this.db
+      .from("entries")
+      .select(LIST_COLUMNS)
+      .eq("business_id", businessId)
+      .eq("entry_date", date)
+      .order("created_at", { ascending: true })
+      .order("id", { ascending: true })
+      .limit(ENTRIES_PAGE_LIMIT);
+
+    if (error) throw new EntryQueryError("load the day", error);
+    return { entries: data.map(EntryRepository.fromRow), truncated: data.length >= ENTRIES_PAGE_LIMIT };
+  }
+
+  /**
    * EVERY entry of one month, for the monthly summary (Part D2): totals must
    * match the sum of all entries, so unlike `listMonth` this does not stop at
    * the first 1,000. It reads page after page in a fixed order (date, then id,
@@ -192,6 +210,38 @@ export class EntryRepository {
           entryDate: row.entry_date,
         })),
       );
+      if (data.length < ENTRIES_PAGE_LIMIT) return { entries, truncated: false };
+    }
+    return { entries, truncated: true };
+  }
+
+  /**
+   * The entries of a run of days (first and last day included), oldest first, for the
+   * Entries sheet of an Excel report (spec D10). Pages like `listAll`, but stops after
+   * `maxPages` pages: `truncated` is true when there were more entries than that.
+   */
+  async listRange(
+    businessId: string,
+    range: { start: IsoDate; end: IsoDate },
+    maxPages: number,
+  ): Promise<{ entries: StoredEntry[]; truncated: boolean }> {
+    const entries: StoredEntry[] = [];
+
+    for (let page = 0; page < maxPages; page++) {
+      const start = page * ENTRIES_PAGE_LIMIT;
+      const { data, error } = await this.db
+        .from("entries")
+        .select(LIST_COLUMNS)
+        .eq("business_id", businessId)
+        .gte("entry_date", range.start)
+        .lte("entry_date", range.end)
+        .order("entry_date", { ascending: true })
+        .order("created_at", { ascending: true })
+        .order("id", { ascending: true })
+        .range(start, start + ENTRIES_PAGE_LIMIT - 1);
+
+      if (error) throw new EntryQueryError("load entries for a report", error);
+      entries.push(...data.map(EntryRepository.fromRow));
       if (data.length < ENTRIES_PAGE_LIMIT) return { entries, truncated: false };
     }
     return { entries, truncated: true };

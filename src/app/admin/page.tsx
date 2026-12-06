@@ -32,7 +32,8 @@ async function DashboardContent() {
 
   const { supabase } = await requireAdminPage("viewStats");
   const repository = new AdminRepository(supabase);
-  const [stats, daily] = await Promise.all([repository.stats(), repository.dailyStats(30)]);
+  const [stats, daily, reports] = await Promise.all([repository.stats(), repository.dailyStats(30), repository.reportCounts(30)]);
+  const reportsMade = reports.reduce((sum, row) => sum + row.made, 0);
 
   return (
     <>
@@ -66,9 +67,42 @@ async function DashboardContent() {
           />
         </Panel>
       </div>
+
+      <div className="mt-4">
+        <Panel title="Reports made" description="Last 30 days, by kind. Only the number: what a report says is never shown here.">
+          {reports.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No reports were made yet.</p>
+          ) : (
+            <ul className="divide-y text-sm">
+              {reports.map((row) => (
+                <li key={row.kind} className="flex items-center justify-between gap-3 py-2">
+                  <span>{REPORT_NAMES[row.kind] ?? row.kind}</span>
+                  <span className="money font-semibold">{formatCount(row.made)}</span>
+                </li>
+              ))}
+              <li className="flex items-center justify-between gap-3 py-2 font-semibold">
+                <span>All reports</span>
+                <span className="money">{formatCount(reportsMade)}</span>
+              </li>
+            </ul>
+          )}
+        </Panel>
+      </div>
     </>
   );
 }
+
+/** The admin panel is English only, so the report names are written here. */
+const REPORT_NAMES: Record<string, string> = {
+  daily: "Daily report",
+  monthly: "Monthly report",
+  expenses: "Expense report",
+  real_profit: "Real profit report",
+  pnl: "Profit & Loss",
+  bank: "Bank-ready report",
+  products: "Product report",
+  year_end: "Year-end report",
+};
 
 const LANGUAGE_NAMES: Record<string, string> = { en: "English", si: "Sinhala", ta: "Tamil" };
 

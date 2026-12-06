@@ -1,6 +1,20 @@
 "use client";
 
-import { CheckIcon, HouseIcon, ShapesIcon, StoreIcon, TruckIcon, WrenchIcon } from "lucide-react";
+import {
+  CheckIcon,
+  CroissantIcon,
+  HammerIcon,
+  HouseIcon,
+  PillIcon,
+  ScissorsIcon,
+  ShapesIcon,
+  ShirtIcon,
+  ShoppingBasketIcon,
+  SproutIcon,
+  StoreIcon,
+  TruckIcon,
+  UtensilsCrossedIcon,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -12,7 +26,7 @@ import { isAppLocale, LOCALE_LABELS, LOCALES, type AppLocale } from "@/i18n/conf
 import { Link, useRouter } from "@/i18n/navigation";
 import { authRoutes } from "@/lib/auth/routes";
 import { SHOP_NAME_MAX_LENGTH } from "@/lib/business/business-repository";
-import { BUSINESS_TYPES, type BusinessType } from "@/lib/business/business-types";
+import { BUSINESS_TYPE_CHOICES, choiceFor, type BusinessType, type BusinessTypeChoice } from "@/lib/business/business-types";
 import { Money, SUPPORTED_CURRENCIES } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
@@ -25,11 +39,18 @@ const FIELD_CLASS = cn(
 
 const TYPE_ICONS = {
   shop: StoreIcon,
+  grocery: ShoppingBasketIcon,
+  agro: SproutIcon,
+  pharmacy: PillIcon,
+  hardware: HammerIcon,
+  clothes: ShirtIcon,
+  restaurant: UtensilsCrossedIcon,
+  bakery: CroissantIcon,
   home: HouseIcon,
+  salon: ScissorsIcon,
   transport: TruckIcon,
-  service: WrenchIcon,
   other: ShapesIcon,
-} as const satisfies Record<BusinessType, unknown>;
+} as const satisfies Record<BusinessTypeChoice, unknown>;
 
 interface WelcomeFormProps {
   /** What is stored now (the defaults made at first login). */
@@ -54,7 +75,7 @@ export function WelcomeForm({ initial }: WelcomeFormProps) {
   const typeGroup = useId();
 
   const [name, setName] = useState(initial.name);
-  const [businessType, setBusinessType] = useState<BusinessType>(initial.businessType);
+  const [businessType, setBusinessType] = useState<BusinessTypeChoice>(choiceFor(initial.businessType));
   const [currency, setCurrency] = useState(initial.currency);
   const [language, setLanguage] = useState<AppLocale>(isAppLocale(locale) ? locale : "en");
   const [error, setError] = useState<FieldError | null>(null);
@@ -121,7 +142,7 @@ export function WelcomeForm({ initial }: WelcomeFormProps) {
       <fieldset className="space-y-2">
         <legend className="mb-2 text-base font-medium">{t("businessTypeLegend")}</legend>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {BUSINESS_TYPES.map((type) => {
+          {BUSINESS_TYPE_CHOICES.map((type) => {
             const Icon = TYPE_ICONS[type];
             return (
               <label
@@ -129,7 +150,6 @@ export function WelcomeForm({ initial }: WelcomeFormProps) {
                 className={cn(
                   "group relative flex min-h-16 cursor-pointer items-start gap-3 rounded-xl border bg-background p-3 transition-colors",
                   "hover:bg-muted/60 has-checked:border-primary has-checked:bg-accent has-focus-visible:ring-3 has-focus-visible:ring-ring/30",
-                  type === "other" && "sm:col-span-2",
                 )}
               >
                 <input

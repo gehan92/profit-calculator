@@ -5,6 +5,7 @@ import {
   CalendarCheckIcon,
   HomeIcon,
   ListChecksIcon,
+  FileTextIcon,
   ListIcon,
   PackageIcon,
   PlusCircleIcon,
@@ -20,6 +21,7 @@ const ICONS: Record<NavKey, LucideIcon> = {
   home: HomeIcon,
   add: PlusCircleIcon,
   summary: BarChart3Icon,
+  reports: FileTextIcon,
   products: PackageIcon,
   settings: SettingsIcon,
   today: CalendarCheckIcon,
@@ -37,6 +39,7 @@ const READY = new Set<DashboardRoute>([
   dashboardRoutes.add,
   dashboardRoutes.entries,
   dashboardRoutes.summary,
+  dashboardRoutes.reports,
   dashboardRoutes.products,
   dashboardRoutes.settings,
 ]);

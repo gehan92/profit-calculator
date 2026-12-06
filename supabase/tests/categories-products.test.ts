@@ -61,6 +61,46 @@ describe("Default categories", () => {
     expect(await keys(ids.otherShop, "income")).toContain("service_income");
   });
 
+  it("the 13 business types of migration 0014 are accepted, anything else is refused", async () => {
+    const accepted = ["shop", "home", "transport", "service", "other", "grocery", "agro", "pharmacy", "hardware", "clothes", "restaurant", "bakery", "salon"];
+    for (const type of accepted) {
+      await db.asService("update businesses set business_type = $2 where id = $1", [ids.shop, type]);
+    }
+    for (const bad of ["bank", "Shop", "", "tailoring"]) {
+      await expect(db.asService("update businesses set business_type = $2 where id = $1", [ids.shop, bad])).rejects.toThrow();
+    }
+    await db.asService("update businesses set business_type = 'shop' where id = $1", [ids.shop]);
+  });
+
+  it("a new business type adds its own categories and keeps the ones the shop already has", async () => {
+    const { rows } = await db.asService<{ id: string }>(
+      "insert into businesses (owner_id, name, business_type) values ($1, 'Seed Shop', 'grocery') returning id",
+      [ids.other],
+    );
+    const shop = rows[0].id;
+    expect(await keys(shop, "expense")).toContain("stock");
+    expect(await keys(shop, "expense")).not.toContain("ingredients");
+    expect(await keys(shop, "income")).not.toContain("service_income");
+
+    await db.as(ids.other, (s) => s.query("update businesses set business_type = 'bakery' where id = $1", [shop]));
+    expect(await keys(shop, "expense")).toEqual(expect.arrayContaining(["stock", "ingredients"]));
+
+    await db.as(ids.other, (s) => s.query("update businesses set business_type = 'salon' where id = $1", [shop]));
+    expect(await keys(shop, "income")).toContain("service_income");
+    expect(await keys(shop, "expense")).toEqual(expect.arrayContaining(["stock", "ingredients"]));
+    await db.asService("delete from businesses where id = $1", [shop]);
+  });
+
+  it("default categories follow the new types: stock for grocery/agro/pharmacy/hardware/clothes, ingredients for bakery/restaurant", async () => {
+    const { rows } = await db.asService<{ key: string; business_types: string[] }>(
+      "select key, business_types from categories where business_id is null and key in ('stock', 'ingredients', 'service_income') order by key",
+    );
+    const byKey = Object.fromEntries(rows.map((row) => [row.key, [...row.business_types].toSorted()]));
+    expect(byKey.stock).toEqual(["agro", "clothes", "grocery", "hardware", "home", "pharmacy", "shop"]);
+    expect(byKey.ingredients).toEqual(["bakery", "home", "restaurant"]);
+    expect(byKey.service_income).toEqual(["salon", "service", "transport"]);
+  });
+
   it("Transport, Family use, Owner salary and Wastage count as hidden costs; nothing else does", async () => {
     const { rows } = await db.asService<{ key: string }>(
       "select key from categories where business_id = $1 and counts_as = 'hidden_cost' order by key",

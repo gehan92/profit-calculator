@@ -23,7 +23,11 @@ export const dashboardRoutes = {
   summary: "/dashboard/summary",
   products: "/dashboard/products",
   team: "/dashboard/team",
+  /** The 8 reports: the list and, below it, each report (spec D10). Owner and Viewer; Staff get a 404. */
+  reports: "/dashboard/reports",
   settings: "/dashboard/settings",
+  /** Settings → Report details (owner name, address, tax year): Owner only. */
+  reportDetails: "/dashboard/settings/reports",
   /** Settings → Categories (add, rename, hide, reorder, hidden cost): Owner only. */
   categories: "/dashboard/settings/categories",
 } as const;
@@ -31,7 +35,7 @@ export const dashboardRoutes = {
 export type DashboardRoute = (typeof dashboardRoutes)[keyof typeof dashboardRoutes];
 
 /** Label keys of the menu items ("appNav" in messages/*.json). */
-export type NavKey = "home" | "add" | "summary" | "products" | "settings" | "today" | "myEntries" | "entries";
+export type NavKey = "home" | "add" | "summary" | "reports" | "products" | "settings" | "today" | "myEntries" | "entries";
 
 export interface NavItem {
   href: DashboardRoute;
@@ -46,6 +50,7 @@ export const NAV: Record<MemberRole, readonly NavItem[]> = {
     { href: dashboardRoutes.home, key: "home" },
     { href: dashboardRoutes.add, key: "add" },
     { href: dashboardRoutes.summary, key: "summary" },
+    { href: dashboardRoutes.reports, key: "reports", sidebarOnly: true },
     { href: dashboardRoutes.products, key: "products", sidebarOnly: true },
     { href: dashboardRoutes.settings, key: "settings" },
   ],
@@ -57,6 +62,7 @@ export const NAV: Record<MemberRole, readonly NavItem[]> = {
   viewer: [
     { href: dashboardRoutes.summary, key: "summary" },
     { href: dashboardRoutes.entries, key: "entries" },
+    { href: dashboardRoutes.reports, key: "reports" },
   ],
 };
 
@@ -64,7 +70,7 @@ export const NAV: Record<MemberRole, readonly NavItem[]> = {
 const ALLOWED: Record<MemberRole, readonly DashboardRoute[]> = {
   owner: Object.values(dashboardRoutes),
   staff: [dashboardRoutes.home, dashboardRoutes.add, dashboardRoutes.entries],
-  viewer: [dashboardRoutes.summary, dashboardRoutes.entries],
+  viewer: [dashboardRoutes.summary, dashboardRoutes.entries, dashboardRoutes.reports],
 };
 
 /** True if this role may open this dashboard screen. Exact paths only. */
@@ -98,6 +104,10 @@ const PERMISSIONS = {
   editShop: ["owner"],
   /** Add, rename, hide, reorder categories and mark hidden costs (Settings → Categories). */
   manageCategories: ["owner"],
+  /** Open and download the reports (spec D10). Staff never see totals, so they get no reports. */
+  seeReports: ["owner", "viewer"],
+  /** Settings → Report details: what is printed on the reports. */
+  editReportDetails: ["owner"],
   /** Add, change and put away products (Part D8). Staff and Viewers only read them. */
   manageProducts: ["owner"],
 } as const satisfies Record<string, readonly MemberRole[]>;

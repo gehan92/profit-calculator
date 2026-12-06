@@ -64,7 +64,8 @@
     "soon": "Soon",
     "noAccess": "You don't have access to that page.",
     "welcomeBack": "Welcome back! You already had an account, so we logged you in.",
-    "products": "Products"
+    "products": "Products",
+    "reports": "Reports"
   },
   "account": {
     "menu": "Account menu",
@@ -199,7 +200,8 @@
     "entriesByDay": "Entries by day",
     "monthTotal": "Month total",
     "seeRecords": "See all records of this month",
-    "truncated": "This month has too many records to add up. The numbers may be incomplete."
+    "truncated": "This month has too many records to add up. The numbers may be incomplete.",
+    "reportsLink": "Reports"
   },
   "settings": {
     "title": "Settings",
@@ -260,7 +262,9 @@
     "lowMarginBody": "Products with a margin under this limit show an amber \"Low\" badge. A loss shows red. Pick the lowest margin you are happy with.",
     "lowMarginLabel": "Low-margin limit",
     "lowMarginHint": "A number from 0 to 99. A common starting point is 10%.",
-    "lowMarginInvalid": "Type a number from 0 to 99.9."
+    "lowMarginInvalid": "Type a number from 0 to 99.9.",
+    "reportDetailsTitle": "Report details",
+    "reportDetailsBody": "Owner name, address and tax year for your reports"
   },
   "accountDeleted": {
     "title": "Your account is deleted",
@@ -988,20 +992,48 @@
     "businessTypeLegend": "What kind of business is it?",
     "types": {
       "shop": {
-        "label": "Shop",
+        "label": "General shop",
         "hint": "Sell things you buy"
+      },
+      "grocery": {
+        "label": "Grocery",
+        "hint": "Food and daily goods"
+      },
+      "agro": {
+        "label": "Fertilizer / agro",
+        "hint": "Fertilizer, seeds, farm supplies"
+      },
+      "pharmacy": {
+        "label": "Pharmacy",
+        "hint": "Medicines and health items"
+      },
+      "hardware": {
+        "label": "Hardware",
+        "hint": "Tools, paint, building items"
+      },
+      "clothes": {
+        "label": "Clothes",
+        "hint": "Clothes, shoes and cloth"
+      },
+      "restaurant": {
+        "label": "Restaurant",
+        "hint": "Meals, tea shop, café"
+      },
+      "bakery": {
+        "label": "Bakery",
+        "hint": "Bread, cakes, short eats"
       },
       "home": {
         "label": "Home business",
         "hint": "Food or goods made at home"
       },
+      "salon": {
+        "label": "Salon / service",
+        "hint": "Salon, repairs, tuition…"
+      },
       "transport": {
         "label": "Driver / transport",
         "hint": "Tuk-tuk, van, bus, lorry"
-      },
-      "service": {
-        "label": "Service",
-        "hint": "Salon, repairs, tuition…"
       },
       "other": {
         "label": "Other",
@@ -1274,5 +1306,505 @@
       "paymentsLabel": "Payment emails (receipts and failed payments)",
       "note": "Your choices are saved now. Reminders and emails start once email sending is set up; you will not receive anything before then."
     }
+  },
+  "reports": {
+    "title": "Reports",
+    "intro": "Reports made from your own records. View them, download a PDF, share or print.",
+    "back": "All reports",
+    "free": "Free",
+    "pro": "Pro",
+    "noneOn": "No reports are available yet. Please check again soon.",
+    "open": "Open",
+    "kinds": {
+      "daily": {
+        "name": "Daily report",
+        "about": "How did today go?"
+      },
+      "monthly": {
+        "name": "Monthly report",
+        "about": "Did I make money this month?"
+      },
+      "expenses": {
+        "name": "Expense report",
+        "about": "Where did my money go?"
+      },
+      "real_profit": {
+        "name": "Real profit report",
+        "about": "What is left after hidden costs?"
+      },
+      "pnl": {
+        "name": "Profit & Loss",
+        "about": "The statement your accountant or bank asks for."
+      },
+      "bank": {
+        "name": "Bank-ready report",
+        "about": "A steady record to support a loan application."
+      },
+      "products": {
+        "name": "Product report",
+        "about": "Which products make money, and which lose it?"
+      },
+      "year_end": {
+        "name": "Year-end report",
+        "about": "Your whole tax year, ready for your accountant."
+      }
+    },
+    "recent": {
+      "title": "Recent reports",
+      "empty": "Reports you download, print or share will be listed here.",
+      "format": {
+        "pdf": "PDF",
+        "xlsx": "Excel",
+        "share": "Shared",
+        "print": "Printed"
+      }
+    },
+    "period": {
+      "label": "Period",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "thisMonth": "This month",
+      "lastMonth": "Last month",
+      "thisYear": "This year",
+      "custom": "Custom",
+      "from": "From",
+      "to": "To",
+      "show": "Show report",
+      "day": "Day",
+      "month": "Month",
+      "previous": "Previous",
+      "next": "Next",
+      "lastMonths": "Last {count} months",
+      "completeMonths": "Complete months only. This month is not included.",
+      "taxYear": "Tax year {year}",
+      "thisTaxYear": "This tax year",
+      "lastTaxYear": "Last tax year",
+      "compareLabel": "Compare with",
+      "compare": {
+        "none": "No comparison",
+        "before": "Period before",
+        "year": "Same days last year"
+      }
+    },
+    "actions": {
+      "label": "Report actions",
+      "language": "Report language",
+      "download": "Download PDF",
+      "preparing": "Preparing the file…",
+      "share": "Share",
+      "print": "Print",
+      "failed": "Could not make the file. Please try again.",
+      "busy": "Too many reports at once. Please wait a moment and try again.",
+      "excel": "Download Excel"
+    },
+    "doc": {
+      "currency": "Currency: {currency}",
+      "range": "{start} – {end}",
+      "recordsOn": "Records on {days} of {total} days",
+      "noRecords": "Nothing was recorded in this period.",
+      "truncated": "There are too many records to load them all. The figures may be incomplete.",
+      "source": "Made from the shop's own records. Not audited.",
+      "madeWith": "Made with Profit Calculator",
+      "reportId": "Report ID {id}",
+      "madeAt": "Made {when}",
+      "pageOf": "Page {page} of {total}",
+      "owner": "Owner: {name}",
+      "phone": "Phone: {phone}",
+      "registration": "Registration no. {no}",
+      "category": "Category",
+      "amount": "Amount",
+      "share": "Share",
+      "change": "vs before",
+      "time": "Time",
+      "note": "Note",
+      "hiddenTag": "Hidden cost",
+      "total": "Total",
+      "newCost": "New"
+    },
+    "figures": {
+      "moneyIn": "Money in",
+      "moneyOut": "Money out",
+      "profit": "Profit",
+      "loss": "Loss",
+      "realProfit": "Real profit",
+      "hiddenCosts": "Hidden costs",
+      "ofIncome": "{percent} of income",
+      "withoutHidden": "Without hidden costs"
+    },
+    "daily": {
+      "sentence": "{state, select, none {Nothing was recorded on {date}.} profit {You made {amount} profit on {date}{compare, select, up {, {pct} more than the same day last week} down {, {pct} less than the same day last week} other {}}.} other {You lost {amount} on {date}.}}",
+      "vsLastWeek": "vs the same day last week: {change}",
+      "moneyOutBy": "Money out by category",
+      "noMoneyOut": "No money went out on this day.",
+      "entries": "The day's entries",
+      "noEntries": "No entries on this day.",
+      "moneyInTag": "In",
+      "moneyOutTag": "Out",
+      "entriesTruncated": "Only the first {count} entries are listed.",
+      "totalOut": "Total money out",
+      "realProfitLine": "Real profit after hidden costs"
+    },
+    "monthly": {
+      "sentence": "{state, select, none {Nothing was recorded in {month}.} profit {You made {amount} real profit in {month}{compare, select, up {, {pct} more than {previous}} down {, {pct} less than {previous}} same {, about the same as {previous}} other {}}.} other {You lost {amount} in {month} once hidden costs are counted.}}",
+      "vs": "vs {month}: {change}",
+      "chartTitle": "Profit each day",
+      "chartDesc": "Bar chart of the profit for each day of {month}. Bars above the line are profit and bars below it are loss. Days with no records have no bar.",
+      "legendProfit": "Profit",
+      "legendLoss": "Loss",
+      "best": "Best day",
+      "weakest": "Weakest day",
+      "topCosts": "Top 5 costs",
+      "noCosts": "No costs were recorded this month.",
+      "realProfitLine": "Real profit, after hidden costs of {hidden}"
+    },
+    "expenses": {
+      "sentence": "{state, select, none {No expenses were recorded in this period.} other {You spent {amount} in this period. The biggest cost was {category}, {pct} of all your expenses.}}",
+      "chartTitle": "Where the money went",
+      "total": "Total expenses",
+      "hiddenTotal": "Of this, hidden costs",
+      "vsBefore": "All expenses vs the period before: {change}",
+      "hiddenNote": "Hidden costs are marked. They are not taken off your profit, but they are taken off your real profit.",
+      "noExpenses": "No expenses were recorded in this period."
+    },
+    "realProfit": {
+      "sentence": "{state, select, none {Nothing was recorded in this period.} clean {You made {amount} real profit. No hidden costs were recorded.} profit {You made {amount} real profit. Hidden costs took {hidden} from your {cash} profit.} other {You lost {amount} once hidden costs are counted.}}",
+      "cashProfit": "Profit before hidden costs (cash profit)",
+      "less": "Less: {name}",
+      "real": "Real profit",
+      "none": "No hidden costs were recorded in this period. Write down family use, wastage, transport and your own pay to see your real profit.",
+      "tipsTitle": "Tips",
+      "tip": "{name} is {pct} of sales. Write it down every time so the shop's profit stays clear."
+    },
+    "share": {
+      "daily": "{shop}, {date}: money in {income}, profit {profit} ({pct}).",
+      "dailyLoss": "{shop}, {date}: money in {income}, loss {profit}.",
+      "monthly": "{shop}, {month}: income {income}, profit {profit}, real profit {real}.",
+      "expenses": "{shop}, {period}: expenses {total}. Biggest: {category} ({pct}).",
+      "realProfit": "{shop}, {period}: real profit {real} (cash profit {cash}).",
+      "empty": "{shop}, {period}: nothing recorded.",
+      "link": "Made with Profit Calculator",
+      "pnl": "{shop}, {period}: income {income}, profit kept {kept}.",
+      "products": "{shop}, {period}: best product {name}, profit {profit}.",
+      "yearEnd": "{shop}, {period}: income {income}, profit kept {kept}.",
+      "bank": "{shop}, {period}: average monthly income {income}, real profit {profit} a month over {months} months."
+    },
+    "lockedHint": "Included in Pro",
+    "upgrade": {
+      "title": "{report} is part of Pro",
+      "body": "Upgrade to Pro to open this report, download it as a PDF or Excel file, and give your bank or accountant a report that looks professional.",
+      "soon": "Nothing you have written down is changed. Your records stay safe and private.",
+      "button": "See Pro"
+    },
+    "pnl": {
+      "line": "Line",
+      "sentence": "{state, select, none {Nothing was recorded in {period}.} profit {You kept {amount} in the business in {period}.} other {You lost {amount} in {period}.}}",
+      "sales": "Sales",
+      "otherIncome": "Other income",
+      "totalIncome": "Total income",
+      "costOfSales": "Cost of sales (stock, ingredients, fuel)",
+      "grossProfit": "{margin, select, none {Gross profit} other {Gross profit (gross margin {margin})}}",
+      "operating": "Operating expenses",
+      "operatingTotal": "Total operating expenses",
+      "netBeforeDrawings": "Net profit before owner's drawings",
+      "drawings": "Owner's drawings (salary, family use)",
+      "kept": "Profit kept in the business",
+      "cashBasisNote": "Cash basis. Stock is counted when it is bought, not when it is sold, so a month with a large stock purchase can show a lower profit."
+    },
+    "products": {
+      "sentence": "{state, select, none {No sale named a product in this period. Pick a product when you add a sale to see this report.} other {{name} made the most profit: {profit}.{losses, plural, =0 {} one { 1 product sold at a loss.} other { {losses} products sold at a loss.}}}}",
+      "productSales": "Sales that named a product",
+      "named": "Share of sales that name a product",
+      "namedNote": "The rest of your sales did not pick a product, so they are not in this report.",
+      "allTitle": "All products",
+      "bestTitle": "Best {count} by profit",
+      "worstTitle": "Lowest {count} by profit",
+      "lossTitle": "Sold at a loss",
+      "costNote": "Cost is estimated from each product's current cost price.",
+      "product": "Product",
+      "sold": "Sold",
+      "sales": "Sales",
+      "cost": "Est. cost",
+      "profit": "Profit",
+      "margin": "Margin",
+      "own": "Own",
+      "fromCompany": "From {company}",
+      "ok": "OK",
+      "low": "Low",
+      "loss": "Loss"
+    },
+    "months": {
+      "month": "Month",
+      "income": "Income",
+      "expenses": "Expenses",
+      "profit": "Real profit",
+      "days": "Days with records",
+      "noRecords": "No records"
+    },
+    "yearEnd": {
+      "sentence": "{state, select, none {Nothing was recorded in the {year} tax year.} profit {In the {year} tax year you took in {income} and kept {amount} in the business.} other {In the {year} tax year you took in {income} but lost {amount}.}}",
+      "pnlTitle": "Profit & Loss, {year}",
+      "monthsTitle": "Month by month",
+      "yearTotal": "Whole year",
+      "expensesTitle": "Expenses by category",
+      "noExpenses": "No expenses were recorded in this tax year.",
+      "productsTitle": "Top {count} products",
+      "noProducts": "No sale named a product in this tax year.",
+      "hiddenTitle": "Hidden costs",
+      "noHidden": "No hidden costs were recorded in this tax year.",
+      "hiddenTotal": "Hidden costs for the year: {amount}",
+      "hiddenNote": "These are costs that are easy to forget, like family use and your own pay. They are already taken off the profit kept.",
+      "accountantNote": "For your accountant or tax adviser. This is not a tax return."
+    },
+    "bank": {
+      "sentence": "{state, select, none {Nothing was recorded in the last {months} months.} profit {Over the last {months} months this shop took in {income} a month on average and kept {amount} a month.} other {Over the last {months} months this shop took in {income} a month on average and lost {amount} a month.}}",
+      "since": "Recording on Profit Calculator since {date}",
+      "keyTitle": "Key figures",
+      "avgIncome": "Average monthly income",
+      "avgProfit": "Average monthly real profit",
+      "avgNote": "Over {count} of {months} months with records",
+      "margin": "Profit margin",
+      "marginNote": "Real profit as a share of income",
+      "bestMonth": "Best month",
+      "lowestMonth": "Lowest month",
+      "trend": "Trend",
+      "trendNew": "Not comparable",
+      "trendNote": "First 3 months {first} a month, last 3 months {last} a month",
+      "trendNone": "Needs records in the first and the last 3 months",
+      "monthsTitle": "Month by month",
+      "periodTotal": "Whole period",
+      "chartTitle": "Income and profit by month",
+      "chartDesc": "Line chart of monthly income and real profit, {period}.",
+      "legendIncome": "Income",
+      "legendProfit": "Real profit",
+      "expensesTitle": "Where the money went",
+      "noExpenses": "No expenses were recorded in this period.",
+      "pnlTitle": "Profit & Loss for the whole period",
+      "declarationTitle": "Owner's declaration",
+      "declaration": "These figures come from my own daily records.",
+      "signature": "Signature",
+      "date": "Date",
+      "bankDecides": "This report supports a loan application. The bank decides what it accepts. The figures are the shop's own records and are not audited."
+    },
+    "bankCheck": {
+      "title": "Bank check",
+      "comesLater": "A check code and a QR code are added when you download or print this report. The bank can use them to see that the paper is real.",
+      "qrLabel": "QR code that opens the bank check page",
+      "how": "Scan the QR code, or open this address and type the code:",
+      "validUntil": "Works until {date}",
+      "different": "If the paper shows different numbers, it was changed after it was made."
+    },
+    "bankChecks": {
+      "title": "Bank check codes",
+      "about": "Each Bank-ready report you download or print gets a code. Switch a code off to stop the bank seeing the report.",
+      "empty": "No bank check codes yet.",
+      "statusOff": "Switched off",
+      "statusExpired": "Expired",
+      "statusValid": "Works until {date}",
+      "madeOn": "Made on {date}",
+      "on": "On",
+      "off": "Off",
+      "offline": "You are offline. Try again when you are back online.",
+      "failed": "Could not change the code. Please try again."
+    },
+    "excel": {
+      "range": "{start} – {end}",
+      "total": "Total",
+      "hiddenCost": "Hidden cost",
+      "entriesCut": "Only the first {count} entries are listed here.",
+      "sheets": {
+        "summary": "Summary",
+        "entries": "Entries",
+        "days": "Days",
+        "moneyOut": "Money out",
+        "realProfit": "Real profit",
+        "statement": "Profit and loss",
+        "products": "Products",
+        "months": "Months"
+      },
+      "columns": {
+        "item": "Item",
+        "value": "Value",
+        "line": "Line",
+        "month": "Month",
+        "date": "Date",
+        "type": "Type",
+        "note": "Note",
+        "category": "Category",
+        "hidden": "Hidden cost",
+        "amount": "Amount",
+        "share": "Share",
+        "before": "Period before",
+        "change": "Change",
+        "moneyIn": "Money in",
+        "moneyOut": "Money out",
+        "moneyOutAll": "All costs",
+        "profit": "Profit",
+        "realProfit": "Real profit",
+        "percentOfSales": "% of sales",
+        "daysRecorded": "Days with records",
+        "product": "Product",
+        "productKind": "Type",
+        "company": "Company",
+        "quantity": "Sold",
+        "sales": "Sales",
+        "estCost": "Estimated cost",
+        "margin": "Margin",
+        "health": "Status"
+      },
+      "kinds": {
+        "own": "Own",
+        "company": "Company"
+      },
+      "health": {
+        "ok": "OK",
+        "low": "Low",
+        "loss": "Loss"
+      },
+      "types": {
+        "income": "Money in",
+        "expense": "Money out"
+      },
+      "statement": {
+        "sales": "Sales",
+        "otherIncome": "Other income",
+        "totalIncome": "Total income",
+        "costOfSales": "Cost of sales",
+        "grossProfit": "Gross profit",
+        "grossMargin": "Gross margin",
+        "operating": "Operating expenses",
+        "hiddenTag": "hidden cost",
+        "operatingTotal": "Total operating expenses",
+        "netBeforeDrawings": "Net profit before owner's drawings",
+        "drawings": "Owner's drawings",
+        "kept": "Profit kept in the business"
+      },
+      "realProfit": {
+        "sales": "Sales",
+        "cashProfit": "Profit before hidden costs (cash profit)",
+        "hiddenCosts": "Hidden costs",
+        "hiddenTotal": "Total hidden costs",
+        "realProfit": "Real profit"
+      },
+      "figures": {
+        "moneyIn": "Money in",
+        "moneyOut": "Money out (without hidden costs)",
+        "profit": "Profit (cash profit)",
+        "hiddenCosts": "Hidden costs",
+        "realProfit": "Real profit",
+        "totalCosts": "Total money out",
+        "before": "Period before",
+        "sales": "Sales",
+        "totalIncome": "Total income",
+        "grossProfit": "Gross profit",
+        "netBeforeDrawings": "Net profit before owner's drawings",
+        "kept": "Profit kept in the business",
+        "productSales": "Sales that named a product",
+        "namedShare": "Share of sales that name a product",
+        "products": "Products that sold",
+        "months": "Months covered",
+        "recordedMonths": "Months with records",
+        "averageIncome": "Average monthly income",
+        "averageRealProfit": "Average monthly real profit",
+        "margin": "Profit margin",
+        "since": "Recording on Profit Calculator since"
+      },
+      "summary": {
+        "shop": "Shop",
+        "businessType": "Business type",
+        "owner": "Owner",
+        "address": "Address",
+        "phone": "Phone",
+        "registration": "Registration number",
+        "report": "Report",
+        "period": "Period",
+        "currency": "Currency",
+        "reportId": "Report ID",
+        "madeAt": "Made on",
+        "keyFigures": "Key figures",
+        "source": "Made from the shop's own records. Not audited."
+      }
+    }
+  },
+  "reportSettings": {
+    "title": "Report details",
+    "intro": "This is printed at the top of your reports. Nothing is printed unless you type it here. Entry notes stay out of the reports unless you tick the box below.",
+    "back": "Settings",
+    "ownerName": "Owner name",
+    "address": "Address",
+    "phone": "Phone number",
+    "registrationNo": "Business registration number",
+    "includeNotes": "Include notes",
+    "includeNotesHint": "Show the note of each entry on the Daily report and in PDFs.",
+    "yearStart": "Tax year starts in",
+    "yearStartHint": "In Sri Lanka the tax year runs from 1 April to 31 March. The Year-end report uses this.",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "tooLong": "That is too long.",
+    "saveFailed": "Could not save. Please try again.",
+    "notAllowed": "Only the shop owner can change this.",
+    "notLoggedIn": "Please log in again.",
+    "invalid": "Please check what you typed.",
+    "logo": {
+      "title": "Logo",
+      "intro": "Your logo is printed at the top of your Pro reports.",
+      "previewAlt": "Your shop logo",
+      "inUse": "This logo is printed on your reports.",
+      "none": "No logo yet.",
+      "choose": "Choose a picture",
+      "hint": "PNG or JPG, up to 500 KB.",
+      "save": "Save logo",
+      "saving": "Saving…",
+      "saved": "Logo saved",
+      "remove": "Remove logo",
+      "removing": "Removing…",
+      "removed": "Logo removed",
+      "tooBig": "That picture is bigger than 500 KB.",
+      "proOnly": "A logo on your reports is part of Pro.",
+      "upgrade": "See Pro",
+      "errors": {
+        "empty": "Choose a picture first.",
+        "tooBig": "That picture is bigger than 500 KB.",
+        "notPicture": "Please choose a PNG or JPG picture.",
+        "notPro": "A logo on your reports is part of Pro.",
+        "notLoggedIn": "Please log in again.",
+        "notAllowed": "Only the shop owner can change this.",
+        "saveFailed": "Could not save. Please try again."
+      }
+    }
+  },
+  "verify": {
+    "metaTitle": "Check a bank report",
+    "title": "Check a Profit Calculator report",
+    "codeLabel": "Check code",
+    "check": "Check",
+    "invalidCode": "That is not a check code. A code has 10 letters and numbers, like ABCDE FGHIJ.",
+    "unknown": {
+      "title": "We could not find this code",
+      "body": "Check the letters and try again. If the code on the paper does not work, ask the shop for a new report."
+    },
+    "valid": {
+      "title": "This report is real"
+    },
+    "revoked": {
+      "title": "Switched off by the owner",
+      "body": "{shop} has switched this code off, so no numbers are shown. Ask the shop for a new report."
+    },
+    "expired": {
+      "title": "This code has expired",
+      "body": "A code works for 90 days. Ask {shop} for a new report."
+    },
+    "shop": "Shop",
+    "report": "Report",
+    "period": "Days covered",
+    "madeOn": "Made on",
+    "totalIncome": "Total income",
+    "totalRealProfit": "Total real profit",
+    "averageIncome": "Average monthly income",
+    "averageRealProfit": "Average monthly real profit",
+    "margin": "Profit margin",
+    "daysRecorded": "Days with records",
+    "different": "If the paper shows different numbers, it was changed after it was made.",
+    "notAudited": "These are the shop's own records. They have not been audited."
   }
 }

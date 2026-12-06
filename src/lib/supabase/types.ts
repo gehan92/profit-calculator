@@ -126,10 +126,13 @@ export type Database = {
           currency: string
           id: string
           locale: string
+          logo_path: string | null
           low_margin_pct: number
           name: string
           owner_id: string
           plan: string
+          report_details: Json
+          year_start_month: number
         }
         Insert: {
           business_type?: string | null
@@ -137,10 +140,13 @@ export type Database = {
           currency?: string
           id?: string
           locale?: string
+          logo_path?: string | null
           low_margin_pct?: number
           name?: string
           owner_id: string
           plan?: string
+          report_details?: Json
+          year_start_month?: number
         }
         Update: {
           business_type?: string | null
@@ -148,10 +154,13 @@ export type Database = {
           currency?: string
           id?: string
           locale?: string
+          logo_path?: string | null
           low_margin_pct?: number
           name?: string
           owner_id?: string
           plan?: string
+          report_details?: Json
+          year_start_month?: number
         }
         Relationships: []
       }
@@ -194,6 +203,7 @@ export type Database = {
           id: string
           key: string | null
           name: string | null
+          pnl_line: string | null
           sort: number
           type: string
         }
@@ -208,6 +218,7 @@ export type Database = {
           id?: string
           key?: string | null
           name?: string | null
+          pnl_line?: string | null
           sort?: number
           type: string
         }
@@ -222,6 +233,7 @@ export type Database = {
           id?: string
           key?: string | null
           name?: string | null
+          pnl_line?: string | null
           sort?: number
           type?: string
         }
@@ -767,6 +779,100 @@ export type Database = {
         }
         Relationships: []
       }
+      report_exports: {
+        Row: {
+          business_id: string
+          created_at: string
+          created_by: string | null
+          expires_at: string | null
+          format: string
+          id: string
+          kind: string
+          language: string
+          period_end: string
+          period_start: string
+          revoked: boolean
+          summary: Json | null
+          verify_code: string | null
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string | null
+          format: string
+          id?: string
+          kind: string
+          language: string
+          period_end: string
+          period_start: string
+          revoked?: boolean
+          summary?: Json | null
+          verify_code?: string | null
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string | null
+          format?: string
+          id?: string
+          kind?: string
+          language?: string
+          period_end?: string
+          period_start?: string
+          revoked?: boolean
+          summary?: Json | null
+          verify_code?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_exports_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      report_schedules: {
+        Row: {
+          active: boolean
+          business_id: string
+          created_by: string | null
+          kind: string
+          language: string
+          last_sent_at: string | null
+          send_day: number
+        }
+        Insert: {
+          active?: boolean
+          business_id: string
+          created_by?: string | null
+          kind: string
+          language?: string
+          last_sent_at?: string | null
+          send_day?: number
+        }
+        Update: {
+          active?: boolean
+          business_id?: string
+          created_by?: string | null
+          kind?: string
+          language?: string
+          last_sent_at?: string | null
+          send_day?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_schedules_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       subscriptions: {
         Row: {
           amount_cents: number
@@ -935,6 +1041,80 @@ export type Database = {
       plan_available: { Args: { p_code: string }; Returns: boolean }
       plan_spots_left: { Args: { p_code: string }; Returns: number }
       purge_old_entry_history: { Args: never; Returns: number }
+      admin_report_counts: {
+        Args: { days?: number }
+        Returns: { kind: string; made: number }[]
+      }
+      business_tier: { Args: { b: string }; Returns: string }
+      logo_business: { Args: { name: string }; Returns: string }
+      is_supported_locale: { Args: { code: string }; Returns: boolean }
+      report_by_category: {
+        Args: { b: string; d1: string; d2: string }
+        Returns: {
+          category_id: string | null
+          counts_as: string
+          key: string | null
+          name: string | null
+          pnl_line: string | null
+          share: number | null
+          total: number
+          type: string
+        }[]
+      }
+      report_by_period: {
+        Args: { b: string; d1: string; d2: string; grain?: string }
+        Returns: {
+          days_recorded: number
+          expenses: number
+          hidden_costs: number
+          income: number
+          period: string
+          profit: number
+        }[]
+      }
+      report_products: {
+        Args: { b: string; d1: string; d2: string }
+        Returns: {
+          company_name: string | null
+          est_cost: number
+          kind: string
+          margin_pct: number | null
+          name: string
+          product_id: string
+          profit: number
+          qty: number
+          sales: number
+        }[]
+      }
+      report_summary: {
+        Args: { b: string; d1: string; d2: string }
+        Returns: {
+          cash_profit: number
+          cost_of_sales: number
+          days_recorded: number
+          entries: number
+          gross_profit: number
+          hidden_costs: number
+          income: number
+          operating: number
+          other_income: number
+          owner_costs: number
+          real_profit: number
+          sales: number
+        }[]
+      }
+      verify_report: {
+        Args: { p_code: string }
+        Returns: {
+          kind: string
+          made_at: string
+          period_end: string
+          period_start: string
+          shop: string
+          status: string
+          summary: Json | null
+        }[]
+      }
       restore_entry_from_history: {
         Args: { p_history_id: number }
         Returns: string

@@ -200,10 +200,11 @@ describe("Feature switches: rules the database enforces", () => {
   });
 
   it("Pro features follow the plan; Business-only features need Business", async () => {
-    await db.asService("update feature_flags set status = 'on' where key in ('pdf_reports', 'team')");
-    expect([await enabled(ids.free, "pdf_reports"), await enabled(ids.pro, "pdf_reports")]).toEqual([false, true]);
+    // (PDF downloads were Pro once; since the reports update they are free for everybody, so a Pro report stands in.)
+    await db.asService("update feature_flags set status = 'on' where key in ('report_pnl', 'team')");
+    expect([await enabled(ids.free, "report_pnl"), await enabled(ids.pro, "report_pnl")]).toEqual([false, true]);
     expect([await enabled(ids.pro, "team"), await enabled(ids.business, "team")]).toEqual([false, true]);
-    await db.asService("update feature_flags set status = 'off' where key in ('pdf_reports', 'team')");
+    await db.asService("update feature_flags set status = 'off' where key in ('report_pnl', 'team')");
   });
 
   it("a rollout of 0% reaches nobody and 100% everybody; a guest is never in a partial rollout", async () => {

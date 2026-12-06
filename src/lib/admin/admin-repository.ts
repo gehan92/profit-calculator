@@ -33,6 +33,12 @@ export interface AdminStats {
   languageSplit: Record<string, number>;
 }
 
+/** How many reports of one kind were made lately (counts only: the admin never sees a report's content). */
+export interface ReportCount {
+  kind: string;
+  made: number;
+}
+
 export interface DailyStat {
   date: IsoDate;
   signups: number;
@@ -162,6 +168,13 @@ export class AdminRepository {
     const { data, error } = await this.db.rpc("admin_daily_stats", { p_days: days });
     if (error) throw new AdminQueryError("load the daily totals", error);
     return data.map((row) => ({ date: row.day, signups: row.signups, activeUsers: row.active_users }));
+  }
+
+  /** Reports made in the last `days` days, by kind, most first (spec D10: counts only). Admin only. */
+  async reportCounts(days = 30): Promise<ReportCount[]> {
+    const { data, error } = await this.db.rpc("admin_report_counts", { days });
+    if (error) throw new AdminQueryError("load the report counts", error);
+    return data.map((row) => ({ kind: row.kind, made: Number(row.made) }));
   }
 
   /**

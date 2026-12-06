@@ -33,13 +33,13 @@ export interface CategoryTemplate {
   businessTypes: readonly BusinessType[] | null;
 }
 
-/** The default list, exactly as in migration 0007. */
+/** The default list, exactly as in migration 0007 with the business types of migration 0014. */
 export const CATEGORY_TEMPLATES: readonly CategoryTemplate[] = [
   { key: "sales", type: "income", icon: "shopping-cart", color: "green", countsAs: "normal", sort: 1, businessTypes: null },
-  { key: "service_income", type: "income", icon: "tool", color: "green", countsAs: "normal", sort: 2, businessTypes: ["service", "transport"] },
+  { key: "service_income", type: "income", icon: "tool", color: "green", countsAs: "normal", sort: 2, businessTypes: ["service", "transport", "salon"] },
   { key: "other_income", type: "income", icon: "plus", color: "green", countsAs: "normal", sort: 9, businessTypes: null },
-  { key: "stock", type: "expense", icon: "package", color: "orange", countsAs: "normal", sort: 1, businessTypes: ["shop", "home"] },
-  { key: "ingredients", type: "expense", icon: "chef-hat", color: "orange", countsAs: "normal", sort: 2, businessTypes: ["home"] },
+  { key: "stock", type: "expense", icon: "package", color: "orange", countsAs: "normal", sort: 1, businessTypes: ["shop", "home", "grocery", "agro", "pharmacy", "hardware", "clothes"] },
+  { key: "ingredients", type: "expense", icon: "chef-hat", color: "orange", countsAs: "normal", sort: 2, businessTypes: ["home", "bakery", "restaurant"] },
   { key: "fuel", type: "expense", icon: "gas-station", color: "orange", countsAs: "normal", sort: 2, businessTypes: ["transport"] },
   { key: "rent", type: "expense", icon: "home", color: "blue", countsAs: "normal", sort: 3, businessTypes: null },
   { key: "salary", type: "expense", icon: "users", color: "blue", countsAs: "normal", sort: 4, businessTypes: null },

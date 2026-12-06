@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { FileTextIcon } from "lucide-react";
 import { Suspense } from "react";
 import { CurrencyProvider } from "@/components/currency-context";
 import { ShopCatalogProvider } from "@/components/shop-catalog-context";
 import { SummaryView } from "@/components/summary/summary-view";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { requireDashboardPage } from "@/lib/auth/dashboard-access";
 import { monthOf, shiftMonth, utcIsoDate } from "@/lib/dates";
@@ -15,6 +18,7 @@ import { EntryRepository } from "@/lib/entries/entry-repository";
 import { MonthlySummary } from "@/lib/entries/monthly-summary";
 import { CategoryCatalog } from "@/lib/categories/category";
 import { categoryNameOf } from "@/lib/categories/category-labels";
+import { reportSwitches } from "@/lib/reports/report-access";
 import { dashboardRoutes } from "@/lib/roles";
 import { loadShopCatalogOnce } from "@/lib/shop-catalog";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -50,7 +54,8 @@ async function SummaryContent({ params, searchParams }: PageProps<"/[locale]/das
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
 
-  const { membership } = await requireDashboardPage(locale, dashboardRoutes.summary);
+  const context = await requireDashboardPage(locale, dashboardRoutes.summary);
+  const { membership } = context;
   const t = await getTranslations({ locale, namespace: "summary" });
 
   // The server does not know the phone's calendar: it opens on the current UTC
@@ -61,11 +66,12 @@ async function SummaryContent({ params, searchParams }: PageProps<"/[locale]/das
   const supabase = await createSupabaseServerClient();
   const entries = new EntryRepository(supabase);
   const businessId = membership.business.id;
-  const [current, previous, shop, tCategory] = await Promise.all([
+  const [current, previous, shop, tCategory, reports] = await Promise.all([
     entries.listMonthForSummary(businessId, month),
     entries.listMonthForSummary(businessId, shiftMonth(month, -1)),
     loadShopCatalogOnce(supabase, businessId),
     getTranslations({ locale, namespace: "categories" }),
+    reportSwitches(context, locale),
   ]);
   // The shop's own categories decide which costs are hidden costs (Settings → Categories).
   const catalog = new CategoryCatalog(shop.categories, (key) => categoryNameOf(tCategory, key));
@@ -73,7 +79,18 @@ async function SummaryContent({ params, searchParams }: PageProps<"/[locale]/das
 
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        {/* Only once the admin has switched a report on (spec D7: a switched-off feature leaves no link). */}
+        {reports.open.length + reports.locked.length > 0 && (
+          <Button asChild variant="outline" className="bg-background">
+            <Link href={dashboardRoutes.reports}>
+              <FileTextIcon data-icon="inline-start" aria-hidden="true" />
+              {t("reportsLink")}
+            </Link>
+          </Button>
+        )}
+      </div>
       <CurrencyProvider currency={membership.business.currency}>
         <ShopCatalogProvider categories={shop.categories} products={shop.products}>
           <SummaryView

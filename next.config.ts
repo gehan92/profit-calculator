@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // The PDF maker's browser must stay a real package on the server, not be bundled into the page code.
+  serverExternalPackages: ["puppeteer-core", "@sparticuz/chromium-min"],
   turbopack: {
     rules: {
       "*.css": {

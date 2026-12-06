@@ -8,8 +8,10 @@ const ROUTE_TABLE: [string, boolean, boolean, boolean][] = [
   ["/dashboard/entries", true, true, true],
   ["/dashboard/summary", true, false, true],
   ["/dashboard/products", true, false, false],
+  ["/dashboard/reports", true, false, true],
   ["/dashboard/settings", true, false, false],
   ["/dashboard/settings/categories", true, false, false],
+  ["/dashboard/settings/reports", true, false, false],
   ["/dashboard/team", true, false, false],
 ];
 
@@ -40,11 +42,17 @@ describe("landing", () => {
 });
 
 describe("NAV (Part C1 navigation by role)", () => {
-  it("gives the Owner Home · Add · Summary · Products · Settings", () => {
-    expect(NAV.owner.map((item) => item.key)).toEqual(["home", "add", "summary", "products", "settings"]);
+  it("gives the Owner Home · Add · Summary · Reports · Products · Settings", () => {
+    expect(NAV.owner.map((item) => item.key)).toEqual(["home", "add", "summary", "reports", "products", "settings"]);
   });
 
-  it("keeps the phone's bottom bar at four tabs: Products is in the laptop menu only", () => {
+  it("gives the Viewer Summary · Entries · Reports and the Staff no Reports", () => {
+    expect(NAV.viewer.map((item) => item.key)).toEqual(["summary", "entries", "reports"]);
+    expect(NAV.staff.map((item) => item.key)).not.toContain("reports");
+    expect(NAV.owner.map((item) => item.key)).toContain("reports");
+  });
+
+  it("keeps the phone's bottom bar at four tabs: Reports and Products are in the laptop menu only", () => {
     const phone = NAV.owner.filter((item) => !item.sidebarOnly).map((item) => item.key);
     expect(phone).toEqual(["home", "add", "summary", "settings"]);
     for (const role of MEMBER_ROLES) expect(NAV[role].filter((item) => !item.sidebarOnly).length).toBeLessThanOrEqual(4);
@@ -57,7 +65,7 @@ describe("NAV (Part C1 navigation by role)", () => {
   });
 
   it("knows every route", () => {
-    expect(Object.values(dashboardRoutes)).toHaveLength(8);
+    expect(Object.values(dashboardRoutes)).toHaveLength(10);
   });
 });
 
@@ -84,6 +92,11 @@ describe("can (Part B2 permission matrix)", () => {
     // Settings: only the Owner changes the shop or downloads all records.
     expect(MEMBER_ROLES.filter((role) => can(role, "exportData"))).toEqual(["owner"]);
     expect(MEMBER_ROLES.filter((role) => can(role, "editShop"))).toEqual(["owner"]);
+  });
+
+  it("lets the Owner and the Viewer open the reports, never the Staff; only the Owner changes what is printed", () => {
+    expect(MEMBER_ROLES.filter((role) => can(role, "seeReports"))).toEqual(["owner", "viewer"]);
+    expect(MEMBER_ROLES.filter((role) => can(role, "editReportDetails"))).toEqual(["owner"]);
   });
 
   it("lets only the Owner change categories and products (Staff and Viewers only read them)", () => {

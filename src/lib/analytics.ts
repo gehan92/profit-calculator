@@ -20,6 +20,10 @@ export interface AnalyticsEvents {
   guest_import: { count: number };
   /** Entry saved (Day 8). */
   entry_added: { type: "income" | "expense"; category: string; role: string; offline: boolean };
+  /** A report opened (spec D10). Only which report and the role, never an amount. */
+  report_viewed: { kind: string; role: string };
+  /** A report downloaded, shared or printed. */
+  report_downloaded: { kind: string; format: string };
   /** Monthly summary opened (Day 10). */
   summary_viewed: { role: string };
   /** Added to the home screen (Day 12). */

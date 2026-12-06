@@ -1,4 +1,4 @@
-import { LogOutIcon, PackageIcon, TagsIcon, UserCogIcon } from "lucide-react";
+import { FileTextIcon, LogOutIcon, PackageIcon, TagsIcon, UserCogIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -16,6 +16,7 @@ import { routing } from "@/i18n/routing";
 import { ACCOUNT_PATH } from "@/lib/account/tabs";
 import { requireDashboardPage } from "@/lib/auth/dashboard-access";
 import { isFeatureOn } from "@/lib/features";
+import { reportSwitches } from "@/lib/reports/report-access";
 import { dashboardRoutes } from "@/lib/roles";
 
 export async function generateMetadata({
@@ -48,11 +49,13 @@ async function SettingsContent({ params }: Pick<PageProps<"/[locale]/dashboard/s
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
 
-  const { user, membership } = await requireDashboardPage(locale, dashboardRoutes.settings);
-  const [t, tAccount, lowMarginOn] = await Promise.all([
+  const context = await requireDashboardPage(locale, dashboardRoutes.settings);
+  const { user, membership } = context;
+  const [t, tAccount, lowMarginOn, reports] = await Promise.all([
     getTranslations({ locale, namespace: "settings" }),
     getTranslations({ locale, namespace: "account" }),
     isFeatureOn("low_margin_alert", locale),
+    reportSwitches(context, locale),
   ]);
 
   return (
@@ -85,6 +88,15 @@ async function SettingsContent({ params }: Pick<PageProps<"/[locale]/dashboard/s
           title={t("productsTitle")}
           body={t("productsBody")}
         />
+        {/* What is printed on the reports: only worth showing once a report is switched on. */}
+        {reports.open.length + reports.locked.length > 0 && (
+          <SettingsLink
+            href={dashboardRoutes.reportDetails}
+            icon={FileTextIcon}
+            title={t("reportDetailsTitle")}
+            body={t("reportDetailsBody")}
+          />
+        )}
       </div>
 
       <SettingsCard id="export" title={t("exportTitle")} description={t("exportBody")}>
