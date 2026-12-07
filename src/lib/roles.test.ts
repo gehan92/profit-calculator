@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { can, canOpen, dashboardRoutes, landing, MEMBER_ROLES, NAV, navItems } from "./roles";
+import { can, canOpen, dashboardRoutes, landing, MEMBER_ROLES, NAV, navItems, PHONE_TAB_SLOTS, phoneBar } from "./roles";
 
 /** Part F2 "Routes and access" table, one row per screen: [path, owner, staff, viewer]. */
 const ROUTE_TABLE: [string, boolean, boolean, boolean][] = [
@@ -52,8 +52,8 @@ describe("landing", () => {
 });
 
 describe("NAV (Part C1 navigation by role)", () => {
-  it("gives the Owner Home · Add · Summary · Reports · Products · Stock · Calculators · Settings", () => {
-    expect(NAV.owner.map((item) => item.key)).toEqual(["home", "add", "summary", "reports", "products", "stock", "calculators", "settings"]);
+  it("gives the Owner Home · Summary · Reports · Products · Stock · Calculators · Settings", () => {
+    expect(NAV.owner.map((item) => item.key)).toEqual(["home", "summary", "reports", "products", "stock", "calculators", "settings"]);
   });
 
   it("shows the Stock item only to a shop that uses stock", () => {
@@ -65,7 +65,7 @@ describe("NAV (Part C1 navigation by role)", () => {
   });
 
   it("gives Staff a Stock tab (quantities only) and the Viewer one too", () => {
-    expect(NAV.staff.map((item) => item.key)).toEqual(["today", "add", "stock", "myEntries", "calculators"]);
+    expect(NAV.staff.map((item) => item.key)).toEqual(["today", "stock", "myEntries", "calculators"]);
     expect(NAV.viewer.map((item) => item.key)).toEqual(["summary", "entries", "reports", "stock", "calculators"]);
   });
 
@@ -75,10 +75,25 @@ describe("NAV (Part C1 navigation by role)", () => {
     expect(NAV.owner.map((item) => item.key)).toContain("reports");
   });
 
-  it("keeps the phone's bottom bar at four tabs: Reports, Products, Calculators and the owner's Stock are in the laptop menu only", () => {
-    const phone = NAV.owner.filter((item) => !item.sidebarOnly).map((item) => item.key);
-    expect(phone).toEqual(["home", "add", "summary", "settings"]);
-    for (const role of MEMBER_ROLES) expect(NAV[role].filter((item) => !item.sidebarOnly).length).toBeLessThanOrEqual(4);
+  it("has no Add item in any menu: Home has the + Income and − Expense buttons", () => {
+    for (const role of MEMBER_ROLES) expect(NAV[role].map((item) => item.href)).not.toContain(dashboardRoutes.add);
+  });
+
+  it("offers a phone the same screens: what fits in the bar, and the whole menu behind the last button", () => {
+    const owner = phoneBar(navItems("owner", { stock: true }));
+    expect(owner.tabs.map((item) => item.key)).toEqual(["home", "summary", "reports"]);
+    expect(owner.more).toBe(true);
+
+    const staff = phoneBar(navItems("staff", { stock: true }));
+    expect(staff.tabs).toEqual(NAV.staff);
+    expect(staff.more).toBe(false);
+
+    for (const role of MEMBER_ROLES) {
+      for (const stock of [true, false]) {
+        const bar = phoneBar(navItems(role, { stock }));
+        expect(bar.tabs.length + (bar.more ? 1 : 0)).toBeLessThanOrEqual(PHONE_TAB_SLOTS);
+      }
+    }
   });
 
   it("only links to screens the role may open", () => {

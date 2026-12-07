@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import type { AppLocale } from "@/i18n/config";
 import type { CategoryLine, ExpenseLine } from "@/lib/reports/report-model";
 import type { ReportText } from "@/lib/reports/report-text";
+import { cn } from "@/lib/utils";
 import { CELL, HEAD_CELL, HiddenTag, NUM_CELL, NUM_HEAD_CELL, ReportTable, ShareBar } from "./report-parts";
 
 interface ExpenseTableProps {
@@ -22,6 +23,15 @@ function isExpenseLine(line: CategoryLine | ExpenseLine): line is ExpenseLine {
 }
 
 /**
+ * Too little room for the columns after "Amount" (a phone): they move under the
+ * amount. Three columns fold below 18rem of table, four below 24rem.
+ */
+const FOLD = {
+  three: { column: "@max-[18rem]:hidden", under: "hidden @max-[18rem]:block" },
+  four: { column: "@max-[24rem]:hidden", under: "hidden @max-[24rem]:block" },
+};
+
+/**
  * Money out by category, largest first: the amount, its share of all
  * expenses with a bar, and (when asked) the change against the period before.
  * Hidden costs carry a tag. The numbers are on the right, as in every report.
@@ -30,6 +40,14 @@ export async function ExpenseTable({ locale, text, lines, caption, totalLabel, s
   const t = await getTranslations({ locale, namespace: "reports" });
   const total = lines.reduce((sum, line) => sum + line.totalCents, 0);
   const hiddenTotal = lines.filter((line) => line.hidden).reduce((sum, line) => sum + line.totalCents, 0);
+  const fold = showChange ? FOLD.four : FOLD.three;
+
+  const shareOf = (line: CategoryLine) => (line.sharePct === null ? "–" : text.percent(line.sharePct));
+  const changeOf = (line: CategoryLine | ExpenseLine) => {
+    if (!isExpenseLine(line)) return "–";
+    if (line.changePct !== null) return text.change(line.changePct);
+    return line.totalCents > 0 ? t("doc.newCost") : "–";
+  };
 
   return (
     <ReportTable caption={caption}>
@@ -41,11 +59,11 @@ export async function ExpenseTable({ locale, text, lines, caption, totalLabel, s
           <th scope="col" className={NUM_HEAD_CELL}>
             {t("doc.amount")}
           </th>
-          <th scope="col" className={NUM_HEAD_CELL}>
+          <th scope="col" className={cn(NUM_HEAD_CELL, fold.column)}>
             {t("doc.share")}
           </th>
           {showChange && (
-            <th scope="col" className={NUM_HEAD_CELL}>
+            <th scope="col" className={cn(NUM_HEAD_CELL, fold.column)}>
               {t("doc.change")}
             </th>
           )}
@@ -63,19 +81,17 @@ export async function ExpenseTable({ locale, text, lines, caption, totalLabel, s
                 </span>
               )}
             </td>
-            <td className={NUM_CELL}>{text.amount(line.totalCents)}</td>
-            <td className={NUM_CELL}>{line.sharePct === null ? "–" : text.percent(line.sharePct)}</td>
-            {showChange && (
-              <td className={NUM_CELL}>
-                {isExpenseLine(line)
-                  ? line.changePct === null
-                    ? line.totalCents > 0
-                      ? t("doc.newCost")
-                      : "–"
-                    : text.change(line.changePct)
-                  : "–"}
-              </td>
-            )}
+            <td className={NUM_CELL}>
+              {text.amount(line.totalCents)}
+              <span className={cn("text-xs text-neutral-600", fold.under)}>{shareOf(line)}</span>
+              {showChange && (
+                <span className={cn("text-xs whitespace-normal text-neutral-600", fold.under)}>
+                  {t("doc.change")}: {changeOf(line)}
+                </span>
+              )}
+            </td>
+            <td className={cn(NUM_CELL, fold.column)}>{shareOf(line)}</td>
+            {showChange && <td className={cn(NUM_CELL, fold.column)}>{changeOf(line)}</td>}
           </tr>
         ))}
       </tbody>
@@ -88,8 +104,8 @@ export async function ExpenseTable({ locale, text, lines, caption, totalLabel, s
             <td className="money border-t-2 border-neutral-700 px-2 py-1.5 text-end font-semibold whitespace-nowrap">
               {text.amount(total)}
             </td>
-            <td className="border-t-2 border-neutral-700" />
-            {showChange && <td className="border-t-2 border-neutral-700" />}
+            <td className={cn("border-t-2 border-neutral-700", fold.column)} />
+            {showChange && <td className={cn("border-t-2 border-neutral-700", fold.column)} />}
           </tr>
           {hiddenTotal > 0 && (
             <tr>
@@ -97,8 +113,8 @@ export async function ExpenseTable({ locale, text, lines, caption, totalLabel, s
                 {t("expenses.hiddenTotal")}
               </th>
               <td className="money px-2 py-1.5 text-end whitespace-nowrap text-neutral-700">{text.amount(hiddenTotal)}</td>
-              <td />
-              {showChange && <td />}
+              <td className={fold.column} />
+              {showChange && <td className={fold.column} />}
             </tr>
           )}
         </tfoot>

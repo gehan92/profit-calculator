@@ -158,7 +158,7 @@ export function ProductStockView({ product, batches, movements, correctedIds, su
                       {batch.isOpening && <Badge variant="secondary">{t("badge.opening")}</Badge>}
                       {state === "empty" && <Badge variant="outline">{t("badge.used")}</Badge>}
                       {state === "expired" && <Badge variant="destructive">{t("badge.expired")}</Badge>}
-                      {state === "soon" && batch.expiryDate && <Badge variant="secondary">{t("badge.expiresOn", { date: format.date(batch.expiryDate) })}</Badge>}
+                      {state === "soon" && batch.expiryDate && <Badge variant="secondary" className="h-auto min-h-6 max-w-full whitespace-normal">{t("badge.expiresOn", { date: format.date(batch.expiryDate) })}</Badge>}
                     </div>
                     <p className="money text-lg">
                       {t("left", {

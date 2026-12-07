@@ -20,6 +20,13 @@ export interface StockCostDay {
 export const STOCK_SOLD_REF = "stock_sold";
 export const STOCK_LOSSES_REF = "stock_losses";
 
+/** The text (in `summary`) that names a stock cost, or null for a category. The Summary and the reports share it. */
+export function stockCostMessageKey(ref: string): "stockSold" | "stockLosses" | null {
+  if (ref === STOCK_SOLD_REF) return "stockSold";
+  if (ref === STOCK_LOSSES_REF) return "stockLosses";
+  return null;
+}
+
 /** The two numbers added up. */
 export interface StockCostTotals {
   costOfSalesCents: number;

@@ -55,42 +55,53 @@ export const dashboardRoutes = {
 export type DashboardRoute = (typeof dashboardRoutes)[keyof typeof dashboardRoutes];
 
 /** Label keys of the menu items ("appNav" in messages/*.json). */
-export type NavKey = "home" | "add" | "summary" | "reports" | "products" | "stock" | "calculators" | "settings" | "today" | "myEntries" | "entries";
+export type NavKey = "home" | "summary" | "reports" | "products" | "stock" | "calculators" | "settings" | "today" | "myEntries" | "entries";
 
 export interface NavItem {
   href: DashboardRoute;
   key: NavKey;
-  /** Only in the laptop sidebar: the phone's bottom bar keeps four tabs so every label fits (Part C1). */
-  sidebarOnly?: true;
 }
 
-/** Phone bottom tabs / laptop sidebar per role (Part C1 "Navigation by role"). */
+/**
+ * The menu of each role (Part C1 "Navigation by role"), the same on every screen
+ * size. There is no "Add" item: Home has the + Income and − Expense buttons.
+ */
 export const NAV: Record<MemberRole, readonly NavItem[]> = {
   owner: [
     { href: dashboardRoutes.home, key: "home" },
-    { href: dashboardRoutes.add, key: "add" },
     { href: dashboardRoutes.summary, key: "summary" },
-    { href: dashboardRoutes.reports, key: "reports", sidebarOnly: true },
-    { href: dashboardRoutes.products, key: "products", sidebarOnly: true },
-    { href: dashboardRoutes.stock, key: "stock", sidebarOnly: true },
-    { href: dashboardRoutes.calculators, key: "calculators", sidebarOnly: true },
+    { href: dashboardRoutes.reports, key: "reports" },
+    { href: dashboardRoutes.products, key: "products" },
+    { href: dashboardRoutes.stock, key: "stock" },
+    { href: dashboardRoutes.calculators, key: "calculators" },
     { href: dashboardRoutes.settings, key: "settings" },
   ],
   staff: [
     { href: dashboardRoutes.home, key: "today" },
-    { href: dashboardRoutes.add, key: "add" },
     { href: dashboardRoutes.stock, key: "stock" },
     { href: dashboardRoutes.entries, key: "myEntries" },
-    { href: dashboardRoutes.calculators, key: "calculators", sidebarOnly: true },
+    { href: dashboardRoutes.calculators, key: "calculators" },
   ],
   viewer: [
     { href: dashboardRoutes.summary, key: "summary" },
     { href: dashboardRoutes.entries, key: "entries" },
     { href: dashboardRoutes.reports, key: "reports" },
     { href: dashboardRoutes.stock, key: "stock" },
-    { href: dashboardRoutes.calculators, key: "calculators", sidebarOnly: true },
+    { href: dashboardRoutes.calculators, key: "calculators" },
   ],
 };
+
+/** Places in the phone's bottom bar: with more, the Sinhala and Tamil labels no longer fit. */
+export const PHONE_TAB_SLOTS = 4;
+
+/**
+ * The phone's bottom bar: the whole menu when it fits, otherwise the first items
+ * and a last button (`more`) that opens the whole menu.
+ */
+export function phoneBar(items: readonly NavItem[]): { tabs: readonly NavItem[]; more: boolean } {
+  if (items.length <= PHONE_TAB_SLOTS) return { tabs: items, more: false };
+  return { tabs: items.slice(0, PHONE_TAB_SLOTS - 1), more: true };
+}
 
 /**
  * The menu for a role. The Stock item is there only when the shop uses stock

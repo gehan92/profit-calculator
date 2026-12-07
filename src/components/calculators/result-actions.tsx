@@ -95,7 +95,7 @@ export function ResultActions({ calculator, shareText, onReset }: ResultActionsP
         </Button>
       </div>
 
-      <div className={save ? "grid grid-cols-[minmax(0,1fr)_auto] gap-2" : "flex justify-end"}>
+      <div className={save ? "grid gap-2 min-[360px]:grid-cols-[minmax(0,1fr)_auto]" : "flex justify-end"}>
         {save && (
           <Button asChild variant="secondary" className={WRAPPING_BUTTON}>
             <Link href={save} onClick={() => track("save_prompt_clicked", { page })}>

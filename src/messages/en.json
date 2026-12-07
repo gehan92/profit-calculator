@@ -54,7 +54,7 @@
   "appNav": {
     "label": "Shop menu",
     "home": "Home",
-    "add": "Add",
+    "menu": "Menu",
     "summary": "Summary",
     "settings": "Settings",
     "today": "Today",
@@ -2473,7 +2473,7 @@
             "Tick \"This stock is already on my shelf\". No money is spent and nothing is owed.",
             "Tap Save stock. Repeat for each product (or each load, if the loads cost different amounts)."
           ],
-          "tip": "You only do this once. After this, every sale from Add makes the stock go down by itself."
+          "tip": "You only do this once. After this, every sale you record with + Income makes the stock go down by itself."
         },
         "stockIn": {
           "title": "Stock in",
@@ -2492,7 +2492,7 @@
           "title": "Selling by bag or kg",
           "summary": "Sell a whole pack or a part of it.",
           "steps": [
-            "Open Add and choose Income.",
+            "On Home, tap + Income.",
             "Choose the product. The screen shows how much is in stock.",
             "Under Sell by, choose the pack (bag) or the loose unit (kg).",
             "Type the quantity. The amount is filled in from the selling price. You can change it.",
@@ -2569,7 +2569,7 @@
       },
       "step2": {
         "title": "Sell as usual",
-        "body": "Use Add like always. Choose the product and the quantity. The stock goes down by itself."
+        "body": "On Home, tap + Income. Choose the product and the quantity. The stock goes down by itself."
       },
       "step3": {
         "title": "Check Stock each morning",

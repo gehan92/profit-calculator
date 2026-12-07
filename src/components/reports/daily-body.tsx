@@ -128,6 +128,7 @@ export async function DailyBody({ locale, currency, text, report, categories, in
                         <span className="me-2 rounded border border-neutral-400 px-1.5 py-0.5 text-xs font-medium text-neutral-700">
                           {entry.type === "income" ? t("daily.moneyInTag") : t("daily.moneyOutTag")}
                         </span>
+                        <wbr />
                         {category.label}
                       </td>
                       {includeNotes && <td className={`${CELL} break-words`}>{entry.note ?? ""}</td>}

@@ -28,14 +28,14 @@ export function StatCard({ label, value, icon, tone = "brand", hint, highlight =
   return (
     <div
       className={cn(
-        "@container min-w-0 rounded-2xl border p-4 sm:p-5 2xl:p-6",
+        "@container min-w-0 rounded-2xl border p-3 min-[360px]:p-4 sm:p-5 2xl:p-6",
         highlight ? "panel-highlight border-transparent" : "bg-card",
         className,
       )}
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <IconBox icon={icon} tone={highlight ? "neutral" : tone} className={highlight ? "bg-white/15 text-white" : undefined} />
-        <p className={cn("text-sm font-medium wrap-anywhere", highlight ? "text-white/80" : "text-muted-foreground")}>{label}</p>
+        <p className={cn("text-xs font-medium wrap-anywhere @[7rem]:text-sm", highlight ? "text-white/80" : "text-muted-foreground")}>{label}</p>
       </div>
       <p
         className={cn(

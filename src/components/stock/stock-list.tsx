@@ -210,7 +210,7 @@ export function StockList({ levels, values, today, canOpenProduct, canAddStock, 
                         {!isOut(level) && level.low && <Badge variant="destructive">{t("badge.low")}</Badge>}
                         {level.nextExpiry !== null && !isOut(level) && level.nextExpiry < today && <Badge variant="destructive">{t("badge.expired")}</Badge>}
                         {isExpiring(level, today) && level.nextExpiry !== null && level.nextExpiry >= today && (
-                          <Badge variant="secondary">{t("badge.expiresOn", { date: format.date(level.nextExpiry) })}</Badge>
+                          <Badge variant="secondary" className="h-auto min-h-6 max-w-full whitespace-normal">{t("badge.expiresOn", { date: format.date(level.nextExpiry) })}</Badge>
                         )}
                       </span>
                       <span className="block text-sm text-muted-foreground">

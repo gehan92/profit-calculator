@@ -73,7 +73,8 @@ export function ReportTable({
   children: ReactNode;
 }) {
   return (
-    <div className="overflow-x-auto">
+    // A container, so a table can fold columns by the room it has (a phone), not by the screen (print keeps them all).
+    <div className="@container overflow-x-auto">
       <table className="w-full border-collapse text-sm">
         <caption className="sr-only">{caption}</caption>
         {children}
@@ -82,10 +83,10 @@ export function ReportTable({
   );
 }
 
-export const HEAD_CELL = "border-b border-neutral-400 px-2 py-1.5 text-start font-semibold text-neutral-700";
-export const NUM_HEAD_CELL = "border-b border-neutral-400 px-2 py-1.5 text-end font-semibold text-neutral-700";
-export const CELL = "border-b border-neutral-200 px-2 py-1.5 align-top text-neutral-900";
-export const NUM_CELL = "money border-b border-neutral-200 px-2 py-1.5 text-end align-top whitespace-nowrap";
+export const HEAD_CELL = "border-b border-neutral-400 px-2 @max-[24rem]:px-1 py-1.5 text-start font-semibold text-neutral-700";
+export const NUM_HEAD_CELL = "border-b border-neutral-400 px-2 @max-[24rem]:px-1 py-1.5 text-end font-semibold text-neutral-700";
+export const CELL = "border-b border-neutral-200 px-2 @max-[24rem]:px-1 py-1.5 align-top text-neutral-900";
+export const NUM_CELL = "money border-b border-neutral-200 px-2 @max-[24rem]:px-1 py-1.5 text-end align-top whitespace-nowrap";
 
 /** A bar that shows a share of the whole; its width is also written as a number next to it. */
 export function ShareBar({ pct, hidden }: { pct: number; hidden?: boolean }) {
@@ -103,8 +104,12 @@ export function ShareBar({ pct, hidden }: { pct: number; hidden?: boolean }) {
 /** The small tag that marks a hidden cost. */
 export function HiddenTag({ children }: { children: ReactNode }) {
   return (
-    <span className="ms-2 rounded border border-neutral-500 px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-neutral-700">
-      {children}
-    </span>
+    <>
+      {/* Lets the tag drop to its own line: a long Tamil name and tag must not push the figures off a phone. */}
+      <wbr />
+      <span className="ms-2 rounded border border-neutral-500 px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-neutral-700">
+        {children}
+      </span>
+    </>
   );
 }
