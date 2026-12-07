@@ -125,7 +125,7 @@ function CompactMenu({
         <span className="sr-only">{current.full}</span>
         <ChevronDownIcon aria-hidden="true" className="size-4 text-muted-foreground" />
       </summary>
-      <ul className="absolute top-full left-0 z-50 mt-2 min-w-40 rounded-xl border bg-popover p-1 shadow-lg">
+      <ul className="absolute top-full left-0 z-50 mt-2 min-w-40 rounded-xl border bg-popover p-1 shadow-pop">
         {LOCALES.map((locale) => (
           <li key={locale}>
             <Link

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRightIcon, InboxIcon } from "lucide-react";
+import { ArrowRightIcon, InboxIcon, PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { useQueuedEntries } from "@/components/offline/use-queued-entries";
@@ -10,6 +10,8 @@ import { EntryList } from "@/components/my-business/entry-list";
 import { TodaySummary } from "@/components/my-business/today-summary";
 import { useToday } from "@/components/my-business/use-today";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import { addDays, monthOf } from "@/lib/dates";
@@ -41,6 +43,7 @@ interface OwnerHomeProps {
 export function OwnerHome({ shopName, entries, stockCosts }: OwnerHomeProps) {
   const t = useTranslations("ownerHome");
   const tBusiness = useTranslations("myBusiness");
+  const tEntry = useTranslations("entry");
   const dates = useDateLabels();
   const today = useToday();
   const queued = useQueuedEntries();
@@ -59,12 +62,7 @@ export function OwnerHome({ shopName, entries, stockCosts }: OwnerHomeProps) {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h1 className="min-w-0 truncate text-2xl font-semibold tracking-tight">{shopName}</h1>
-        <p className="text-sm text-muted-foreground">
-          {dates.longDay(today)}
-        </p>
-      </header>
+      <PageHeader title={shopName} description={dates.longDay(today)} />
 
       <TodaySummary
         today={book.forDay(today)}
@@ -77,7 +75,7 @@ export function OwnerHome({ shopName, entries, stockCosts }: OwnerHomeProps) {
       <section aria-labelledby="today-records-title" className="space-y-3">
         {/* Wraps in Sinhala and Tamil, where the link text is long. */}
         <div className="flex flex-wrap items-center justify-between gap-x-3">
-          <h2 id="today-records-title" className="text-lg font-semibold">
+          <h2 id="today-records-title" className="text-xl font-semibold">
             {t("todayTitle")}
           </h2>
           {book.size > 0 && (
@@ -92,13 +90,19 @@ export function OwnerHome({ shopName, entries, stockCosts }: OwnerHomeProps) {
         {todayGroup ? (
           <EntryList days={[todayGroup]} today={today} entryKey={(entry) => entry.key} />
         ) : (
-          <div className="rounded-2xl border border-dashed bg-background p-8 text-center">
-            <InboxIcon aria-hidden="true" className="mx-auto size-10 text-muted-foreground" />
-            <p className="mt-3 font-semibold">
-              {book.size === 0 ? tBusiness("emptyTitle") : t("nothingToday")}
-            </p>
-            <p className="mt-1 text-sm text-pretty text-muted-foreground">{t("emptyBody")}</p>
-          </div>
+          <EmptyState
+            icon={InboxIcon}
+            title={book.size === 0 ? tBusiness("emptyTitle") : t("nothingToday")}
+            description={t("emptyBody")}
+            action={
+              <Button asChild>
+                <Link href={`${dashboardRoutes.add}?type=income`}>
+                  <PlusIcon data-icon="inline-start" aria-hidden="true" />
+                  {tEntry("income")}
+                </Link>
+              </Button>
+            }
+          />
         )}
       </section>
     </div>
@@ -108,11 +112,12 @@ export function OwnerHome({ shopName, entries, stockCosts }: OwnerHomeProps) {
 function OwnerHomeSkeleton() {
   return (
     <div className="space-y-6" aria-hidden="true">
-      <Skeleton className="h-8 w-48" />
-      <Skeleton className="h-64 w-full rounded-2xl" />
-      <div className="grid grid-cols-2 gap-3">
-        <Skeleton className="h-14 rounded-lg" />
-        <Skeleton className="h-14 rounded-lg" />
+      <Skeleton className="h-9 w-56" />
+      <Skeleton className="h-40 w-full rounded-2xl" />
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+        <Skeleton className="h-32 rounded-2xl" />
+        <Skeleton className="h-32 rounded-2xl" />
+        <Skeleton className="col-span-2 h-32 rounded-2xl sm:col-span-1" />
       </div>
       <Skeleton className="h-40 w-full rounded-2xl" />
     </div>

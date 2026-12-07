@@ -70,7 +70,7 @@ export function OpenPackSheet({ open, onClose, productId, unit, looseUnit, packS
               autoComplete="off"
               value={count}
               onChange={(event) => /^\d{0,4}$/.test(event.target.value) && setCount(event.target.value)}
-              className={cn("money h-12 w-full rounded-xl border border-input bg-background px-4 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30")}
+              className={cn("money h-12 w-full rounded-xl border border-input bg-card px-4 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30")}
             />
             {Number.isInteger(packs) && packs > 0 && (
               <p className="text-sm text-muted-foreground">{t("result", { packs: format.amount(unit, packs), loose: format.amount(looseUnit, packs * packSize) })}</p>
@@ -81,7 +81,7 @@ export function OpenPackSheet({ open, onClose, productId, unit, looseUnit, packS
               {error}
             </p>
           )}
-          <Button type="submit" disabled={saving} className="h-auto min-h-14 w-full py-3 text-base">
+          <Button type="submit" disabled={saving} className="h-auto min-h-11 w-full py-3 text-base">
             {t("save")}
           </Button>
         </form>

@@ -34,7 +34,7 @@ export async function generateMetadata({
  */
 export default function ReportSettingsPage({ params }: PageProps<"/[locale]/dashboard/settings/reports">) {
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="w-full px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <Suspense fallback={<ReportSettingsSkeleton />}>
         <ReportSettingsContent params={params} />
       </Suspense>
@@ -68,13 +68,15 @@ async function ReportSettingsContent({ params }: Pick<PageProps<"/[locale]/dashb
         <ChevronLeftIcon aria-hidden="true" className="size-4 rtl:rotate-180" />
         {t("back")}
       </Link>
-      <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("title")}</h1>
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:items-start">
       <SettingsCard id="report-details" title={t("title")} description={t("intro")}>
         <ReportDetailsForm initial={settings.details} initialYearStartMonth={settings.yearStartMonth} />
       </SettingsCard>
       <SettingsCard id="report-logo" title={t("logo.title")} description={t("logo.intro")}>
         <ReportLogoForm logo={logo} canUseLogo={planIncludes(tier, "pro")} />
       </SettingsCard>
+      </div>
     </div>
   );
 }

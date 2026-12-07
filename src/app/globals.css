@@ -6,32 +6,40 @@
 @custom-variant dark (&:is(.dark *));
 
 /* =====================================================================
-   Design tokens — Part E1 of the development document.
-   Calm and trustworthy: white page, teal brand, green profit, red loss.
-   Every text/background pair passes WCAG AA.
+   Design tokens — Part E1 of the development document, restyled (Dec 2026).
+   A light grey-green page, white cards with a 1px border, teal brand, dark teal
+   for highlight cards, green profit, red loss. Text and background pairs pass
+   WCAG AA (muted text 5.1:1 on the page, 5.6:1 on a card).
    ===================================================================== */
 :root {
   /* Brand */
   --primary: #0f766e;
   --primary-foreground: #ffffff;
-  --primary-soft: #ccfbf1;
+  --primary-deep: #0b4f4a; /* highlight cards, admin sidebar */
+  --primary-soft: #ddf3ef;
 
-  /* Money states.
-     `profit` (#16A34A) is 3.3:1 on white: AA only for large text (big result numbers).
-     Use `profit-foreground` for normal-size text; same rule for `warning`. */
-  --profit: #16a34a;
+  /* Money states. Each has a strong colour (text, icons, bars) and a soft fill (badges, panels). */
+  --profit: #15803d;
   --profit-foreground: #15803d;
-  --loss: #dc2626;
-  --warning: #d97706;
-  --warning-foreground: #b45309;
+  --profit-soft: #dcfce7;
+  --loss: #b91c1c;
+  --loss-soft: #fee2e2;
+  --warning: #b45309;
+  --warning-foreground: #92400e;
+  --warning-soft: #fef3c7;
+  /* Extra tones so big numbers and list icons can be told apart at a glance */
+  --info: #1d4ed8;
+  --info-soft: #dbeafe;
+  --violet: #5b3fd0;
+  --violet-soft: #ede9fe;
 
   /* Text and surfaces */
-  --foreground: #0f172a;
-  --muted-foreground: #64748b;
-  --background: #ffffff;
-  --card: #f8fafc;
-  --border: #e2e8f0;
-  --admin-accent: #334155;
+  --foreground: #0f1f1c;
+  --muted-foreground: #5b6b67;
+  --background: #f4f7f6; /* the page */
+  --card: #ffffff; /* cards sit on the page: white with a 1px border */
+  --border: #e3e9e7;
+  --admin-accent: #0b4f4a;
 
   /* shadcn/ui names mapped onto the tokens above */
   --card-foreground: var(--foreground);
@@ -39,32 +47,67 @@
   --popover-foreground: var(--foreground);
   --secondary: var(--primary-soft);
   --secondary-foreground: #115e59;
-  --muted: #f1f5f9;
-  --accent: #f0fdfa;
+  --muted: #edf2f0;
+  --accent: #eef6f4;
   --accent-foreground: #115e59;
   --destructive: var(--loss);
-  --input: var(--border);
+  --input: #ced8d5;
   --ring: var(--primary);
 
-  /* Charts: green profit, red loss, then brand tints */
-  --chart-1: var(--profit);
-  --chart-2: var(--loss);
-  --chart-3: var(--primary);
-  --chart-4: #5eead4;
-  --chart-5: var(--muted-foreground);
+  /* Brand teal ramp */
+  --teal-50: #f0fdfa;
+  --teal-100: #ccfbf1;
+  --teal-200: #99f6e4;
+  --teal-300: #5eead4;
+  --teal-600: #0d9488;
+  --teal-700: #0f766e;
+  --teal-800: #115e59;
+  --teal-900: #134e4a;
 
-  /* Admin panel uses slate so it never looks like the user app */
+  /* Charts.
+     Series colours for told-apart categories: teal, orange, blue, amber, pink, violet, in this
+     fixed order and never cycled (checked with the colour-blind palette validator: worst
+     neighbours ΔE 11 for protanopia, 20 for normal vision). Orange, amber and pink are under
+     3:1 on white, so every chart that uses them also shows its values (labels, tooltip or
+     table). Profit and loss are NOT series: they use the status colours and a bar below the
+     zero line, never colour alone. */
+  --chart-1: #0d9488;
+  --chart-2: #f47230;
+  --chart-3: #257de0;
+  --chart-4: #f2a600;
+  --chart-5: #ee7fac;
+  --chart-6: #6a4ce2;
+  --chart-profit: var(--profit);
+  --chart-loss: var(--loss);
+  --chart-grid: #e6ecea;
+  --chart-axis: #c9d3d0;
+
+  /* Elevation: flat by default, a whisper of shadow for raised things, a soft one for pop-ups */
+  --elev-1: 0 1px 2px rgb(15 31 28 / 0.04);
+  --elev-2: 0 4px 12px -2px rgb(15 31 28 / 0.08);
+  --elev-3: 0 12px 32px -8px rgb(15 31 28 / 0.18), 0 2px 6px -2px rgb(15 31 28 / 0.06);
+
+  /* Admin panel: dark teal, so it never looks like the white shop app */
   --sidebar: var(--admin-accent);
-  --sidebar-foreground: #f8fafc;
+  --sidebar-foreground: #f2faf8;
   --sidebar-primary: #5eead4;
   --sidebar-primary-foreground: var(--foreground);
-  --sidebar-accent: #475569;
+  --sidebar-accent: #176660;
   --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #475569;
+  --sidebar-border: #1d6d66;
   --sidebar-ring: #5eead4;
 
-  /* 12px card radius (Part E2) */
+  /* 16px cards, 14px buttons and fields, 12px small parts */
   --radius: 0.75rem;
+}
+
+/*
+ * Cards that always fill the row: as many columns as fit, then they share the
+ * space, so there is never an empty strip on a wide screen.
+ */
+@utility grid-fit {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
 }
 
 @theme inline {
@@ -83,6 +126,7 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
+  --color-primary-deep: var(--primary-deep);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -96,9 +140,16 @@
 
   --color-profit: var(--profit);
   --color-profit-foreground: var(--profit-foreground);
+  --color-profit-soft: var(--profit-soft);
   --color-loss: var(--loss);
+  --color-loss-soft: var(--loss-soft);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-warning-soft: var(--warning-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-violet: var(--violet);
+  --color-violet-soft: var(--violet-soft);
   --color-admin-accent: var(--admin-accent);
 
   --color-chart-1: var(--chart-1);
@@ -106,6 +157,24 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-profit: var(--chart-profit);
+  --color-chart-loss: var(--chart-loss);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-axis: var(--chart-axis);
+
+  --color-teal-50: var(--teal-50);
+  --color-teal-100: var(--teal-100);
+  --color-teal-200: var(--teal-200);
+  --color-teal-300: var(--teal-300);
+  --color-teal-600: var(--teal-600);
+  --color-teal-700: var(--teal-700);
+  --color-teal-800: var(--teal-800);
+  --color-teal-900: var(--teal-900);
+
+  --shadow-card: var(--elev-1);
+  --shadow-raised: var(--elev-2);
+  --shadow-pop: var(--elev-3);
 
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -116,13 +185,13 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 0.875rem; /* buttons, fields */
+  --radius-2xl: 1rem; /* cards: 16px */
+  --radius-3xl: 1.25rem;
+  --radius-4xl: 1.75rem;
 }
 
 @layer base {
@@ -148,6 +217,12 @@
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+
+  @media print {
+    body {
+      background: #ffffff;
+    }
+  }
 }
 
 @layer utilities {
@@ -155,5 +230,24 @@
   .money {
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.01em;
+  }
+
+  /* Result panels (profit, loss, neutral, highlight): flat soft fills with a hairline edge.
+     The words "Profit" / "Loss" still carry the meaning; colour only helps. */
+  .panel-profit {
+    background-color: var(--profit-soft);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--profit) 18%, transparent);
+  }
+  .panel-loss {
+    background-color: var(--loss-soft);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--loss) 18%, transparent);
+  }
+  .panel-neutral {
+    background-color: var(--primary-soft);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 18%, transparent);
+  }
+  .panel-highlight {
+    background-color: var(--primary-deep);
+    color: #ffffff;
   }
 }

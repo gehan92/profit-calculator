@@ -68,7 +68,7 @@ export function DailyBarChart({ days, labels, ariaLabel }: DailyBarChartProps) {
             barCategoryGap="15%"
             accessibilityLayer
           >
-            <CartesianGrid vertical={false} stroke="var(--border)" strokeWidth={1} />
+            <CartesianGrid vertical={false} stroke="var(--chart-grid)" strokeWidth={1} />
             <XAxis
               dataKey="day"
               ticks={tickDays(data.length)}
@@ -86,9 +86,9 @@ export function DailyBarChart({ days, labels, ariaLabel }: DailyBarChartProps) {
               axisLine={false}
               tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
             />
-            <ReferenceLine y={0} stroke="var(--muted-foreground)" strokeOpacity={0.5} />
+            <ReferenceLine y={0} stroke="var(--chart-axis)" />
             <Tooltip
-              cursor={{ fill: "var(--muted)", opacity: 0.7 }}
+              cursor={{ fill: "var(--muted)", opacity: 0.8 }}
               content={(props) => <DayTooltip {...props} labels={labels} />}
               isAnimationActive={false}
             />
@@ -148,7 +148,7 @@ function DayTooltip({
 
   const isLoss = point.profitCents < 0;
   return (
-    <div className="rounded-xl border bg-background px-3 py-2 text-sm shadow-lg">
+    <div className="rounded-xl border bg-card px-3 py-2 text-sm shadow-pop">
       <p className="text-xs text-muted-foreground">{labels.date(point.date)}</p>
       <p className="money mt-0.5 text-base font-semibold text-foreground">
         {isLoss ? "−" : ""}

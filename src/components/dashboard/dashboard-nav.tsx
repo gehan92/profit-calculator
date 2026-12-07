@@ -3,6 +3,7 @@
 import {
   BarChart3Icon,
   BoxesIcon,
+  CalculatorIcon,
   CalendarCheckIcon,
   HomeIcon,
   ListChecksIcon,
@@ -25,6 +26,7 @@ const ICONS: Record<NavKey, LucideIcon> = {
   reports: FileTextIcon,
   products: PackageIcon,
   stock: BoxesIcon,
+  calculators: CalculatorIcon,
   settings: SettingsIcon,
   today: CalendarCheckIcon,
   myEntries: ListChecksIcon,
@@ -44,6 +46,7 @@ const READY = new Set<DashboardRoute>([
   dashboardRoutes.reports,
   dashboardRoutes.products,
   dashboardRoutes.stock,
+  dashboardRoutes.calculators,
   dashboardRoutes.settings,
 ]);
 
@@ -76,7 +79,7 @@ export function DashboardNav({ role, variant, showStock }: DashboardNavProps) {
     return (
       <nav
         aria-label={t("label")}
-        className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
       >
         <ul className="grid" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
           {items.map(({ href, key }) => {
@@ -84,14 +87,21 @@ export function DashboardNav({ role, variant, showStock }: DashboardNavProps) {
             const active = isActive(pathname, href);
             const content = (
               <>
-                <Icon aria-hidden="true" className="size-6" />
+                <span
+                  className={cn(
+                    "flex h-8 w-14 items-center justify-center rounded-full transition-colors",
+                    active && "bg-primary-soft",
+                  )}
+                >
+                  <Icon aria-hidden="true" className="size-6" />
+                </span>
                 <span className="max-w-full truncate">{t(key)}</span>
               </>
             );
             // Smaller text on the narrowest phones (320 px): a long Tamil word such as
             // "அமைப்புகள்" must fit in a quarter of the screen without being cut.
             const itemClass =
-              "flex min-h-16 flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium min-[360px]:text-xs";
+              "flex min-h-16 flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-medium min-[360px]:text-xs";
 
             return (
               <li key={href}>
@@ -102,7 +112,7 @@ export function DashboardNav({ role, variant, showStock }: DashboardNavProps) {
                     className={cn(
                       itemClass,
                       "transition-colors focus-visible:bg-muted focus-visible:outline-none",
-                      active ? "text-primary" : "text-muted-foreground hover:text-foreground",
+                      active ? "font-semibold text-primary" : "text-muted-foreground hover:text-foreground",
                     )}
                   >
                     {content}
@@ -124,13 +134,16 @@ export function DashboardNav({ role, variant, showStock }: DashboardNavProps) {
     );
   }
 
+  // Laptop sidebar: no "Add" item here (Home has the + Income and − Expense buttons).
+  const menuItems = items.filter((item) => item.key !== "add");
+
   return (
-    <nav aria-label={t("label")} className="hidden w-56 shrink-0 py-8 lg:block">
-      <ul className="sticky top-24 space-y-1">
-        {items.map(({ href, key }) => {
+    <nav aria-label={t("label")} className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-4">
+      <ul className="space-y-1">
+        {menuItems.map(({ href, key }) => {
           const Icon = ICONS[key];
           const active = isActive(pathname, href);
-          const itemClass = "flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 font-medium";
+          const itemClass = "relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 font-medium";
 
           return (
             <li key={href}>
@@ -142,7 +155,7 @@ export function DashboardNav({ role, variant, showStock }: DashboardNavProps) {
                     itemClass,
                     "transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
                     active
-                      ? "bg-primary-soft text-primary"
+                      ? "bg-primary-soft font-semibold text-primary before:absolute before:top-2 before:bottom-2 before:-left-3 before:w-1 before:rounded-r-full before:bg-primary"
                       : "text-muted-foreground hover:bg-muted hover:text-foreground",
                   )}
                 >

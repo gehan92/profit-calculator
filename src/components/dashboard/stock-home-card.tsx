@@ -1,12 +1,13 @@
 import { AlertTriangleIcon, BoxesIcon, HandCoinsIcon, HourglassIcon, TurtleIcon, type LucideIcon } from "lucide-react";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
+import { ListCard, ListRow } from "@/components/ui/list-row";
+import { SectionCard } from "@/components/ui/section-card";
+import type { Tone } from "@/components/ui/tone";
 import { Money, type CurrencyCode } from "@/lib/money";
 import { slugOf } from "@/lib/reports/report-kinds";
 import { dashboardRoutes } from "@/lib/roles";
 import { DUE_SOON_DAYS, SLOW_MOVING_DAYS } from "@/lib/stock/stock";
 import type { StockAlerts } from "@/lib/stock/stock-alerts";
-import { cn } from "@/lib/utils";
 
 interface Row {
   key: string;
@@ -14,14 +15,8 @@ interface Row {
   icon: LucideIcon;
   text: string;
   detail?: string;
-  tone: "warning" | "loss" | "neutral";
+  tone: Extract<Tone, "warning" | "loss" | "brand">;
 }
-
-const TONE: Record<Row["tone"], string> = {
-  warning: "bg-warning/20 text-warning-foreground",
-  loss: "bg-loss/10 text-loss",
-  neutral: "bg-primary-soft text-primary",
-};
 
 /**
  * Home → what stock needs today (spec D11 "Home cards"): "3 items low on stock",
@@ -46,7 +41,7 @@ export async function StockHomeCard({ alerts, currency, slowReportOpen = false }
       icon: TurtleIcon,
       text: t("slow", { count: alerts.slowCount, days: SLOW_MOVING_DAYS }),
       detail: t("slowStuck", { amount: money(alerts.slowCents) }),
-      tone: "neutral",
+      tone: "brand",
     });
   }
   if (alerts.owedCents > 0) {
@@ -59,31 +54,18 @@ export async function StockHomeCard({ alerts, currency, slowReportOpen = false }
       icon: HandCoinsIcon,
       text: t("owed", { amount: money(alerts.owedCents) }),
       detail: alerts.nextDue ? (late ? t("overdue", { date: day(alerts.nextDue) }) : soon ? t("dueSoon", { days: days ?? 0, date: day(alerts.nextDue) }) : t("nextDue", { date: day(alerts.nextDue) })) : undefined,
-      tone: late ? "loss" : soon ? "warning" : "neutral",
+      tone: late ? "loss" : soon ? "warning" : "brand",
     });
   }
   if (rows.length === 0) return null;
 
   return (
-    <section aria-labelledby="stock-home-title" className="space-y-3 rounded-2xl border bg-background p-5 sm:p-6">
-      <h2 id="stock-home-title" className="text-lg font-semibold">
-        {t("title")}
-      </h2>
-      <ul className="space-y-2">
+    <SectionCard title={t("title")} icon={BoxesIcon} tone="info" flush>
+      <ListCard className="rounded-none border-x-0 border-b-0">
         {rows.map((row) => (
-          <li key={row.key}>
-            <Link href={row.href} className="flex min-h-14 items-center gap-3 rounded-xl bg-card px-4 py-3 transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none">
-              <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl", TONE[row.tone])}>
-                <row.icon aria-hidden="true" className="size-5" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-medium text-pretty">{row.text}</span>
-                {row.detail && <span className="block text-sm text-muted-foreground">{row.detail}</span>}
-              </span>
-            </Link>
-          </li>
+          <ListRow key={row.key} href={row.href} icon={row.icon} tone={row.tone} title={row.text} subtitle={row.detail} />
         ))}
-      </ul>
-    </section>
+      </ListCard>
+    </SectionCard>
   );
 }

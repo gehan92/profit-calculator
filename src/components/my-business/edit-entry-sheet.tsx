@@ -114,7 +114,7 @@ export function EditEntrySheet({ entry, role, today, onClose, onDelete }: EditEn
           {entry?.fromStock && (
             <div className="space-y-4 px-4 pb-6">
               <p className="text-pretty">{t("stockSaleBody", { amount: money(entry.amountCents), date: dates.dayMonthYear(entry.entryDate) })}</p>
-              <Button type="button" variant="destructive" className="h-auto min-h-12 w-full py-2 leading-tight whitespace-normal" onClick={() => setUndoing(true)}>
+              <Button type="button" variant="destructive" className="h-auto min-h-11 w-full py-2 leading-tight whitespace-normal" onClick={() => setUndoing(true)}>
                 {t("undoSale")}
               </Button>
             </div>

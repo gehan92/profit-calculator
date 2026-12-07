@@ -90,7 +90,7 @@ function Chip({ href, active, children }: { href: string; active: boolean; child
       className={cn(
         "inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-medium transition-colors",
         "focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-        active ? "border-primary bg-primary text-primary-foreground" : "bg-background hover:bg-muted",
+        active ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted",
       )}
     >
       {children}
@@ -102,7 +102,7 @@ function FeedbackCard({ row }: { row: FeedbackRow }) {
   const reply = replyLink(row.contact);
 
   return (
-    <li className="rounded-2xl border bg-background p-5">
+    <li className="rounded-2xl border bg-card p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <p className="text-xs text-muted-foreground">
           <time dateTime={row.createdAt}>{formatAdminDateTime(row.createdAt)}</time>

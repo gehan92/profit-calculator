@@ -10,7 +10,7 @@ import { PROFILE_NAME_MAX_LENGTH } from "@/lib/account/profile";
 import { cn } from "@/lib/utils";
 
 const FIELD_CLASS = cn(
-  "h-14 w-full rounded-xl border border-input bg-background px-4 text-base transition-colors outline-none",
+  "h-14 w-full rounded-xl border border-input bg-card px-4 text-base transition-colors outline-none",
   "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30",
   "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20",
 );
@@ -72,7 +72,7 @@ export function NameForm({ initialName }: { initialName: string }) {
           {tooLong ? t("profile.nameTooLong") : t("profile.nameHelp")}
         </p>
       </div>
-      <Button type="submit" className="h-12 w-full text-base sm:w-auto sm:px-8" disabled={saving}>
+      <Button type="submit" className="w-full text-base sm:w-auto sm:px-8" disabled={saving}>
         {saving ? t("common.saving") : t("common.save")}
       </Button>
     </form>

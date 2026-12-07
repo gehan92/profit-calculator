@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/dashboar
 /** /[locale]/dashboard/settings/stock — Settings → Stock: which stock features this shop uses. Owner only. */
 export default function StockSettingsPage({ params }: PageProps<"/[locale]/dashboard/settings/stock">) {
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="w-full px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <Suspense fallback={<Skeleton aria-hidden="true" className="h-96 w-full rounded-2xl" />}>
         <StockSettingsContent params={params} />
       </Suspense>
@@ -55,7 +55,7 @@ async function StockSettingsContent({ params }: Pick<PageProps<"/[locale]/dashbo
         <ArrowLeftIcon aria-hidden="true" className="size-4" />
         {t("back")}
       </Link>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight">{t("title")}</h1>
+      <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{t("title")}</h1>
       <p className="mt-1 mb-5 text-pretty text-muted-foreground">{t("subtitle")}</p>
       <StockSettingsForm initial={settings} />
     </>

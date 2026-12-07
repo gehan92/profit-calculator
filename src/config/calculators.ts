@@ -1,3 +1,5 @@
+import { dashboardRoutes } from "@/lib/roles";
+
 /**
  * The free calculators (Part D1, D1.1), defined once.
  * The home page, navigation, footer, offline list and sitemap all read from this
@@ -38,4 +40,14 @@ export function filterCalculators(
   calculators: readonly CalculatorDefinition[] = CALCULATORS,
 ): CalculatorDefinition[] {
   return calculators.filter((calculator) => !calculator.feature || featureKeys.has(calculator.feature));
+}
+
+/** The same tool inside the dashboard, so a signed-in person never has to leave it. */
+export function dashboardCalculatorHref(calculator: CalculatorDefinition): string {
+  return `${dashboardRoutes.calculators}${calculator.href}`;
+}
+
+/** The calculator at /dashboard/calculators/<slug>, or `undefined` for any other word. */
+export function calculatorFromSlug(slug: string): CalculatorDefinition | undefined {
+  return CALCULATORS.find((calculator) => calculator.href === `/${slug}`);
 }

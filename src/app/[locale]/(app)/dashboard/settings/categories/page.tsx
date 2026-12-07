@@ -31,7 +31,7 @@ export async function generateMetadata({
  */
 export default function CategoriesPage({ params }: PageProps<"/[locale]/dashboard/settings/categories">) {
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="w-full px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <Suspense fallback={<CategoriesSkeleton />}>
         <CategoriesContent params={params} />
       </Suspense>
@@ -59,7 +59,7 @@ async function CategoriesContent({ params }: Pick<PageProps<"/[locale]/dashboard
           <ArrowLeftIcon aria-hidden="true" className="size-4" />
           {t("back")}
         </Link>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">{t("title")}</h1>
         <p className="mt-1 text-pretty text-muted-foreground">{t("subtitle")}</p>
       </div>
 

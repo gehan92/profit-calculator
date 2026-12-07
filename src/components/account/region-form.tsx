@@ -15,7 +15,7 @@ import { Money, SUPPORTED_CURRENCIES } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 const FIELD_CLASS = cn(
-  "h-14 w-full rounded-xl border border-input bg-background px-4 text-base transition-colors outline-none",
+  "h-14 w-full rounded-xl border border-input bg-card px-4 text-base transition-colors outline-none",
   "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30",
 );
 
@@ -69,7 +69,7 @@ export function RegionForm({ initial, exampleDate }: RegionFormProps) {
   }
 
   return (
-    <form onSubmit={save} className="space-y-6" noValidate>
+    <form onSubmit={save} className="grid gap-6 xl:grid-cols-3 xl:items-start" noValidate>
       <SegmentedControl
         name="account-language"
         legend={t("language.languageTitle")}
@@ -111,7 +111,7 @@ export function RegionForm({ initial, exampleDate }: RegionFormProps) {
         </p>
       </div>
 
-      <Button type="submit" className="h-12 w-full text-base sm:w-auto sm:px-8" disabled={saving}>
+      <Button type="submit" className="w-full text-base sm:w-auto sm:justify-self-start sm:px-8 xl:col-span-3" disabled={saving}>
         {saving ? t("common.saving") : t("common.save")}
       </Button>
     </form>

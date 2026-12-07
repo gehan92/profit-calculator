@@ -57,7 +57,7 @@ export async function ProfilePanel({ locale }: PanelProps) {
   const isOwner = can(membership.role, "editShop");
 
   return (
-    <div className="space-y-5">
+    <div className="grid gap-5 lg:grid-cols-2 lg:items-start 2xl:grid-cols-3">
       <SettingsCard id="photo" title={t("profile.photoTitle")} description={t("profile.photoBody")}>
         <AvatarEditor initialUrl={profile.avatarUrl} initial={initial} />
       </SettingsCard>
@@ -104,7 +104,7 @@ export async function SecurityPanel({ locale }: PanelProps) {
   });
 
   return (
-    <div className="space-y-5">
+    <div className="grid gap-5 xl:grid-cols-2 xl:items-start">
       <SettingsCard id="logins" title={t("security.loginsTitle")} description={t("security.loginsBody")}>
         <LinkedLogins logins={logins} />
       </SettingsCard>
@@ -154,7 +154,7 @@ export async function PlanPanel({ locale }: PanelProps) {
   ]);
 
   return (
-    <div className="space-y-5">
+    <div className="grid gap-5 xl:grid-cols-2 xl:items-start">
       <SettingsCard id="plan" title={t("plan.title")}>
         <PlanCard state={planState(subscription)} planName={subscription?.planName ?? null} />
       </SettingsCard>
@@ -179,7 +179,7 @@ export async function PrivacyPanel({ locale }: PanelProps) {
   const isOwner = can(membership.role, "exportData");
 
   return (
-    <div className="space-y-5">
+    <div className="grid gap-5 xl:grid-cols-2 xl:items-start">
       <SettingsCard id="support" title={tSettings("supportTitle")} description={tSettings("supportBody")}>
         <SupportAccessCard initialUntil={isSupportAccessActive(profile.supportAccessUntil) ? profile.supportAccessUntil : null} />
       </SettingsCard>

@@ -93,7 +93,7 @@ export function LinkedLogins({ logins }: { logins: readonly LinkedLogin[] }) {
 
   return (
     <div className="space-y-4">
-      <ul className="divide-y rounded-xl border bg-background">
+      <ul className="divide-y rounded-xl border bg-card">
         {logins.map((login) => (
           <li key={login.id} className="flex min-h-16 items-center gap-3 px-4 py-2">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted">
@@ -125,7 +125,7 @@ export function LinkedLogins({ logins }: { logins: readonly LinkedLogin[] }) {
         <Button
           type="button"
           variant="outline"
-          className="h-auto min-h-12 w-full bg-background px-5 py-2 text-base whitespace-normal sm:w-auto"
+          className="h-auto min-h-12 w-full bg-card px-5 py-2 text-base whitespace-normal sm:w-auto"
           disabled={busy}
           onClick={() => void addGoogle()}
         >

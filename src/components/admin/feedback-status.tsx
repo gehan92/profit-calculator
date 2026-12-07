@@ -53,7 +53,7 @@ export function FeedbackStatusControl({ id, status }: { id: string; status: Feed
             key={value}
             className={cn(
               "flex min-h-9 cursor-pointer items-center justify-center rounded-lg px-3 text-center text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors",
-              "hover:text-foreground has-checked:bg-background has-checked:text-foreground has-checked:shadow-sm",
+              "hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm",
               "has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
             )}
           >

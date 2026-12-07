@@ -33,7 +33,7 @@ export async function generateMetadata({
  */
 export default function ProductsPage({ params }: PageProps<"/[locale]/dashboard/products">) {
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="w-full px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <Suspense fallback={<ProductsSkeleton />}>
         <ProductsContent params={params} />
       </Suspense>
@@ -61,7 +61,7 @@ async function ProductsContent({ params }: Pick<PageProps<"/[locale]/dashboard/p
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("title")}</h1>
         <p className="mt-1 text-pretty text-muted-foreground">{t("subtitle")}</p>
       </div>
 

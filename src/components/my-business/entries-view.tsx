@@ -1,6 +1,16 @@
 "use client";
 
-import { ChevronLeftIcon, ChevronRightIcon, InboxIcon, PlusIcon } from "lucide-react";
+import {
+  BanknoteIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  InboxIcon,
+  PlusIcon,
+  ReceiptIcon,
+  TrendingDownIcon,
+  TrendingUpIcon,
+  type LucideIcon,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { useCalcFormat } from "@/components/calculators/use-calc-format";
@@ -10,6 +20,8 @@ import { useCategoryCatalog } from "@/components/shop-catalog-context";
 import type { CategoryCatalog } from "@/lib/categories/category";
 import { useDateLabels } from "@/components/use-date-labels";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { StatCard } from "@/components/ui/stat-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import { monthOf, shiftMonth } from "@/lib/dates";
@@ -112,7 +124,7 @@ export function EntriesView({ role, entries, stockCosts, filters, defaultMonth, 
   return (
     <div className="space-y-5">
       {/* Month arrows */}
-      <div className="flex items-center justify-between gap-2 rounded-2xl border bg-background p-1.5">
+      <div className="flex w-full items-center justify-between gap-2 rounded-2xl border bg-card p-1.5 sm:max-w-sm">
         <Button asChild variant="ghost" size="icon" className="size-11">
           <Link
             href={linkTo({ ...filters, month: shiftMonth(filters.month, -1) })}
@@ -175,15 +187,14 @@ export function EntriesView({ role, entries, stockCosts, filters, defaultMonth, 
 
       {/* Month totals (Staff never see totals, Part B3) */}
       {showTotals && totals && (
-        <dl
-          aria-label={monthLabel}
-          className="grid grid-cols-3 divide-x rounded-2xl border bg-background"
-        >
-          <Stat label={tBusiness("income")} value={money(totals.incomeCents)} />
-          <Stat label={tBusiness("expenses")} value={money(totals.expenseCents)} />
+        <dl aria-label={monthLabel} className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+          <Stat label={tBusiness("income")} value={money(totals.incomeCents)} icon={BanknoteIcon} tone="profit" />
+          <Stat label={tBusiness("expenses")} value={money(totals.expenseCents)} icon={ReceiptIcon} tone="loss" />
           <Stat
+            className="col-span-2 sm:col-span-1"
             label={isLoss ? tCalc("loss") : tCalc("profit")}
             value={money(Math.abs(totals.profitCents))}
+            icon={isLoss ? TrendingDownIcon : TrendingUpIcon}
             tone={isLoss ? "loss" : "profit"}
           />
         </dl>
@@ -196,29 +207,31 @@ export function EntriesView({ role, entries, stockCosts, filters, defaultMonth, 
       )}
 
       {truncated && (
-        <p className="rounded-xl bg-warning/10 p-3 text-sm text-pretty">{t("truncated")}</p>
+        <p className="rounded-xl bg-warning-soft p-3 text-sm text-pretty">{t("truncated")}</p>
       )}
 
       {rows.length === 0 ? (
-        <div className="rounded-2xl border border-dashed bg-background p-8 text-center">
-          <InboxIcon aria-hidden="true" className="mx-auto size-10 text-muted-foreground" />
-          <p className="mt-3 font-semibold">{hasFilters ? t("emptyFiltered") : t("emptyMonth")}</p>
-          <div className="mt-4 flex flex-col items-center gap-2 sm:flex-row sm:justify-center">
-            {hasFilters && (
-              <Button asChild variant="outline" className="h-auto min-h-11 bg-background py-2 whitespace-normal">
-                <Link href={linkTo({ ...filters, type: null, category: null })}>{t("clearFilters")}</Link>
-              </Button>
-            )}
-            {can(role, "addEntry") && (
-              <Button asChild className="h-auto min-h-11 py-2 whitespace-normal">
-                <Link href={dashboardRoutes.add}>
-                  <PlusIcon data-icon="inline-start" aria-hidden="true" />
-                  {t("addRecord")}
-                </Link>
-              </Button>
-            )}
-          </div>
-        </div>
+        <EmptyState
+          icon={InboxIcon}
+          title={hasFilters ? t("emptyFiltered") : t("emptyMonth")}
+          action={
+            <>
+              {hasFilters && (
+                <Button asChild variant="outline" className="h-auto min-h-11 py-2 whitespace-normal">
+                  <Link href={linkTo({ ...filters, type: null, category: null })}>{t("clearFilters")}</Link>
+                </Button>
+              )}
+              {can(role, "addEntry") && (
+                <Button asChild className="h-auto min-h-11 py-2 whitespace-normal">
+                  <Link href={dashboardRoutes.add}>
+                    <PlusIcon data-icon="inline-start" aria-hidden="true" />
+                    {t("addRecord")}
+                  </Link>
+                </Button>
+              )}
+            </>
+          }
+        />
       ) : (
         <EntryList
           days={book.days()}
@@ -291,25 +304,16 @@ function Stat({
   label,
   value,
   tone,
+  icon,
+  className,
 }: {
   label: string;
   value: string;
-  tone?: "profit" | "loss";
+  tone: "profit" | "loss";
+  icon: LucideIcon;
+  className?: string;
 }) {
-  return (
-    <div className="min-w-0 space-y-1 px-3 py-3">
-      <dt className="text-xs text-muted-foreground sm:text-sm">{label}</dt>
-      <dd
-        className={cn(
-          "money text-sm font-semibold break-all sm:text-base",
-          tone === "profit" && "text-profit",
-          tone === "loss" && "text-loss",
-        )}
-      >
-        {value}
-      </dd>
-    </div>
-  );
+  return <StatCard className={className} label={label} value={value} icon={icon} tone={tone} />;
 }
 
 function EntriesSkeleton() {

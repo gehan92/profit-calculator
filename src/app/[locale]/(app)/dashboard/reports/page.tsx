@@ -28,6 +28,7 @@ import { BankCheckList } from "@/components/reports/bank-check-list";
 import { getReportText } from "@/components/reports/get-report-text";
 import { SettingsLink } from "@/components/settings/settings-link";
 import { Badge } from "@/components/ui/badge";
+import { IconBox } from "@/components/ui/icon-box";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -78,7 +79,7 @@ const ICONS: Record<ReportKind, LucideIcon> = {
  */
 export default function ReportsPage({ params }: PageProps<"/[locale]/dashboard/reports">) {
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="w-full px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <Suspense fallback={<ReportsSkeleton />}>
         <ReportsContent params={params} />
       </Suspense>
@@ -116,12 +117,12 @@ async function ReportsContent({ params }: Pick<PageProps<"/[locale]/dashboard/re
   return (
     <div className="space-y-6">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("title")}</h1>
         <p className="text-muted-foreground">{t("intro")}</p>
       </header>
 
       {cards.length === 0 && stockCards.length === 0 ? (
-        <p className="rounded-2xl border bg-background p-5 text-muted-foreground">{t("noneOn")}</p>
+        <p className="rounded-2xl border bg-card p-5 text-muted-foreground">{t("noneOn")}</p>
       ) : (
         <>
           {cards.length > 0 && <ReportCards kinds={cards} locked={switches.locked} t={t} />}
@@ -146,7 +147,7 @@ async function ReportsContent({ params }: Pick<PageProps<"/[locale]/dashboard/re
         {openable.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("recent.empty")}</p>
         ) : (
-          <ul className="divide-y rounded-2xl border bg-background">
+          <ul className="divide-y rounded-2xl border bg-card">
             {openable.map((made) => {
               const kind = made.kind;
               const query = reportQuery(requestOf(kind, made.period));
@@ -193,6 +194,9 @@ async function ReportsContent({ params }: Pick<PageProps<"/[locale]/dashboard/re
   );
 }
 
+/** A colour for each report card, in a fixed order, so the grid is easy to scan. */
+const REPORT_TONES = ["brand", "info", "violet", "warning", "profit", "loss"] as const;
+
 /** One card for each report: its name, plan and what it answers; a lock when the shop's plan does not include it. */
 function ReportCards({
   kinds,
@@ -204,19 +208,17 @@ function ReportCards({
   t: Awaited<ReturnType<typeof getTranslations<"reports">>>;
 }) {
   return (
-    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      {kinds.map((kind) => {
+    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+      {kinds.map((kind, index) => {
         const Icon = ICONS[kind];
         const isLocked = locked.includes(kind);
         return (
           <li key={kind}>
             <Link
               href={`/dashboard/reports/${slugOf(kind)}`}
-              className="flex h-full min-h-24 items-start gap-3 rounded-2xl border bg-background p-4 transition-colors hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+              className="flex h-full min-h-24 items-start gap-3 rounded-2xl border bg-card p-4 transition-colors sm:p-5 hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
             >
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
-                {isLocked ? <LockIcon aria-hidden="true" className="size-5" /> : <Icon aria-hidden="true" className="size-5" />}
-              </span>
+              <IconBox icon={isLocked ? LockIcon : Icon} tone={isLocked ? "neutral" : REPORT_TONES[index % REPORT_TONES.length]} />
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2 font-semibold">
                   {t(`kinds.${kind}.name`)}

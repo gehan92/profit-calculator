@@ -14,7 +14,7 @@ export function AccessLog({ times }: { times: readonly string[] }) {
   }
 
   return (
-    <ul className="divide-y rounded-xl border bg-background">
+    <ul className="divide-y rounded-xl border bg-card">
       {times.map((time, index) => (
         <li key={`${time}-${index}`} className="flex min-h-12 items-center px-4 py-2">
           <LocalDateTime iso={time} />

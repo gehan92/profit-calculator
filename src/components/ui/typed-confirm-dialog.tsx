@@ -94,7 +94,7 @@ export function TypedConfirmDialog({
               spellCheck={false}
               placeholder={placeholder}
               className={cn(
-                "h-14 w-full rounded-xl border border-input bg-background px-4 text-base transition-colors outline-none",
+                "h-14 w-full rounded-xl border border-input bg-card px-4 text-base transition-colors outline-none",
                 "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30",
               )}
             />
@@ -105,7 +105,7 @@ export function TypedConfirmDialog({
             <Button
               type="button"
               variant="outline"
-              className="h-auto min-h-12 bg-background py-2 leading-tight whitespace-normal"
+              className="h-auto min-h-12 bg-card py-2 leading-tight whitespace-normal"
               onClick={() => changeOpen(false)}
               disabled={busy}
             >

@@ -1,5 +1,6 @@
-import { LightbulbIcon } from "lucide-react";
+import { CircleDollarSignIcon, LightbulbIcon, TrendingDownIcon, TrendingUpIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { IconBox } from "@/components/ui/icon-box";
 import { cn } from "@/lib/utils";
 
 /**
@@ -30,11 +31,11 @@ interface ResultCardProps {
   children?: ReactNode;
 }
 
-const TONE_STYLES: Record<ResultTone, { panel: string; label: string; amount: string }> = {
-  profit: { panel: "bg-profit/10", label: "text-profit-foreground", amount: "text-profit" },
-  loss: { panel: "bg-loss/10", label: "text-loss", amount: "text-loss" },
-  neutral: { panel: "bg-primary-soft/70", label: "text-primary", amount: "text-primary" },
-};
+const TONE_STYLES = {
+  profit: { panel: "panel-profit", label: "text-profit-foreground", amount: "text-profit", icon: TrendingUpIcon },
+  loss: { panel: "panel-loss", label: "text-loss", amount: "text-loss", icon: TrendingDownIcon },
+  neutral: { panel: "panel-neutral", label: "text-primary", amount: "text-primary", icon: CircleDollarSignIcon },
+} as const;
 
 /**
  * ResultCard (Part E3): big number in green or red plus the word
@@ -54,24 +55,23 @@ export function ResultCard({
   const styles = TONE_STYLES[tone];
 
   return (
-    <div className="overflow-hidden rounded-2xl border bg-background shadow-lg shadow-primary/5">
+    <div className="overflow-hidden rounded-2xl border bg-card shadow-card">
       <div aria-live="polite" aria-atomic="true" className="space-y-4 p-5 sm:p-6">
         {amount === null ? (
-          <p className="rounded-xl bg-card p-5 text-center text-base text-muted-foreground">
+          <p className="rounded-xl bg-muted/60 p-5 text-center text-base text-muted-foreground">
             {emptyText}
           </p>
         ) : (
           <>
-            <div className={cn("rounded-xl p-5", styles.panel)}>
-              <p
-                className={cn("text-sm font-semibold tracking-wide uppercase", styles.label)}
-              >
-                {label}
-              </p>
-              <p className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <div className={cn("rounded-2xl p-5 sm:p-6", styles.panel)}>
+              <div className="flex items-center gap-3">
+                <IconBox icon={styles.icon} tone={tone === "neutral" ? "brand" : tone} className="bg-white/70" />
+                <p className={cn("text-sm font-semibold tracking-wide uppercase", styles.label)}>{label}</p>
+              </div>
+              <p className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <span
                   className={cn(
-                    "money text-[2.5rem] leading-none font-bold break-all",
+                    "money text-4xl leading-none font-bold break-all sm:text-5xl",
                     styles.amount,
                   )}
                 >
@@ -98,7 +98,7 @@ export function ResultCard({
             )}
 
             {tip && (
-              <p className="flex gap-3 rounded-xl bg-warning/10 p-4 text-sm text-foreground">
+              <p className="flex gap-3 rounded-xl bg-warning-soft p-4 text-sm text-foreground">
                 <LightbulbIcon
                   aria-hidden="true"
                   className="mt-0.5 size-4 shrink-0 text-warning-foreground"
@@ -110,7 +110,7 @@ export function ResultCard({
         )}
       </div>
 
-      {children && <div className="border-t bg-card p-4 sm:px-6">{children}</div>}
+      {children && <div className="border-t bg-muted/60 p-4 sm:px-6">{children}</div>}
     </div>
   );
 }

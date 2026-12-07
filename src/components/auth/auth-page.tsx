@@ -22,9 +22,9 @@ export async function AuthPage({ mode }: { mode: "login" | "signup" }) {
 
   return (
     <div className="mx-auto w-full max-w-md px-4 py-10 sm:py-16">
-      <div className="rounded-2xl border bg-background p-6 shadow-lg shadow-primary/5 sm:p-8">
+      <div className="rounded-2xl border bg-card p-6 shadow-card sm:p-8">
         <div className="mb-8 space-y-2 text-center">
-          <h1 className="text-2xl font-semibold tracking-tight text-balance">{title}</h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl text-balance">{title}</h1>
           <p className="text-pretty text-muted-foreground">{subtitle}</p>
         </div>
 

@@ -50,18 +50,18 @@ export function ToBuyList({ items, shopName }: ToBuyListProps) {
 
   return (
     <div className="space-y-4">
-      <Button asChild className="h-12 px-5 text-base">
+      <Button asChild className="px-5 text-base">
         <a href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener noreferrer">
           <ShareIcon data-icon="inline-start" aria-hidden="true" />
           {t("share")}
         </a>
       </Button>
 
-      <ul className="space-y-3">
+      <ul className="grid-fit gap-3">
         {items.map((item) => {
           const last = lastBought(item);
           return (
-            <li key={item.productId} className="space-y-1 rounded-2xl border bg-background p-4">
+            <li key={item.productId} className="space-y-1 rounded-2xl border bg-card p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-semibold break-words">{item.name}</span>
                 <Badge variant="destructive">{item.out ? tBadge("out") : tBadge("low")}</Badge>

@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Two-step login" };
  */
 export default function AdminSecurityPage() {
   return (
-    <Suspense fallback={<Skeleton className="h-64 w-full max-w-xl rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-64 w-full rounded-2xl" />}>
       <SecurityContent />
     </Suspense>
   );
@@ -33,7 +33,7 @@ async function SecurityContent() {
   return (
     <>
       <PageHeader title={title} description={description} />
-      <Panel className="max-w-xl">
+      <Panel>
         <MfaPanel step={mfaStep} />
       </Panel>
     </>

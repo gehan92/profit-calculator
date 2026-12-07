@@ -73,7 +73,7 @@ export async function CalculatorPage({ id, children, guide }: CalculatorPageProp
           <CalculatorIcon id={id} className="size-6" />
         </span>
         <div className="space-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-balance sm:text-3xl">
             {t(`${id}.title`)}
           </h1>
           <p className="max-w-2xl text-pretty text-muted-foreground">{t(`${id}.intro`)}</p>
@@ -105,29 +105,34 @@ interface CalculatorGuideProps {
   title: string;
   formula: string;
   example: string;
+  /** The guide sits in a narrow side column on wide screens (the dashboard). */
+  sideColumn?: boolean;
 }
 
 /** "How to calculate" box with the formula and a worked example (Part F4.5). */
-export async function CalculatorGuide({ title, formula, example }: CalculatorGuideProps) {
+export async function CalculatorGuide({ title, formula, example, sideColumn = false }: CalculatorGuideProps) {
   const t = await getTranslations("calcUi");
 
   return (
-    <section aria-labelledby="guide-title" className="mt-12 rounded-2xl border bg-card p-6 sm:p-8">
+    <section
+      aria-labelledby="guide-title"
+      className={sideColumn ? "rounded-2xl border bg-card p-5 sm:p-6" : "mt-12 rounded-2xl border bg-card p-6 sm:p-8"}
+    >
       <h2 id="guide-title" className="text-xl font-semibold tracking-tight">
         {title}
       </h2>
-      <dl className="mt-5 grid gap-5 md:grid-cols-2">
+      <dl className={sideColumn ? "mt-4 grid gap-4 md:grid-cols-2 2xl:grid-cols-1" : "mt-5 grid gap-5 md:grid-cols-2"}>
         <div className="space-y-2">
           <dt className="text-sm font-semibold tracking-wide text-primary uppercase">
             {t("formula")}
           </dt>
-          <dd className="rounded-xl border bg-background p-4 text-base">{formula}</dd>
+          <dd className="rounded-xl bg-muted/60 p-4 text-base">{formula}</dd>
         </div>
         <div className="space-y-2">
           <dt className="text-sm font-semibold tracking-wide text-primary uppercase">
             {t("example")}
           </dt>
-          <dd className="rounded-xl border bg-background p-4 text-base">{example}</dd>
+          <dd className="rounded-xl bg-muted/60 p-4 text-base">{example}</dd>
         </div>
       </dl>
     </section>

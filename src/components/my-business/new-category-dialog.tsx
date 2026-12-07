@@ -125,7 +125,7 @@ export function NewCategoryDialog({ open, onOpenChange, type, onCreated }: NewCa
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? `${nameId}-error` : undefined}
               className={cn(
-                "h-14 w-full rounded-xl border border-input bg-background px-4 text-base transition-colors outline-none",
+                "h-14 w-full rounded-xl border border-input bg-card px-4 text-base transition-colors outline-none",
                 "placeholder:text-muted-foreground/70",
                 "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30",
                 "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20",
@@ -165,7 +165,7 @@ export function NewCategoryDialog({ open, onOpenChange, type, onCreated }: NewCa
           </fieldset>
 
           {type === "expense" && (
-            <div className="flex items-start gap-3 rounded-xl border bg-card p-3">
+            <div className="flex items-start gap-3 rounded-xl border bg-muted/60 p-3">
               <Switch id={hiddenId} checked={hiddenCost} onCheckedChange={setHiddenCost} className="mt-1" />
               <div className="min-w-0">
                 <Label htmlFor={hiddenId} className="text-base font-medium">
@@ -177,10 +177,10 @@ export function NewCategoryDialog({ open, onOpenChange, type, onCreated }: NewCa
           )}
 
           <DialogFooter className="gap-2 sm:gap-2">
-            <Button type="button" variant="outline" className="h-12" onClick={() => onOpenChange(false)}>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               {t("cancel")}
             </Button>
-            <Button type="submit" className="h-12" disabled={saving}>
+            <Button type="submit" disabled={saving}>
               {saving ? t("creating") : t("create")}
             </Button>
           </DialogFooter>

@@ -25,7 +25,7 @@ type EmailState =
 const emailSchema = z.email();
 
 /** Sinhala and Tamil labels are long: let buttons wrap instead of cutting the text. */
-const WRAPPING_BUTTON = "h-auto min-h-12 w-full py-2 text-center leading-tight whitespace-normal";
+const WRAPPING_BUTTON = "h-auto min-h-11 w-full py-2 text-center leading-tight whitespace-normal";
 
 /**
  * The buttons of the Log in and Create free account pages (Part C1.7): both
@@ -120,7 +120,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   return (
     <div className="space-y-6">
       {error && (
-        <p role="alert" className="rounded-xl bg-loss/10 p-4 text-sm font-medium text-loss">
+        <p role="alert" className="rounded-xl bg-loss-soft p-4 text-sm font-medium text-loss">
           {error}
         </p>
       )}
@@ -157,7 +157,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           placeholder={t("emailPlaceholder")}
           aria-invalid={error === t("invalidEmail") || undefined}
           className={cn(
-            "h-14 w-full rounded-xl border border-input bg-background px-4 text-base transition-colors outline-none",
+            "h-14 w-full rounded-xl border border-input bg-card px-4 text-base transition-colors outline-none",
             "placeholder:text-muted-foreground/70",
             "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30",
             "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20",

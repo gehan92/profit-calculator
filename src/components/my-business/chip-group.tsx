@@ -24,7 +24,7 @@ interface ChipGroupProps<Value extends string> {
 
 /** Shape shared by chips and controls placed next to them. */
 export const CHIP_CLASS =
-  "inline-flex min-h-11 items-center rounded-full border bg-background px-4 text-sm font-medium leading-tight transition-colors";
+  "inline-flex min-h-11 items-center rounded-full border bg-card px-4 text-sm font-medium leading-tight transition-colors";
 
 /**
  * Tappable chips where one is chosen, e.g. (Stock)(Rent)(Salary) on the

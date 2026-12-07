@@ -15,11 +15,11 @@ export async function SiteHeader() {
   const t = await getTranslations("nav");
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur supports-backdrop-filter:bg-background/75">
+    <header className="sticky top-0 z-40 border-b bg-card/90 backdrop-blur supports-backdrop-filter:bg-card/75">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
         <Logo compactOnMobile />
 
-        <nav aria-label={t("mainMenu")} className="ml-4 hidden items-center gap-1 md:flex">
+        <nav aria-label={t("mainMenu")} className="ml-4 hidden items-center gap-1 lg:flex">
           <HeaderLink href="/#calculators">{t("calculators")}</HeaderLink>
           <HeaderLink href={publicRoutes.tryMyBusiness}>{t("tryMyBusiness")}</HeaderLink>
         </nav>
@@ -39,7 +39,7 @@ function HeaderLink({ href, children }: { href: string; children: React.ReactNod
   return (
     <Link
       href={href}
-      className="rounded-lg px-2 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:px-3"
+      className="rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
     >
       {children}
     </Link>

@@ -9,6 +9,7 @@ import { absoluteUrl } from "@/config/site";
 import { parseAmount } from "@/lib/amount-input";
 import { clampSliderPct, margin, sellingPrice } from "@/lib/calc";
 import { Money } from "@/lib/money";
+import { useCalculatorLinks } from "./calculator-links";
 import { MoneyInput, NumberField } from "./number-field";
 import { PriceSlider } from "./price-slider";
 import { ResultActions } from "./result-actions";
@@ -54,6 +55,7 @@ interface MarginCalculatorProps {
  * moving it types a new price (cost × (1 + markup)).
  */
 export function MarginCalculator({ showSlider = false, showDiscountLink = false }: MarginCalculatorProps) {
+  const links = useCalculatorLinks();
   const t = useTranslations("calc.margin");
   const tUi = useTranslations("calcUi");
   const locale = useLocale();
@@ -102,7 +104,7 @@ export function MarginCalculator({ showSlider = false, showDiscountLink = false 
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start">
       <section
         aria-labelledby="margin-inputs-title"
-        className="space-y-6 rounded-2xl border bg-background p-5 sm:p-6"
+        className="space-y-6 rounded-2xl border bg-card p-5 sm:p-6"
       >
         <h2 id="margin-inputs-title" className="sr-only">
           {tUi("inputsTitle")}
@@ -143,7 +145,7 @@ export function MarginCalculator({ showSlider = false, showDiscountLink = false 
 
         {showDiscountLink && (
           <Link
-            href={getCalculator("discount").href}
+            href={links.tool("discount")}
             className="inline-flex min-h-11 items-center gap-2 text-base font-medium text-primary hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
             {t("discountLink")}

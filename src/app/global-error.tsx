@@ -10,7 +10,7 @@ import "./globals.css";
 export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <html lang="en">
-      <body className="flex min-h-dvh items-center justify-center bg-background px-4 text-center text-foreground">
+      <body className="flex min-h-dvh items-center justify-center bg-card px-4 text-center text-foreground">
         <main className="max-w-md space-y-3">
           <h1 className="text-2xl font-semibold">Something went wrong</h1>
           <p className="text-muted-foreground">This is our mistake, not yours. Please try again.</p>

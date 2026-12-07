@@ -29,9 +29,9 @@ export default async function AccountDeletedPage() {
       <span className="flex size-14 items-center justify-center rounded-full bg-primary-soft text-primary">
         <CircleCheckIcon aria-hidden="true" className="size-7" />
       </span>
-      <h1 className="mt-6 text-2xl font-semibold tracking-tight text-balance">{t("title")}</h1>
+      <h1 className="mt-6 text-2xl font-bold tracking-tight sm:text-3xl text-balance">{t("title")}</h1>
       <p className="mt-3 text-pretty text-muted-foreground">{t("body")}</p>
-      <Button asChild className="mt-8 h-12 px-8 text-base">
+      <Button asChild className="mt-8  px-8 text-base">
         <Link href="/">{t("home")}</Link>
       </Button>
     </div>

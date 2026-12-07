@@ -46,7 +46,6 @@
     "defaultShopName": "My Shop",
     "calculatorsTitle": "Free calculators",
     "calculatorsBody": "Work out profit, margin, prices and break-even any time.",
-    "openCalculators": "Open the calculators",
     "lowMarginTitle": "{count, plural, one {# product sells} other {# products sell}} at a low profit",
     "lowMarginBody": "Check the prices of these, so every sale pays you.",
     "lowMarginMore": "and {count} more",
@@ -66,6 +65,7 @@
     "welcomeBack": "Welcome back! You already had an account, so we logged you in.",
     "products": "Products",
     "reports": "Reports",
+    "calculators": "Calculators",
     "stock": "Stock"
   },
   "account": {
@@ -342,6 +342,8 @@
     "expenses": "Expenses",
     "monthProfit": "This month: profit {amount}",
     "monthLoss": "This month: loss {amount}",
+    "monthProfitLabel": "This month's profit",
+    "monthLossLabel": "This month's loss",
     "addTitle": "Add income or expense",
     "recordsTitle": "Your records",
     "emptyTitle": "Add your first sale",

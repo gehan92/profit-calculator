@@ -14,7 +14,7 @@ import { Money, SUPPORTED_CURRENCIES } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 const FIELD_CLASS = cn(
-  "h-14 w-full rounded-xl border border-input bg-background px-4 text-base transition-colors outline-none",
+  "h-14 w-full rounded-xl border border-input bg-card px-4 text-base transition-colors outline-none",
   "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30",
   "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20",
 );
@@ -140,7 +140,7 @@ export function ShopSettingsForm({ initial }: ShopSettingsFormProps) {
         hint={t("languageNote")}
       />
 
-      <Button type="submit" className="h-12 w-full text-base sm:w-auto sm:px-8" disabled={saving}>
+      <Button type="submit" className="w-full text-base sm:w-auto sm:px-8" disabled={saving}>
         {saving ? t("saving") : t("save")}
       </Button>
     </form>

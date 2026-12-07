@@ -41,7 +41,7 @@ export function HistoryExportButton({ query }: { query: string }) {
   }
 
   return (
-    <Button type="button" variant="outline" className="h-12 bg-background px-5 text-base" onClick={download} disabled={busy}>
+    <Button type="button" variant="outline" className="bg-card px-5 text-base" onClick={download} disabled={busy}>
       <DownloadIcon data-icon="inline-start" aria-hidden="true" />
       {busy ? t("exporting") : t("export")}
     </Button>

@@ -58,8 +58,13 @@ export function AccountMenu({
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="icon" className="size-10 rounded-full" aria-label={t("menu")}>
-            <UserRoundIcon aria-hidden="true" />
+          <Button
+            variant="outline"
+            size="icon"
+            className="size-10 rounded-full border-transparent bg-primary-soft font-semibold text-primary hover:bg-primary-soft/70"
+            aria-label={t("menu")}
+          >
+            {email ? <span aria-hidden="true">{email.trim().charAt(0).toUpperCase()}</span> : <UserRoundIcon aria-hidden="true" />}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-64">
@@ -97,13 +102,13 @@ export function AccountMenu({
             </DropdownMenuItem>
           )}
           <DropdownMenuItem asChild className="min-h-11">
-            <Link href="/#calculators">
+            <Link href={dashboardRoutes.calculators}>
               <CalculatorIcon aria-hidden="true" />
               {t("calculators")}
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild className="min-h-11">
-            <FeedbackLink>
+            <FeedbackLink to={dashboardRoutes.feedback}>
               <MessageSquareIcon aria-hidden="true" />
               {t("feedback")}
             </FeedbackLink>

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { dashboardRoutes } from "@/lib/roles";
 
-const BIG_BUTTON = "h-auto min-h-14 py-3 text-base leading-tight whitespace-normal";
+const BIG_BUTTON = "h-auto min-h-11 py-3 text-base leading-tight font-semibold whitespace-normal";
 
 /**
  * "[ + Income ]  [ − Expense ]" (Part C2 Owner home and Staff today).
@@ -23,7 +23,7 @@ export function AddButtons() {
           {t("income")}
         </Link>
       </Button>
-      <Button asChild variant="outline" className={`${BIG_BUTTON} bg-background`}>
+      <Button asChild variant="outline" className={BIG_BUTTON}>
         <Link href={`${dashboardRoutes.add}?type=expense`}>
           <MinusIcon data-icon="inline-start" aria-hidden="true" className="text-loss" />
           {t("expense")}

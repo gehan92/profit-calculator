@@ -6,9 +6,9 @@ import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { getCalculator, type CalculatorId } from "@/config/calculators";
-import { publicRoutes } from "@/config/site";
 import { Link } from "@/i18n/navigation";
 import { track } from "@/lib/analytics";
+import { useCalculatorLinks } from "./calculator-links";
 
 interface ResultActionsProps {
   /** Which calculator this is, for analytics (Part F4.6). */
@@ -34,16 +34,17 @@ function useTrackFirstResult(calculator: CalculatorId, hasResult: boolean) {
  * Sinhala and Tamil labels are long ("පිටපත් කරන්න"), so these buttons may wrap
  * onto two lines on small phones instead of pushing the page wider.
  */
-const WRAPPING_BUTTON = "h-auto min-h-12 py-2 text-center leading-tight whitespace-normal";
+const WRAPPING_BUTTON = "h-auto min-h-11 py-2 text-center leading-tight whitespace-normal";
 
 /**
  * The result buttons from Part D1: WhatsApp, Copy, Reset, Save to my records.
- * "Save" opens My Business (guest mode, Day 7).
+ * "Save" opens My Business (guest mode), or Add entry inside the dashboard.
  */
 export function ResultActions({ calculator, shareText, onReset }: ResultActionsProps) {
   const t = useTranslations("calcUi");
   const hasResult = shareText !== null;
   const page = getCalculator(calculator).href;
+  const { save } = useCalculatorLinks();
 
   useTrackFirstResult(calculator, hasResult);
 
@@ -94,16 +95,15 @@ export function ResultActions({ calculator, shareText, onReset }: ResultActionsP
         </Button>
       </div>
 
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-        <Button asChild variant="secondary" className={WRAPPING_BUTTON}>
-          <Link
-            href={publicRoutes.tryMyBusiness}
-            onClick={() => track("save_prompt_clicked", { page })}
-          >
-            <SaveIcon data-icon="inline-start" aria-hidden="true" />
-            {t("save")}
-          </Link>
-        </Button>
+      <div className={save ? "grid grid-cols-[minmax(0,1fr)_auto] gap-2" : "flex justify-end"}>
+        {save && (
+          <Button asChild variant="secondary" className={WRAPPING_BUTTON}>
+            <Link href={save} onClick={() => track("save_prompt_clicked", { page })}>
+              <SaveIcon data-icon="inline-start" aria-hidden="true" />
+              {t("save")}
+            </Link>
+          </Button>
+        )}
         <Button variant="ghost" onClick={onReset} className={`${WRAPPING_BUTTON} text-muted-foreground`}>
           <RotateCcwIcon data-icon="inline-start" aria-hidden="true" />
           {t("reset")}

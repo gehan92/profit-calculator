@@ -63,7 +63,7 @@ async function UsersContent({ searchParams }: Pick<PageProps<"/admin/users">, "s
           defaultValue={search}
           maxLength={SEARCH_MAX_LENGTH}
           placeholder="Exact email, phone or user ID"
-          className="h-11 min-w-0 flex-1 rounded-xl border border-input bg-background px-4 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 sm:max-w-md"
+          className="h-11 min-w-0 flex-1 rounded-xl border border-input bg-card px-4 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 sm:max-w-md"
         />
         <Button type="submit" className="h-11 px-6">
           Search

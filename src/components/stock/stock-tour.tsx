@@ -56,7 +56,7 @@ export function StockTour({ businessId }: { businessId: string }) {
 
       <div className="flex flex-wrap items-center gap-2">
         {index > 0 && (
-          <Button type="button" variant="outline" className="h-11 bg-background px-4" onClick={() => setIndex(index - 1)}>
+          <Button type="button" variant="outline" className="h-11 bg-card px-4" onClick={() => setIndex(index - 1)}>
             {t("back")}
           </Button>
         )}

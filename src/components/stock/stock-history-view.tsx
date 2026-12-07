@@ -21,7 +21,7 @@ import { HistoryExportButton } from "./history-export-button";
 import { useStockFormat } from "./use-stock-format";
 
 const FIELD_CLASS = cn(
-  "h-12 w-full rounded-xl border border-input bg-background px-4 text-base transition-colors outline-none",
+  "h-12 w-full rounded-xl border border-input bg-card px-4 text-base transition-colors outline-none",
   "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30",
 );
 
@@ -77,7 +77,7 @@ export function StockHistoryView({ filters, movements, total, products, supplier
 
   return (
     <div className="space-y-5">
-      <form method="get" className="space-y-3 rounded-2xl border bg-background p-4" aria-label={tHistory("filters")}>
+      <form method="get" className="space-y-3 rounded-2xl border bg-card p-4" aria-label={tHistory("filters")}>
         <label className="relative block">
           <span className="sr-only">{tHistory("searchLabel")}</span>
           <SearchIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground" />
@@ -91,7 +91,7 @@ export function StockHistoryView({ filters, movements, total, products, supplier
           />
         </label>
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-[repeat(5,minmax(0,1fr))_minmax(0,1.6fr)]">
           <label className="block space-y-1">
             <span className="text-sm font-medium">{tHistory("product")}</span>
             <select name="product" defaultValue={filters.product ?? ""} className={FIELD_CLASS}>
@@ -161,11 +161,11 @@ export function StockHistoryView({ filters, movements, total, products, supplier
         <p className="text-sm text-muted-foreground">{tHistory("customHint")}</p>
 
         <div className="flex flex-wrap gap-2">
-          <Button type="submit" className="h-12 px-6 text-base">
+          <Button type="submit" className="px-6 text-base">
             {tHistory("apply")}
           </Button>
           {hasHistoryFilters(filters) && (
-            <Button asChild variant="outline" className="h-12 bg-background px-5 text-base">
+            <Button asChild variant="outline" className="bg-card px-5 text-base">
               <Link href={dashboardRoutes.stockHistory}>{tHistory("clear")}</Link>
             </Button>
           )}
@@ -182,7 +182,7 @@ export function StockHistoryView({ filters, movements, total, products, supplier
       {movements.length === 0 ? (
         <p className="rounded-xl bg-muted/60 p-4 text-center text-muted-foreground">{hasHistoryFilters(filters) ? tHistory("nothingFound") : t("noHistory")}</p>
       ) : (
-        <ul className="divide-y rounded-2xl border bg-background">
+        <ul className="divide-y rounded-2xl border bg-card">
           {movements.map((movement) => {
             const product = info.get(movement.productId);
             return (
@@ -219,7 +219,7 @@ export function StockHistoryView({ filters, movements, total, products, supplier
       {pages > 1 && (
         <nav aria-label={tHistory("pages")} className="flex items-center justify-between gap-3">
           {filters.page > 1 ? (
-            <Button asChild variant="outline" className="h-12 bg-background px-5">
+            <Button asChild variant="outline" className="bg-card px-5">
               <Link href={pageLink(filters.page - 1)} rel="prev">
                 <ChevronLeftIcon data-icon="inline-start" aria-hidden="true" className="rtl:rotate-180" />
                 {tHistory("newer")}
@@ -230,7 +230,7 @@ export function StockHistoryView({ filters, movements, total, products, supplier
           )}
           <span className="text-sm text-muted-foreground">{tHistory("pageOf", { page: filters.page, pages })}</span>
           {filters.page < pages ? (
-            <Button asChild variant="outline" className="h-12 bg-background px-5">
+            <Button asChild variant="outline" className="bg-card px-5">
               <Link href={pageLink(filters.page + 1)} rel="next">
                 {tHistory("older")}
                 <ChevronRightIcon data-icon="inline-end" aria-hidden="true" className="rtl:rotate-180" />

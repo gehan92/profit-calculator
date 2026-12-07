@@ -135,7 +135,7 @@ export function AvatarEditor({ initialUrl, initial }: { initialUrl: string | nul
         <Button
           type="button"
           variant="outline"
-          className="h-auto min-h-12 bg-background px-5 py-2 text-base whitespace-normal"
+          className="h-auto min-h-12 bg-card px-5 py-2 text-base whitespace-normal"
           disabled={busy}
           onClick={() => fileInput.current?.click()}
         >

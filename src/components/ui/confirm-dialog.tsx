@@ -58,7 +58,7 @@ export function ConfirmDialog({
           <Button
             ref={cancelRef}
             variant="outline"
-            className="h-auto min-h-12 bg-background py-2 leading-tight whitespace-normal"
+            className="h-auto min-h-12 bg-card py-2 leading-tight whitespace-normal"
             onClick={() => onOpenChange(false)}
           >
             {cancelLabel}

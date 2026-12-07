@@ -21,7 +21,7 @@ export function PlanCard({ state, planName }: PlanCardProps) {
   const free = state.kind === "free";
 
   return (
-    <div className={cn("space-y-3 rounded-xl border p-4", free ? "bg-background" : "border-primary/40 bg-primary-soft")}>
+    <div className={cn("space-y-3 rounded-xl border p-4", free ? "bg-card" : "border-primary/40 bg-primary-soft")}>
       <p className="text-xl font-semibold">{free ? t("freeName") : (planName ?? t("paidName"))}</p>
 
       {state.kind === "free" && <p className="text-pretty text-muted-foreground">{t("freeBody")}</p>}
@@ -52,8 +52,8 @@ export function PlanCard({ state, planName }: PlanCardProps) {
 }
 
 const STATUS_CLASS: Record<PaymentInfo["status"], string> = {
-  paid: "bg-profit/10 text-profit",
-  failed: "bg-loss/10 text-loss",
+  paid: "bg-profit-soft text-profit",
+  failed: "bg-loss-soft text-loss",
   refunded: "bg-muted text-muted-foreground",
   partially_refunded: "bg-muted text-muted-foreground",
 };
@@ -69,7 +69,7 @@ export function BillingHistory({ payments }: { payments: readonly PaymentInfo[] 
   }
 
   return (
-    <ul className="divide-y rounded-xl border bg-background">
+    <ul className="divide-y rounded-xl border bg-card">
       {payments.map((payment) => {
         const invoice = safeInvoiceUrl(payment.invoiceUrl);
         return (

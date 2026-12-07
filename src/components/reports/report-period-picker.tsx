@@ -27,15 +27,15 @@ interface ReportPeriodPickerProps {
 }
 
 const PILL = "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none";
-const ARROW = "inline-flex size-11 shrink-0 items-center justify-center rounded-full border bg-background hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none";
-const FIELD = "h-11 rounded-xl border border-input bg-background px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30";
+const ARROW = "inline-flex size-11 shrink-0 items-center justify-center rounded-full border bg-card hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none";
+const FIELD = "h-11 rounded-xl border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30";
 
 type Translator = ReturnType<typeof useTranslations<"reports.period">>;
 
 /** A quick choice: a link that looks pressed when it is the one being shown. */
 function Pill({ href, chosen, children }: { href: string; chosen: boolean; children: ReactNode }) {
   return (
-    <Link href={href} aria-current={chosen ? "true" : undefined} className={cn(PILL, chosen ? "border-primary bg-primary-soft text-primary" : "bg-background")}>
+    <Link href={href} aria-current={chosen ? "true" : undefined} className={cn(PILL, chosen ? "border-primary bg-primary-soft text-primary" : "bg-card")}>
       {children}
     </Link>
   );
@@ -248,7 +248,7 @@ function RangePicker({ t, base, request, today, link }: RangePickerProps) {
             {t(chip)}
           </Pill>
         ))}
-        <span className={cn(PILL, chosen === null ? "border-primary bg-primary-soft text-primary" : "bg-background text-muted-foreground")}>
+        <span className={cn(PILL, chosen === null ? "border-primary bg-primary-soft text-primary" : "bg-card text-muted-foreground")}>
           {t("custom")}
         </span>
       </div>

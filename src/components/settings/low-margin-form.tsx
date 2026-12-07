@@ -57,7 +57,7 @@ export function LowMarginForm({ initialPct }: LowMarginFormProps) {
         invalid={value !== "" && invalid}
         hint={value !== "" && invalid ? t("lowMarginInvalid") : t("lowMarginHint")}
       />
-      <Button type="submit" className="h-12 w-full text-base sm:w-auto sm:px-8" disabled={saving || invalid}>
+      <Button type="submit" className="w-full text-base sm:w-auto sm:px-8" disabled={saving || invalid}>
         {saving ? t("saving") : t("save")}
       </Button>
     </form>

@@ -59,12 +59,12 @@ export async function LegalPage({ id }: { id: LegalPageId }) {
   return (
     <article className="mx-auto w-full max-w-3xl px-4 py-10 sm:py-16">
       <header className="mb-10 space-y-3">
-        <h1 className="text-3xl font-semibold tracking-tight text-balance">{t(`${id}.title`)}</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-balance">{t(`${id}.title`)}</h1>
         <p className="text-lg text-pretty text-muted-foreground">{t(`${id}.intro`)}</p>
 
         {id === "about" ? (
           <div className="pt-3">
-            <Button asChild size="lg" className="h-auto min-h-14 py-2 text-center leading-tight whitespace-normal">
+            <Button asChild size="lg" className="h-auto min-h-11 py-2 text-center leading-tight whitespace-normal">
               <Link href="/profit-calculator">{t("about.calcButton")}</Link>
             </Button>
           </div>
@@ -89,7 +89,7 @@ export async function LegalPage({ id }: { id: LegalPageId }) {
       </div>
 
       <div className="mt-12">
-        <Button asChild variant="outline" size="lg" className="h-auto min-h-14 bg-background py-2 text-center leading-tight whitespace-normal">
+        <Button asChild variant="outline" size="lg" className="h-auto min-h-11 bg-card py-2 text-center leading-tight whitespace-normal">
           <Link href={publicRoutes.feedback}>
             <MessageCircleIcon data-icon="inline-start" aria-hidden="true" />
             {t("legal.contactButton")}

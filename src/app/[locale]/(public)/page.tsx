@@ -46,9 +46,9 @@ export default async function HomePage() {
           aria-hidden="true"
           className="absolute inset-x-0 top-0 -z-10 h-[32rem] bg-linear-to-b from-accent to-transparent"
         />
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-12 pb-16 sm:px-6 md:grid-cols-[1.15fr_1fr] md:pt-20 md:pb-24">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-12 pb-16 sm:px-6 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:pt-20 md:pb-24">
           <div className="space-y-6">
-            <p className="inline-flex items-center rounded-full border border-primary/20 bg-background px-3 py-1 text-sm font-medium text-primary">
+            <p className="inline-flex items-center rounded-full border border-primary/20 bg-card px-3 py-1 text-sm font-medium text-primary">
               {t("badge")}
             </p>
             <h1 className="text-[2rem] leading-[1.15] font-bold tracking-tight text-balance sm:text-5xl sm:leading-[1.1]">
@@ -57,7 +57,7 @@ export default async function HomePage() {
             <p className="max-w-xl text-lg text-pretty text-muted-foreground">
               {t("heroSubtitle")}
             </p>
-            <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Button asChild size="lg" className="w-full sm:w-auto">
                 <Link href={getCalculator("profit").href}>
                   {t("ctaCalculate")}
@@ -90,7 +90,7 @@ export default async function HomePage() {
       >
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
           <div className="mb-8 space-y-2">
-            <h2 id="calculators-title" className="text-2xl font-semibold tracking-tight">
+            <h2 id="calculators-title" className="text-2xl font-bold tracking-tight sm:text-3xl">
               {t("toolsTitle")}
             </h2>
             <p className="text-muted-foreground">{t("toolsSubtitle")}</p>
@@ -101,9 +101,9 @@ export default async function HomePage() {
 
       {/* Save records: Create free account + Log in (Part C2 home wireframe, C1.7); guest mode /try stays one tap away */}
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <div className="flex flex-col gap-6 rounded-2xl bg-primary p-8 text-primary-foreground sm:p-10 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-6 rounded-3xl bg-primary-deep p-8 text-primary-foreground sm:p-10 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-2">
-            <h2 className="text-2xl font-semibold tracking-tight">{t("saveTitle")}</h2>
+            <h2 className="text-2xl font-bold tracking-tight">{t("saveTitle")}</h2>
             <p className="max-w-lg text-primary-foreground/85">{t("saveBody")}</p>
           </div>
           <div className="flex flex-col gap-3 lg:items-end">
@@ -112,7 +112,7 @@ export default async function HomePage() {
                 asChild
                 size="lg"
                 variant="secondary"
-                className="h-auto min-h-12 w-full bg-background py-2 leading-tight whitespace-normal text-primary hover:bg-primary-soft sm:w-auto"
+                className="h-auto min-h-12 w-full bg-card py-2 leading-tight whitespace-normal text-primary hover:bg-primary-soft sm:w-auto"
               >
                 <Link href={publicRoutes.signup}>
                   {tNav("signup")}

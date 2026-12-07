@@ -111,18 +111,18 @@ export function ReportLogoForm({ logo, canUseLogo }: ReportLogoFormProps) {
               accept="image/png,image/jpeg"
               onChange={choose}
               aria-describedby={hintId}
-              className="block w-full rounded-xl border border-input bg-background p-3 text-base file:me-3 file:rounded-lg file:border-0 file:bg-primary-soft file:px-3 file:py-2 file:font-medium file:text-primary"
+              className="block w-full rounded-xl border border-input bg-card p-3 text-base file:me-3 file:rounded-lg file:border-0 file:bg-primary-soft file:px-3 file:py-2 file:font-medium file:text-primary"
             />
             <p id={hintId} className="text-sm text-muted-foreground">
               {t("hint")}
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Button type="submit" className="h-12 px-6" disabled={!file || busy !== null}>
+            <Button type="submit" className="px-6" disabled={!file || busy !== null}>
               {busy === "save" ? t("saving") : t("save")}
             </Button>
             {preview && (
-              <Button type="button" variant="outline" className="h-12 bg-background px-6" onClick={remove} disabled={busy !== null}>
+              <Button type="button" variant="outline" className="bg-card px-6" onClick={remove} disabled={busy !== null}>
                 {busy === "remove" ? t("removing") : t("remove")}
               </Button>
             )}
@@ -139,7 +139,7 @@ export function ReportLogoForm({ logo, canUseLogo }: ReportLogoFormProps) {
               <Link href="/account?tab=plan">{t("upgrade")}</Link>
             </Button>
             {preview && (
-              <Button type="button" variant="outline" className="h-11 bg-background" onClick={remove} disabled={busy !== null}>
+              <Button type="button" variant="outline" className="h-11 bg-card" onClick={remove} disabled={busy !== null}>
                 {busy === "remove" ? t("removing") : t("remove")}
               </Button>
             )}

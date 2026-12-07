@@ -16,7 +16,7 @@ import { SUPPORTED_CURRENCIES } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 const FIELD = cn(
-  "h-11 w-full rounded-xl border border-input bg-background px-3 text-base outline-none",
+  "h-11 w-full rounded-xl border border-input bg-card px-3 text-base outline-none",
   "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30",
 );
 
@@ -243,7 +243,7 @@ export function SupportNumberSection({ initial }: { initial: AppSettings["suppor
   );
 }
 
-/** Lays the settings sections out in one column. */
+/** Lays the settings sections out: one column, two on wide screens. */
 export function SettingsStack({ children }: { children: ReactNode }) {
-  return <div className="max-w-2xl space-y-4">{children}</div>;
+  return <div className="grid gap-4 xl:grid-cols-2 xl:items-start">{children}</div>;
 }

@@ -66,7 +66,7 @@ async function VerifyContent({ params }: Pick<PageProps<"/[locale]/verify/[code]
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight text-balance">{t("title")}</h1>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl text-balance">{t("title")}</h1>
 
       <section aria-labelledby="verify-state" className={cn("space-y-4 rounded-2xl border p-5", box)}>
         <div className="flex items-start gap-3">
@@ -118,7 +118,7 @@ async function ValidDetails({ locale, check }: { locale: (typeof routing.locales
 
   return (
     <div className="space-y-3">
-      <dl className="divide-y divide-current/15 rounded-xl border border-current/15 bg-background/70 text-foreground">
+      <dl className="divide-y divide-current/15 rounded-xl border border-current/15 bg-card/70 text-foreground">
         {rows.map(([label, value]) => (
           <div key={label} className="flex flex-wrap items-baseline justify-between gap-x-4 px-4 py-2.5">
             <dt className="text-sm text-muted-foreground">{label}</dt>

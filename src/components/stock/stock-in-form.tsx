@@ -24,7 +24,7 @@ import { useStockError } from "./use-stock-error";
 import { useStockFormat } from "./use-stock-format";
 
 const FIELD_CLASS = cn(
-  "h-12 w-full rounded-xl border border-input bg-background px-4 text-base transition-colors outline-none",
+  "h-12 w-full rounded-xl border border-input bg-card px-4 text-base transition-colors outline-none",
   "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30",
 );
 
@@ -184,7 +184,9 @@ export function StockInForm({ products, suppliers: initialSuppliers, settings, t
     ) : null;
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-6">
+    <form onSubmit={submit} noValidate className="space-y-6 @3xl:grid @3xl:grid-cols-2 @3xl:items-start @3xl:gap-8 @3xl:space-y-0">
+      {/* What came in. */}
+      <div className="min-w-0 space-y-6">
       <div className="space-y-2">
         <Label htmlFor={ids.product} className="text-base font-medium">{t("product")}</Label>
         <select id={ids.product} value={productId} onChange={(event) => chooseProduct(event.target.value)} className={FIELD_CLASS}>
@@ -258,6 +260,10 @@ export function StockInForm({ products, suppliers: initialSuppliers, settings, t
         </span>
       </label>
 
+      </div>
+
+      {/* Who it came from and what was paid. */}
+      <div className="min-w-0 space-y-6">
       {!opening && (
         <>
           <div className="space-y-2">
@@ -334,10 +340,11 @@ export function StockInForm({ products, suppliers: initialSuppliers, settings, t
         <input id={ids.note} type="text" value={note} maxLength={STOCK_NOTE_MAX} onChange={(event) => setNote(event.target.value)} className={FIELD_CLASS} />
       </div>
 
-      <Button type="submit" disabled={saving} className="h-auto min-h-14 w-full py-3 text-base">
+      <Button type="submit" disabled={saving} className="h-auto min-h-11 w-full py-3 text-base">
         <CheckIcon data-icon="inline-start" aria-hidden="true" />
         {t("save")}
       </Button>
+      </div>
     </form>
   );
 }

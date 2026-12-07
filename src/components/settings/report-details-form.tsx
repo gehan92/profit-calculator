@@ -11,7 +11,7 @@ import { REPORT_DETAILS_LIMITS, type ReportDetails } from "@/lib/reports/report-
 import { cn } from "@/lib/utils";
 
 const FIELD_CLASS = cn(
-  "h-14 w-full rounded-xl border border-input bg-background px-4 text-base transition-colors outline-none",
+  "h-14 w-full rounded-xl border border-input bg-card px-4 text-base transition-colors outline-none",
   "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30",
   "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20",
 );
@@ -61,7 +61,7 @@ export function ReportDetailsForm({ initial, initialYearStartMonth }: ReportDeta
   }
 
   return (
-    <form onSubmit={save} className="space-y-5" noValidate>
+    <form onSubmit={save} className="grid gap-5 lg:grid-cols-2 lg:items-start" noValidate>
       <div className="space-y-2">
         <Label htmlFor={ids.owner} className="text-base font-medium">
           {t("ownerName")}
@@ -163,7 +163,7 @@ export function ReportDetailsForm({ initial, initialYearStartMonth }: ReportDeta
         </p>
       </div>
 
-      <Button type="submit" className="h-12 w-full text-base sm:w-auto sm:px-8" disabled={saving}>
+      <Button type="submit" className="w-full text-base sm:w-auto sm:justify-self-start sm:px-8 lg:col-span-2" disabled={saving}>
         {saving ? t("saving") : t("save")}
       </Button>
     </form>

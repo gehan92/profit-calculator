@@ -24,7 +24,7 @@ import { MEMBER_ROLES, type MemberRole } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 
 const FIELD = cn(
-  "h-11 w-full rounded-xl border border-input bg-background px-3 text-base outline-none",
+  "h-11 w-full rounded-xl border border-input bg-card px-3 text-base outline-none",
   "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:opacity-60",
 );
 
@@ -109,7 +109,7 @@ export function FeaturesManager({ initial }: { initial: FeatureFlag[] }) {
   }
 
   return (
-    <div className="max-w-3xl space-y-5">
+    <div className="space-y-5">
       <Panel>
         <p className="text-sm text-pretty text-muted-foreground">
           <strong className="font-semibold text-foreground">Off</strong>: nobody sees it.{" "}
@@ -157,12 +157,12 @@ export function FeaturesManager({ initial }: { initial: FeatureFlag[] }) {
       </div>
 
       {groups.length === 0 ? (
-        <p className="rounded-2xl border border-dashed bg-background p-8 text-center text-muted-foreground">No feature matches.</p>
+        <p className="rounded-2xl border border-dashed bg-card p-8 text-center text-muted-foreground">No feature matches.</p>
       ) : (
         groups.map((group) => (
           <section key={group.name} aria-label={categoryLabel(group.name)} className="space-y-2">
             <h2 className="px-1 text-sm font-semibold text-muted-foreground">{categoryLabel(group.name)}</h2>
-            <ul className="space-y-2">
+            <ul className="grid gap-2 xl:grid-cols-2 xl:items-start">
               {group.items.map((flag) => (
                 <li key={flag.key}>
                   <FeatureRow flag={flag} onSaved={replace} />
@@ -204,7 +204,7 @@ function FeatureRow({ flag, onSaved }: { flag: FeatureFlag; onSaved: (flag: Feat
   }
 
   return (
-    <article aria-label={flag.name} className="space-y-3 rounded-2xl border bg-background p-4 sm:p-5">
+    <article aria-label={flag.name} className="space-y-3 rounded-2xl border bg-card p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -236,7 +236,7 @@ function FeatureRow({ flag, onSaved }: { flag: FeatureFlag; onSaved: (flag: Feat
             value={flag.minPlan}
             disabled={saving || !editable.minPlan}
             onChange={(event) => void save({ minPlan: event.target.value as FeaturePlan }, `${flag.name}: ${PLAN_LABELS[event.target.value as FeaturePlan]} plan`)}
-            className="h-10 rounded-lg border border-input bg-background px-2 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/30 disabled:opacity-60"
+            className="h-10 rounded-lg border border-input bg-card px-2 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/30 disabled:opacity-60"
           >
             {FEATURE_PLANS.map((plan) => (
               <option key={plan} value={plan}>
@@ -267,7 +267,7 @@ function Badge({ children }: { children: React.ReactNode }) {
 }
 
 const STATUS_STYLE: Record<FeatureStatus, string> = {
-  off: "bg-background text-foreground shadow-sm",
+  off: "bg-card text-foreground shadow-sm",
   beta: "bg-warning text-warning-foreground",
   on: "bg-primary text-primary-foreground",
 };

@@ -103,7 +103,7 @@ export function ReportActions({ locale, kind, slug, query, shareText, canPdf, ca
           id={languageId}
           value={language}
           onChange={(event) => isAppLocale(event.target.value) && setLanguage(event.target.value)}
-          className="h-11 rounded-xl border border-input bg-background px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
+          className="h-11 rounded-xl border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
         >
           {LOCALES.map((code) => (
             <option key={code} value={code}>
@@ -121,18 +121,18 @@ export function ReportActions({ locale, kind, slug, query, shareText, canPdf, ca
           </Button>
         )}
         {canExcel && (
-          <Button type="button" variant="outline" onClick={() => download("xlsx")} disabled={busy !== null} className="bg-background sm:min-w-44">
+          <Button type="button" variant="outline" onClick={() => download("xlsx")} disabled={busy !== null} className="bg-card sm:min-w-44">
             <FileSpreadsheetIcon data-icon="inline-start" aria-hidden="true" />
             {busy === "xlsx" ? t("preparing") : t("excel")}
           </Button>
         )}
-        <Button asChild variant="outline" className="bg-background sm:min-w-32">
+        <Button asChild variant="outline" className="bg-card sm:min-w-32">
           <a href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener noreferrer" onClick={shared}>
             <Share2Icon data-icon="inline-start" aria-hidden="true" />
             {t("share")}
           </a>
         </Button>
-        <Button type="button" variant="outline" onClick={print} disabled={busy !== null} className="bg-background sm:min-w-32">
+        <Button type="button" variant="outline" onClick={print} disabled={busy !== null} className="bg-card sm:min-w-32">
           <PrinterIcon data-icon="inline-start" aria-hidden="true" />
           {t("print")}
         </Button>

@@ -11,7 +11,7 @@ import { HISTORY_REASONS } from "@/lib/stock/history-filters";
 import { MOVEMENT_KINDS, type MovementKind } from "@/lib/stock/stock";
 import type { StockMovementReason } from "@/lib/stock/stock-input";
 
-const FIELD = "h-11 w-full rounded-xl border border-input bg-background px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30";
+const FIELD = "h-11 w-full rounded-xl border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30";
 
 /** What the Stock movement report can be narrowed to: the product and supplier choices of the shop. */
 export interface StockChoices {

@@ -17,7 +17,7 @@ import { useStockError } from "./use-stock-error";
 import { useStockFormat } from "./use-stock-format";
 
 const BOX_CLASS = cn(
-  "h-12 w-full rounded-xl border border-input bg-background px-4 text-base transition-colors outline-none",
+  "h-12 w-full rounded-xl border border-input bg-card px-4 text-base transition-colors outline-none",
   "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30",
 );
 
@@ -104,13 +104,13 @@ export function StockCountView({ lines, today }: StockCountViewProps) {
 
   return (
     <div className="space-y-5">
-      <ul className="space-y-3">
+      <ul className="grid-fit items-start gap-3">
         {lines.map((line, index) => {
           const value = typed[line.batchId] ?? { counted: "", loose: "" };
           const difference = countDifference(line, entries[line.batchId]);
           const id = `${baseId}-${index}`;
           return (
-            <li key={line.batchId} className="space-y-3 rounded-2xl border bg-background p-4">
+            <li key={line.batchId} className="space-y-3 rounded-2xl border bg-card p-4">
               <div>
                 <p className="font-semibold break-words">{line.productName}</p>
                 <p className="text-sm text-muted-foreground">{t("batchFrom", { date: format.date(line.receivedOn) })}</p>
@@ -147,7 +147,7 @@ export function StockCountView({ lines, today }: StockCountViewProps) {
               </div>
 
               {difference && (
-                <p role="status" className={cn("rounded-xl px-3 py-2 text-sm font-medium", difference.valueCents < 0 ? "bg-loss/10 text-loss" : "bg-profit/10 text-profit")}>
+                <p role="status" className={cn("rounded-xl px-3 py-2 text-sm font-medium", difference.valueCents < 0 ? "bg-loss-soft text-loss" : "bg-profit-soft text-profit")}>
                   {t("difference", {
                     change: format.quantity({ qty: difference.qty, loose: difference.loose, unit: line.unit, looseUnit: line.looseUnit }),
                     value: format.money(difference.valueCents),
@@ -164,7 +164,7 @@ export function StockCountView({ lines, today }: StockCountViewProps) {
         })}
       </ul>
 
-      <div className="sticky bottom-20 space-y-2 rounded-2xl border bg-background/95 p-4 shadow-lg backdrop-blur lg:bottom-4">
+      <div className="sticky bottom-20 space-y-2 rounded-2xl border bg-card/95 p-4 shadow-pop backdrop-blur lg:bottom-4 lg:flex lg:items-center lg:justify-between lg:gap-4 lg:space-y-0">
         <p className="text-sm" aria-live="polite">
           {counted === 0
             ? t("nothingCounted")
@@ -172,7 +172,7 @@ export function StockCountView({ lines, today }: StockCountViewProps) {
               ? t("allMatch", { count: counted })
               : t("summary", { counted, differ: changes.length, value: format.money(worth) })}
         </p>
-        <Button type="button" className="h-12 w-full text-base" disabled={changes.length === 0 || saving} onClick={() => setConfirming(true)}>
+        <Button type="button" className="w-full text-base lg:w-auto lg:min-w-64" disabled={changes.length === 0 || saving} onClick={() => setConfirming(true)}>
           {saving ? t("saving") : t("save", { count: changes.length })}
         </Button>
       </div>

@@ -103,7 +103,7 @@ export function ProductStockView({ product, batches, movements, correctedIds, su
 
       <div className="flex flex-wrap gap-2">
         {canAddStock && (
-          <Button asChild className="h-12 px-5 text-base">
+          <Button asChild className="px-5 text-base">
             <Link href={`${dashboardRoutes.stockIn}?product=${product.id}`}>
               <PackagePlusIcon data-icon="inline-start" aria-hidden="true" />
               {t("stockIn")}
@@ -112,7 +112,7 @@ export function ProductStockView({ product, batches, movements, correctedIds, su
         )}
         {canOpenPacks && product.packSize !== null && product.looseUnit !== null && (
           <>
-            <Button type="button" variant="outline" className="h-12 bg-background px-5 text-base" onClick={() => setOpenPack(true)}>
+            <Button type="button" variant="outline" className="bg-card px-5 text-base" onClick={() => setOpenPack(true)}>
               <PackageOpenIcon data-icon="inline-start" aria-hidden="true" />
               {t("openPack.button")}
             </Button>
@@ -129,18 +129,20 @@ export function ProductStockView({ product, batches, movements, correctedIds, su
         )}
         {canManage && !settings.batches && defaultBatch && (
           <>
-            <Button type="button" variant="outline" className="h-12 bg-background px-5 text-base" onClick={() => setSheet({ mode: "adjust", batch: defaultBatch })}>
+            <Button type="button" variant="outline" className="bg-card px-5 text-base" onClick={() => setSheet({ mode: "adjust", batch: defaultBatch })}>
               {t("adjust")}
             </Button>
-            <Button type="button" variant="outline" className="h-12 bg-background px-5 text-base" onClick={() => setSheet({ mode: "count", batch: defaultBatch })}>
+            <Button type="button" variant="outline" className="bg-card px-5 text-base" onClick={() => setSheet({ mode: "count", batch: defaultBatch })}>
               {t("count")}
             </Button>
           </>
         )}
       </div>
 
+      {/* Batches and history side by side on wide screens. */}
+      <div className={settings.batches ? "grid gap-6 xl:grid-cols-2 xl:items-start" : undefined}>
       {settings.batches && (
-        <section className="space-y-3" aria-labelledby="stock-batches">
+        <section className="min-w-0 space-y-3" aria-labelledby="stock-batches">
           <h2 id="stock-batches" className="text-lg font-semibold">{t("batches")}</h2>
           {batches.length === 0 ? (
             <p className="rounded-xl bg-muted/60 p-4 text-muted-foreground">{t("noBatches")}</p>
@@ -150,7 +152,7 @@ export function ProductStockView({ product, batches, movements, correctedIds, su
                 const state = batchState(batch, today);
                 const owed = batch.totalCostCents - batch.paidCents;
                 return (
-                  <li key={batch.id} className="space-y-2 rounded-2xl border bg-background p-4">
+                  <li key={batch.id} className="space-y-2 rounded-2xl border bg-card p-4">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold">{t("receivedOn", { date: format.date(batch.receivedOn) })}</span>
                       {batch.isOpening && <Badge variant="secondary">{t("badge.opening")}</Badge>}
@@ -172,10 +174,10 @@ export function ProductStockView({ product, batches, movements, correctedIds, su
                     {owed > 0 && <p className="text-sm font-medium text-destructive">{t("stillOwed", { amount: format.money(owed) })}</p>}
                     {canManage && state !== "empty" && (
                       <div className="flex flex-wrap gap-2 pt-1">
-                        <Button type="button" size="sm" variant="outline" className="min-h-10 bg-background" onClick={() => setSheet({ mode: "adjust", batch })}>
+                        <Button type="button" size="sm" variant="outline" className="min-h-10 bg-card" onClick={() => setSheet({ mode: "adjust", batch })}>
                           {t("adjust")}
                         </Button>
-                        <Button type="button" size="sm" variant="outline" className="min-h-10 bg-background" onClick={() => setSheet({ mode: "count", batch })}>
+                        <Button type="button" size="sm" variant="outline" className="min-h-10 bg-card" onClick={() => setSheet({ mode: "count", batch })}>
                           {t("count")}
                         </Button>
                       </div>
@@ -188,12 +190,12 @@ export function ProductStockView({ product, batches, movements, correctedIds, su
         </section>
       )}
 
-      <section className="space-y-3" aria-labelledby="stock-history">
+      <section className="min-w-0 space-y-3" aria-labelledby="stock-history">
         <h2 id="stock-history" className="text-lg font-semibold">{t("history")}</h2>
         {movements.length === 0 ? (
           <p className="rounded-xl bg-muted/60 p-4 text-muted-foreground">{t("noHistory")}</p>
         ) : (
-          <ul className="divide-y rounded-2xl border bg-background">
+          <ul className="divide-y rounded-2xl border bg-card">
             {movements.map((movement) => (
               <li key={movement.id} className="flex items-start gap-3 p-4">
                 <span className="min-w-0 flex-1 space-y-0.5">
@@ -218,6 +220,7 @@ export function ProductStockView({ product, batches, movements, correctedIds, su
           </ul>
         )}
       </section>
+      </div>
 
       <BatchSheet target={sheet} unit={product.unit} looseUnit={product.looseUnit} today={today} onClose={() => setSheet(null)} />
       <ConfirmDialog

@@ -6,14 +6,16 @@ interface LogoProps {
   className?: string;
   /** Hide the name on very small screens to leave room for the language switch. */
   compactOnMobile?: boolean;
+  /** Where a click goes. The public site keeps "/"; signed-in screens pass their own first screen. */
+  href?: string;
 }
 
-export async function Logo({ className, compactOnMobile = false }: LogoProps) {
+export async function Logo({ className, compactOnMobile = false, href = "/" }: LogoProps) {
   const t = await getTranslations("common");
 
   return (
     <Link
-      href="/"
+      href={href}
       aria-label={t("appName")}
       className={cn("flex shrink-0 items-center gap-2.5 rounded-lg", className)}
     >

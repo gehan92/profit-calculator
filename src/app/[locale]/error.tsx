@@ -27,10 +27,10 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
       title={t("title")}
       actions={
         <>
-          <Button type="button" size="lg" className="h-auto min-h-14 py-2 text-center leading-tight whitespace-normal w-full sm:w-auto sm:px-8" onClick={reset}>
+          <Button type="button" size="lg" className="h-auto min-h-11 py-2 text-center leading-tight whitespace-normal w-full sm:w-auto sm:px-8" onClick={reset}>
             {t("retry")}
           </Button>
-          <Button asChild variant="ghost" size="lg" className="h-auto min-h-14 py-2 text-center leading-tight whitespace-normal w-full sm:w-auto">
+          <Button asChild variant="ghost" size="lg" className="h-auto min-h-11 py-2 text-center leading-tight whitespace-normal w-full sm:w-auto">
             <Link href="/">{tCommon("backHome")}</Link>
           </Button>
         </>

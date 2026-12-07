@@ -62,7 +62,7 @@ export function NotificationsForm({ initial }: { initial: NotificationSettings }
   }
 
   return (
-    <form onSubmit={save} className="space-y-5" noValidate>
+    <form onSubmit={save} className="grid gap-5 xl:grid-cols-3 xl:items-start" noValidate>
       <div className="space-y-3">
         <SwitchRow
           label={t("notifications.dailyLabel")}
@@ -81,7 +81,7 @@ export function NotificationsForm({ initial }: { initial: NotificationSettings }
               onChange={(event) => setSettings((current) => ({ ...current, dailyTime: event.target.value }))}
               aria-invalid={timeValid ? undefined : true}
               className={cn(
-                "h-14 w-full rounded-xl border border-input bg-background px-4 text-base outline-none sm:w-48",
+                "h-14 w-full rounded-xl border border-input bg-card px-4 text-base outline-none sm:w-48",
                 "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30",
                 "aria-invalid:border-destructive",
               )}
@@ -101,9 +101,9 @@ export function NotificationsForm({ initial }: { initial: NotificationSettings }
         onChange={(payments) => setSettings((current) => ({ ...current, payments }))}
       />
 
-      <p className="rounded-xl bg-muted p-3 text-sm text-pretty text-muted-foreground">{t("notifications.note")}</p>
+      <p className="rounded-xl bg-muted p-3 text-sm text-pretty text-muted-foreground xl:col-span-3">{t("notifications.note")}</p>
 
-      <Button type="submit" className="h-12 w-full text-base sm:w-auto sm:px-8" disabled={saving || !timeValid}>
+      <Button type="submit" className="w-full text-base sm:w-auto sm:justify-self-start sm:px-8 xl:col-span-3" disabled={saving || !timeValid}>
         {saving ? t("common.saving") : t("common.save")}
       </Button>
     </form>

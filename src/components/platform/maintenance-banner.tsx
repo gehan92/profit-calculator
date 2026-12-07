@@ -13,7 +13,7 @@ export async function MaintenanceBanner() {
 
   const t = await getTranslations("maintenance");
   return (
-    <div role="status" data-testid="maintenance-banner" className="border-b bg-warning/15">
+    <div role="status" data-testid="maintenance-banner" className="border-b bg-warning-soft">
       <div className="mx-auto flex max-w-6xl items-start gap-3 px-4 py-3 text-sm sm:px-6">
         <WrenchIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-warning-foreground" />
         <p>

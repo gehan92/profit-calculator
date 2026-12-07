@@ -37,12 +37,12 @@ export function StockSettingsForm({ initial }: { initial: StockSettings }) {
   }
 
   return (
-    <ul className="divide-y rounded-2xl border bg-background">
+    <ul className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
       {STOCK_SETTING_KEYS.map((key) => {
         const disabled = saving !== null || (key !== "stock" && !settings.stock);
         const id = `stock-setting-${key}`;
         return (
-          <li key={key} className="flex items-start gap-4 p-4">
+          <li key={key} className="flex items-start gap-4 rounded-2xl border bg-card p-4 sm:p-5">
             <label htmlFor={id} className="min-w-0 flex-1 space-y-1">
               <span className="block font-medium">{t(`${key}.title`)}</span>
               <span className="block text-sm text-pretty text-muted-foreground">{t(`${key}.body`)}</span>

@@ -21,7 +21,7 @@ import { useStockError } from "./use-stock-error";
 import { useStockFormat } from "./use-stock-format";
 
 const FIELD_CLASS = cn(
-  "h-12 w-full rounded-xl border border-input bg-background px-4 text-base transition-colors outline-none",
+  "h-12 w-full rounded-xl border border-input bg-card px-4 text-base transition-colors outline-none",
   "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30",
 );
 
@@ -46,7 +46,7 @@ export function SuppliersView({ balances, suppliers, today, canManage }: Supplie
   return (
     <div className="space-y-5">
       {canManage && (
-        <Button type="button" className="h-12 px-5 text-base" onClick={() => setPanel({ kind: "edit", supplier: null })}>
+        <Button type="button" className="px-5 text-base" onClick={() => setPanel({ kind: "edit", supplier: null })}>
           <PlusIcon data-icon="inline-start" aria-hidden="true" />
           {t("add")}
         </Button>
@@ -65,11 +65,11 @@ export function SuppliersView({ balances, suppliers, today, canManage }: Supplie
           <p className="text-sm text-pretty text-muted-foreground">{t("emptyBody")}</p>
         </div>
       ) : (
-        <ul className="space-y-3">
+        <ul className="grid-fit gap-3">
           {balances.map((balance) => {
             const overdue = balance.nextDue !== null && balance.owedCents > 0 && balance.nextDue < today;
             return (
-              <li key={balance.supplierId} className="space-y-2 rounded-2xl border bg-background p-4">
+              <li key={balance.supplierId} className="space-y-2 rounded-2xl border bg-card p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-semibold break-words">{balance.name}</span>
                   {overdue && <Badge variant="destructive">{t("overdue")}</Badge>}
@@ -92,7 +92,7 @@ export function SuppliersView({ balances, suppliers, today, canManage }: Supplie
                         {t("pay")}
                       </Button>
                     )}
-                    <Button type="button" size="sm" variant="outline" className="min-h-10 bg-background" onClick={() => setPanel({ kind: "edit", supplier: byId.get(balance.supplierId) ?? null })}>
+                    <Button type="button" size="sm" variant="outline" className="min-h-10 bg-card" onClick={() => setPanel({ kind: "edit", supplier: byId.get(balance.supplierId) ?? null })}>
                       {t("edit")}
                     </Button>
                   </div>
@@ -174,11 +174,11 @@ function SupplierForm({ supplier, onDone }: { supplier: Supplier | null; onDone:
             {error}
           </p>
         )}
-        <Button type="submit" disabled={saving} className="h-auto min-h-14 w-full py-3 text-base">
+        <Button type="submit" disabled={saving} className="h-auto min-h-11 w-full py-3 text-base">
           {t("save")}
         </Button>
         {supplier && (
-          <Button type="button" variant="outline" disabled={saving} className="h-12 w-full bg-background text-base" onClick={() => setConfirming(true)}>
+          <Button type="button" variant="outline" disabled={saving} className="w-full bg-card text-base" onClick={() => setConfirming(true)}>
             {t("putAwayButton")}
           </Button>
         )}
@@ -243,7 +243,7 @@ function PayForm({ balance, today, onDone }: { balance: SupplierBalance; today: 
             {error}
           </p>
         )}
-        <Button type="submit" disabled={saving} className="h-auto min-h-14 w-full py-3 text-base">
+        <Button type="submit" disabled={saving} className="h-auto min-h-11 w-full py-3 text-base">
           {t("payButton")}
         </Button>
       </form>

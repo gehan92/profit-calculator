@@ -18,7 +18,7 @@ export function DeviceList({ devices }: { devices: readonly SignedInDevice[] }) 
   const t = useTranslations("accountPage.security");
 
   return (
-    <ul className="divide-y rounded-xl border bg-background">
+    <ul className="divide-y rounded-xl border bg-card">
       {devices.map((device) => {
         const { browser, os } = describeDevice(device.userAgent);
         const label =

@@ -13,7 +13,7 @@ export default async function NotFound() {
         <CompassIcon aria-hidden="true" className="size-7" />
       </span>
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold">{t("notFound.title")}</h1>
+        <h1 className="text-2xl font-bold sm:text-3xl">{t("notFound.title")}</h1>
         <p className="text-muted-foreground">{t("notFound.body")}</p>
       </div>
       <Button asChild>

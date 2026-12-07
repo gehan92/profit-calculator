@@ -103,7 +103,7 @@ export function NumberField({
           aria-invalid={invalid || undefined}
           aria-describedby={hintId}
           className={cn(
-            "money h-14 w-full min-w-0 rounded-xl border border-input bg-background px-4 text-lg font-semibold transition-colors outline-none",
+            "money h-14 w-full min-w-0 rounded-xl border border-input bg-card px-4 text-lg font-semibold transition-colors outline-none",
             "placeholder:font-normal placeholder:text-muted-foreground/70",
             "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30",
             "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20",

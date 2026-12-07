@@ -38,7 +38,7 @@ export async function BankCheckList({ locale, currency, checks, text, canSwitch,
       {checks.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("empty")}</p>
       ) : (
-        <ul className="divide-y rounded-2xl border bg-background">
+        <ul className="divide-y rounded-2xl border bg-card">
           {checks.map((check) => {
             const expired = new Date(check.expiresAt) < now;
             const status = check.revoked ? t("statusOff") : expired ? t("statusExpired") : t("statusValid", { date: dayOf(check.expiresAt) });

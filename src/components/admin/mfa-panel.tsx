@@ -208,7 +208,7 @@ function CodeForm(props: {
         placeholder="123456"
         aria-invalid={error !== null || undefined}
         className={cn(
-          "h-12 w-full max-w-48 rounded-xl border border-input bg-background px-4 font-mono text-lg tracking-widest transition-colors outline-none",
+          "h-12 w-full max-w-48 rounded-xl border border-input bg-card px-4 font-mono text-lg tracking-widest transition-colors outline-none",
           "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30",
           "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20",
         )}
@@ -226,7 +226,7 @@ function CodeForm(props: {
 
 function ErrorLine({ text }: { text: string }) {
   return (
-    <p role="alert" className="rounded-xl bg-loss/10 p-3 text-sm font-medium text-loss">
+    <p role="alert" className="rounded-xl bg-loss-soft p-3 text-sm font-medium text-loss">
       {text}
     </p>
   );

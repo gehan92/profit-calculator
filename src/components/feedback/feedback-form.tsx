@@ -65,7 +65,7 @@ export function FeedbackForm() {
         <CircleCheckIcon aria-hidden="true" className="mx-auto size-10 text-primary" />
         <h2 className="text-xl font-semibold">{t("thanksTitle")}</h2>
         <p className="text-pretty">{t("thanksBody")}</p>
-        <Button variant="outline" className="bg-background" onClick={() => setStatus("typing")}>
+        <Button variant="outline" className="bg-card" onClick={() => setStatus("typing")}>
           {t("sendAnother")}
         </Button>
       </div>
@@ -77,7 +77,7 @@ export function FeedbackForm() {
   return (
     <form onSubmit={submit} noValidate className="space-y-5">
       {error && (
-        <p role="alert" className="rounded-xl bg-loss/10 p-4 text-sm font-medium text-loss">
+        <p role="alert" className="rounded-xl bg-loss-soft p-4 text-sm font-medium text-loss">
           {error}
         </p>
       )}
@@ -134,7 +134,7 @@ export function FeedbackForm() {
 
       {page && <p className="text-sm text-muted-foreground">{t("pageNote", { page })}</p>}
 
-      <Button type="submit" size="lg" className="h-auto min-h-14 py-2 text-center leading-tight whitespace-normal w-full sm:w-auto sm:px-8" disabled={sending}>
+      <Button type="submit" size="lg" className="h-auto min-h-11 py-2 text-center leading-tight whitespace-normal w-full sm:w-auto sm:px-8" disabled={sending}>
         <SendIcon data-icon="inline-start" aria-hidden="true" />
         {sending ? t("sending") : t("send")}
       </Button>

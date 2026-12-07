@@ -47,7 +47,7 @@ export function DeleteAccountCard() {
       <Button
         type="button"
         variant="outline"
-        className="h-auto min-h-12 w-full border-destructive/40 bg-background py-2 text-base whitespace-normal text-destructive hover:bg-destructive/10 hover:text-destructive sm:w-auto sm:px-6"
+        className="h-auto min-h-12 w-full border-destructive/40 bg-card py-2 text-base whitespace-normal text-destructive hover:bg-destructive/10 hover:text-destructive sm:w-auto sm:px-6"
         onClick={() => setOpen(true)}
       >
         <Trash2Icon data-icon="inline-start" aria-hidden="true" />

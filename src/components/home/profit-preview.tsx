@@ -33,7 +33,7 @@ export async function ProfitPreview() {
         aria-hidden="true"
         className="absolute -inset-4 -z-10 rounded-[2rem] bg-linear-to-br from-primary-soft via-accent to-transparent blur-2xl"
       />
-      <div className="rounded-2xl border bg-background p-5 shadow-xl shadow-primary/10">
+      <div className="rounded-2xl border bg-card p-5 shadow-card">
         <figcaption className="mb-4 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           {t("previewLabel")}
         </figcaption>
@@ -42,14 +42,14 @@ export async function ProfitPreview() {
           {rows.map((row) => (
             <div key={row.label} className="flex items-center justify-between gap-4">
               <dt className="text-sm text-muted-foreground">{row.label}</dt>
-              <dd className="money rounded-lg bg-card px-3 py-1.5 text-sm font-medium">
+              <dd className="money rounded-lg bg-muted/60 px-3 py-1.5 text-sm font-medium">
                 {row.value.format(locale, { trimZeroCents: true })}
               </dd>
             </div>
           ))}
         </dl>
 
-        <div className="mt-5 rounded-xl bg-profit/10 p-4">
+        <div className="mt-5 rounded-xl bg-profit-soft p-4">
           <p className="text-xs font-semibold tracking-wide text-profit-foreground uppercase">
             {t("previewProfit")}
           </p>

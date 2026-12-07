@@ -46,7 +46,7 @@ export function ExportMyDataCard() {
     <Button
       type="button"
       variant="outline"
-      className="h-auto min-h-12 w-full bg-background px-5 py-2 text-base whitespace-normal sm:w-auto"
+      className="h-auto min-h-12 w-full bg-card px-5 py-2 text-base whitespace-normal sm:w-auto"
       disabled={busy}
       onClick={() => void download()}
     >

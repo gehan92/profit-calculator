@@ -75,7 +75,7 @@ function CountTooltip({ active, payload, unit }: TooltipContentProps & { unit: s
   if (!point) return null;
 
   return (
-    <div className="rounded-xl border bg-background px-3 py-2 text-sm shadow-lg">
+    <div className="rounded-xl border bg-card px-3 py-2 text-sm shadow-pop">
       <p className="text-xs text-muted-foreground">{formatWeekdayDayMonth(point.date)}</p>
       <p className="mt-0.5 text-base font-semibold text-foreground">
         {point.value}

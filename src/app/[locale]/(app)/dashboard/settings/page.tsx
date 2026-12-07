@@ -38,7 +38,7 @@ export async function generateMetadata({
  */
 export default function SettingsPage({ params }: PageProps<"/[locale]/dashboard/settings">) {
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="w-full px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <Suspense fallback={<SettingsSkeleton />}>
         <SettingsContent params={params} />
       </Suspense>
@@ -64,32 +64,59 @@ async function SettingsContent({ params }: Pick<PageProps<"/[locale]/dashboard/s
   const showStockSettings = stockSwitch !== undefined && stockSwitch.status !== "off";
 
   return (
-    <div className="space-y-5">
-      <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+    <div className="grid gap-5 lg:grid-cols-2 lg:items-start 2xl:grid-cols-3">
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl lg:col-span-2 2xl:col-span-3">{t("title")}</h1>
 
+      <div className="min-w-0 space-y-5">
       <SettingsCard id="shop" title={t("shopTitle")}>
         <ShopSettingsForm
           initial={{ name: membership.business.name, currency: membership.business.currency }}
         />
       </SettingsCard>
 
+      <SettingsCard id="export" title={t("exportTitle")} description={t("exportBody")}>
+        <ExportCard />
+      </SettingsCard>
+      </div>
+
+      <div className="min-w-0 space-y-5">
       {lowMarginOn && (
         <SettingsCard id="low-margin" title={t("lowMarginTitle")} description={t("lowMarginBody")}>
           <LowMarginForm initialPct={membership.business.low_margin_pct} />
         </SettingsCard>
       )}
 
+      <SettingsCard id="account" title={t("accountTitle")}>
+        {user.email && (
+          <p className="text-sm">
+            <span className="block text-muted-foreground">{tAccount("loggedInAs")}</span>
+            <span className="block font-medium break-all">{user.email}</span>
+          </p>
+        )}
+        <SettingsLink href={ACCOUNT_PATH} icon={UserCogIcon} title={t("accountPageLink")} body={t("accountPageHint")} />
+        {/* A real form: logging out works even before the page's JavaScript has loaded. */}
+        <LogoutForm locale={locale}>
+          <Button type="submit" variant="outline" className="w-full bg-card text-base sm:w-auto sm:px-6">
+            <LogOutIcon data-icon="inline-start" aria-hidden="true" />
+            {tAccount("logout")}
+          </Button>
+        </LogoutForm>
+      </SettingsCard>
+      </div>
+
       {/* The shop's own lists (Part D8, D9). */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid min-w-0 grid-cols-1 gap-4 lg:col-span-2 lg:grid-cols-2 2xl:col-span-1 2xl:grid-cols-1">
         <SettingsLink
           href={dashboardRoutes.categories}
           icon={TagsIcon}
+          tone="violet"
           title={t("categoriesTitle")}
           body={t("categoriesBody")}
         />
         <SettingsLink
           href={dashboardRoutes.products}
           icon={PackageIcon}
+          tone="info"
           title={t("productsTitle")}
           body={t("productsBody")}
         />
@@ -97,6 +124,7 @@ async function SettingsContent({ params }: Pick<PageProps<"/[locale]/dashboard/s
           <SettingsLink
             href={dashboardRoutes.stockSettings}
             icon={BoxesIcon}
+            tone="warning"
             title={t("stockTitle")}
             body={t("stockBody")}
           />
@@ -111,27 +139,6 @@ async function SettingsContent({ params }: Pick<PageProps<"/[locale]/dashboard/s
           />
         )}
       </div>
-
-      <SettingsCard id="export" title={t("exportTitle")} description={t("exportBody")}>
-        <ExportCard />
-      </SettingsCard>
-
-      <SettingsCard id="account" title={t("accountTitle")}>
-        {user.email && (
-          <p className="text-sm">
-            <span className="block text-muted-foreground">{tAccount("loggedInAs")}</span>
-            <span className="block font-medium break-all">{user.email}</span>
-          </p>
-        )}
-        <SettingsLink href={ACCOUNT_PATH} icon={UserCogIcon} title={t("accountPageLink")} body={t("accountPageHint")} />
-        {/* A real form: logging out works even before the page's JavaScript has loaded. */}
-        <LogoutForm locale={locale}>
-          <Button type="submit" variant="outline" className="h-12 w-full bg-background text-base sm:w-auto sm:px-6">
-            <LogOutIcon data-icon="inline-start" aria-hidden="true" />
-            {tAccount("logout")}
-          </Button>
-        </LogoutForm>
-      </SettingsCard>
     </div>
   );
 }

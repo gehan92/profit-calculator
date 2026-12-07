@@ -55,7 +55,7 @@ export async function generateMetadata({
  */
 export default function ReportPage({ params, searchParams }: PageProps<"/[locale]/dashboard/reports/[kind]">) {
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="w-full px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <Suspense fallback={<ReportSkeleton />}>
         <ReportContent params={params} searchParams={searchParams} />
       </Suspense>

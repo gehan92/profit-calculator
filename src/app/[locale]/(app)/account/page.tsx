@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/account"
  */
 export default function AccountPage({ params, searchParams }: PageProps<"/[locale]/account">) {
   return (
-    <div className="space-y-5 py-6 sm:py-8">
+    <div className="w-full space-y-5 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <Suspense fallback={<AccountSkeleton />}>
         <AccountContent params={params} searchParams={searchParams} />
       </Suspense>
@@ -68,7 +68,7 @@ async function AccountContent({
       </Link>
 
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("title")}</h1>
         <p className="text-pretty text-muted-foreground">{t("subtitle")}</p>
       </div>
 

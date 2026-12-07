@@ -60,7 +60,7 @@ async function PausedScreen({ locale }: { locale: AppLocale }) {
       actions={
         <>
           {whatsapp && (
-            <Button asChild size="lg" className="h-auto min-h-14 py-2 text-center leading-tight whitespace-normal w-full sm:w-auto">
+            <Button asChild size="lg" className="h-auto min-h-11 py-2 text-center leading-tight whitespace-normal w-full sm:w-auto">
               <a href={whatsapp} target="_blank" rel="noopener noreferrer" data-testid="paused-whatsapp">
                 <MessageCircleIcon data-icon="inline-start" aria-hidden="true" />
                 {t("whatsapp")}
@@ -68,7 +68,7 @@ async function PausedScreen({ locale }: { locale: AppLocale }) {
             </Button>
           )}
           <LogoutForm locale={locale} className="w-full sm:w-auto">
-            <Button type="submit" variant="outline" size="lg" className="h-auto min-h-14 py-2 text-center leading-tight whitespace-normal w-full bg-background sm:w-auto">
+            <Button type="submit" variant="outline" size="lg" className="h-auto min-h-11 py-2 text-center leading-tight whitespace-normal w-full bg-card sm:w-auto">
               <LogOutIcon data-icon="inline-start" aria-hidden="true" />
               {tAccount("logout")}
             </Button>

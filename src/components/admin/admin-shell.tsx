@@ -1,4 +1,4 @@
-import { LogOutIcon, StoreIcon } from "lucide-react";
+import { LogOutIcon, ShieldCheckIcon, StoreIcon } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -26,29 +26,35 @@ export async function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-dvh flex-col lg:flex-row">
-      <aside className="bg-sidebar text-sidebar-foreground lg:sticky lg:top-0 lg:h-dvh lg:w-60 lg:shrink-0">
-        <div className="flex h-full flex-col gap-4 px-4 py-4 lg:px-0 lg:py-5">
-          <div className="flex items-center justify-between gap-3 lg:px-6">
-            <p className="font-semibold tracking-tight">
-              Profit Calculator <span className="font-normal text-sidebar-foreground/70">Admin</span>
+      <aside className="bg-sidebar text-sidebar-foreground lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:shrink-0">
+        <div className="flex h-full flex-col gap-4 px-4 py-4 lg:px-0 lg:py-0">
+          <div className="flex items-center justify-between gap-3 lg:h-16 lg:shrink-0 lg:border-b lg:border-sidebar-border lg:px-5">
+            <p className="flex items-center gap-2.5 font-semibold tracking-tight">
+              <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/15">
+                <ShieldCheckIcon className="size-5" />
+              </span>
+              <span className="leading-tight">
+                Profit Calculator
+                <span className="block text-xs font-medium text-sidebar-foreground/70">Admin panel</span>
+              </span>
             </p>
             <span className="rounded-full bg-sidebar-accent px-2.5 py-0.5 text-xs font-medium lg:hidden">{roleLabel}</span>
           </div>
 
           <AdminNav items={items} variant="sidebar" />
 
-          <div className="mt-auto hidden space-y-3 border-t border-sidebar-border px-6 pt-4 lg:block">
+          <div className="mt-auto hidden space-y-3 border-t border-sidebar-border px-5 py-4 lg:block">
             <AccountBlock email={context.user.email} roleLabel={roleLabel} />
           </div>
         </div>
       </aside>
 
       <div className="min-w-0 flex-1">
-        <main id="main-content" className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+        <main id="main-content" className="w-full px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
           {children}
         </main>
         {/* On phones the account block sits under the page. */}
-        <div className="border-t bg-background px-4 py-4 lg:hidden">
+        <div className="border-t bg-card px-4 py-4 lg:hidden">
           <AccountBlock email={context.user.email} roleLabel={roleLabel} onLight />
         </div>
       </div>

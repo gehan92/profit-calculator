@@ -35,7 +35,7 @@ export async function generateMetadata({
  */
 export default function EntriesPage({ params, searchParams }: PageProps<"/[locale]/dashboard/entries">) {
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="w-full px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <Suspense fallback={<EntriesPageSkeleton />}>
         <EntriesContent params={params} searchParams={searchParams} />
       </Suspense>
@@ -67,7 +67,7 @@ async function EntriesContent({ params, searchParams }: PageProps<"/[locale]/das
 
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-semibold tracking-tight">
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
         {membership.role === "staff" ? t("myEntries") : t("entries")}
       </h1>
       <CurrencyProvider currency={membership.business.currency}>

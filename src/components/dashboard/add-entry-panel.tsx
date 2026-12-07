@@ -135,6 +135,7 @@ export function AddEntryPanel({ role, initialType }: AddEntryPanelProps) {
       onSave={save}
       initialType={initialType}
       autoFocusAmount
+      columns
       allowNewCategory={can(role, "manageCategories")}
     />
   );

@@ -7,6 +7,7 @@ import { SegmentedControl } from "@/components/calculators/segmented-control";
 import { useCalcFormat } from "@/components/calculators/use-calc-format";
 import { useProducts } from "@/components/shop-catalog-context";
 import { Button } from "@/components/ui/button";
+import { EmptyState as EmptyPanel } from "@/components/ui/empty-state";
 import { marginAlert } from "@/lib/calc";
 import {
   FREE_PRODUCT_LIMIT,
@@ -73,14 +74,14 @@ export function ProductsView({ companyNames, isPro, lowMarginLimit }: ProductsVi
         <p className="text-sm text-muted-foreground" aria-live="polite">
           {isPro ? t("countPro", { count: activeCount }) : t("count", { count: activeCount, limit: FREE_PRODUCT_LIMIT })}
         </p>
-        <Button type="button" className="h-12 px-5 text-base" disabled={limitReached} onClick={() => setEditing("new")}>
+        <Button type="button" disabled={limitReached} onClick={() => setEditing("new")}>
           <PlusIcon data-icon="inline-start" aria-hidden="true" />
           {t("add")}
         </Button>
       </div>
 
       {limitReached && (
-        <div role="status" className="space-y-1 rounded-2xl border border-warning/40 bg-warning/10 p-4">
+        <div role="status" className="space-y-1 rounded-2xl border border-warning/40 bg-warning-soft p-4">
           <p className="font-semibold">{t("limitTitle")}</p>
           <p className="text-sm text-pretty">{t("limitBody")}</p>
         </div>
@@ -106,7 +107,7 @@ export function ProductsView({ companyNames, isPro, lowMarginLimit }: ProductsVi
             onChange={(event) => setSearch(event.target.value)}
             aria-label={t("searchLabel")}
             placeholder={t("searchPlaceholder")}
-            className="h-14 w-full rounded-xl border border-input bg-background pr-4 pl-12 text-base outline-none placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
+            className="h-12 w-full rounded-xl border border-input bg-card pr-4 pl-12 text-base outline-none placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
           />
         </div>
       )}
@@ -126,9 +127,9 @@ export function ProductsView({ companyNames, isPro, lowMarginLimit }: ProductsVi
               {kind === "company" && (
                 <h2 className="px-1 text-sm font-semibold text-muted-foreground">{company || t("companyNone")}</h2>
               )}
-              <ul className="space-y-2">
+              <ul className="grid-fit gap-3">
                 {items.map((product) => (
-                  <li key={product.id}>
+                  <li key={product.id} className="min-w-0">
                     <ProductRow product={product} lowMarginLimit={lowMarginLimit} onSelect={() => setEditing(product)} />
                   </li>
                 ))}
@@ -156,9 +157,9 @@ export function ProductsView({ companyNames, isPro, lowMarginLimit }: ProductsVi
 }
 
 const HEALTH_CLASS: Record<MarginHealth, string> = {
-  good: "bg-profit/10 text-profit",
-  thin: "bg-warning/15 text-warning-foreground",
-  loss: "bg-loss/10 text-loss",
+  good: "bg-profit-soft text-profit",
+  thin: "bg-warning-soft text-warning-foreground",
+  loss: "bg-loss-soft text-loss",
   unknown: "bg-muted text-muted-foreground",
 };
 
@@ -198,7 +199,7 @@ function ProductRow({
       type="button"
       onClick={onSelect}
       className={cn(
-        "flex min-h-[4.5rem] w-full items-center gap-3 rounded-2xl border bg-background p-3 text-left transition-colors",
+        "flex h-full min-h-[5rem] w-full items-center gap-3 rounded-2xl border bg-card p-4 text-left transition-colors",
         "hover:bg-muted/60 focus-visible:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
         product.archived && "opacity-70",
       )}
@@ -241,25 +242,20 @@ function EmptyState({
 }) {
   const t = useTranslations("products");
 
+  const searchingNoMatch = searching && hasAny;
   return (
-    <div className="rounded-2xl border border-dashed bg-background p-8 text-center">
-      <PackageIcon aria-hidden="true" className="mx-auto size-10 text-muted-foreground" />
-      {searching && hasAny ? (
-        <p className="mt-3 text-pretty font-semibold">{t("noMatch", { search })}</p>
-      ) : (
-        <>
-          <p className="mt-3 font-semibold">{kind === "own" ? t("emptyOwnTitle") : t("emptyCompanyTitle")}</p>
-          <p className="mx-auto mt-1 max-w-md text-sm text-pretty text-muted-foreground">
-            {kind === "own" ? t("emptyOwnBody") : t("emptyCompanyBody")}
-          </p>
-          {onAdd && (
-            <Button type="button" className="mt-4 h-12 px-6 text-base" onClick={onAdd}>
-              <PlusIcon data-icon="inline-start" aria-hidden="true" />
-              {t("add")}
-            </Button>
-          )}
-        </>
-      )}
-    </div>
+    <EmptyPanel
+      icon={PackageIcon}
+      title={searchingNoMatch ? t("noMatch", { search }) : kind === "own" ? t("emptyOwnTitle") : t("emptyCompanyTitle")}
+      description={searchingNoMatch ? undefined : kind === "own" ? t("emptyOwnBody") : t("emptyCompanyBody")}
+      action={
+        !searchingNoMatch && onAdd ? (
+          <Button type="button" onClick={onAdd}>
+            <PlusIcon data-icon="inline-start" aria-hidden="true" />
+            {t("add")}
+          </Button>
+        ) : undefined
+      }
+    />
   );
 }

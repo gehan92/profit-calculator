@@ -90,7 +90,7 @@ const FIELD_OF_ERROR: Partial<Record<ProductActionError, FieldName>> = {
 };
 
 const INPUT_CLASS = cn(
-  "h-14 w-full rounded-xl border border-input bg-background px-4 text-base transition-colors outline-none",
+  "h-14 w-full rounded-xl border border-input bg-card px-4 text-base transition-colors outline-none",
   "placeholder:text-muted-foreground/70",
   "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30",
   "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20",
@@ -280,7 +280,7 @@ function ProductForm({
                   <button
                     type="button"
                     onClick={() => setCompany(suggestion)}
-                    className="min-h-11 rounded-full border bg-background px-4 text-sm font-medium transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                    className="min-h-11 rounded-full border bg-card px-4 text-sm font-medium transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                   >
                     {suggestion}
                   </button>
@@ -337,7 +337,7 @@ function ProductForm({
         aria-live="polite"
         className={cn(
           "space-y-1 rounded-xl border p-4",
-          priceCents === 0 ? "bg-card" : live.perItemCents < 0 ? "border-loss/40 bg-loss/10" : "border-profit/40 bg-profit/10",
+          priceCents === 0 ? "bg-muted/60" : live.perItemCents < 0 ? "border-loss/40 bg-loss-soft" : "border-profit/40 bg-profit-soft",
         )}
       >
         <p className="text-sm font-medium text-muted-foreground">{t("marginTitle", { unit: unitLabel })}</p>
@@ -469,11 +469,11 @@ function ProductForm({
         </Button>
         {product &&
           (product.archived ? (
-            <Button type="button" variant="outline" className="h-12 w-full bg-background text-base" disabled={saving} onClick={() => void setArchived(false)}>
+            <Button type="button" variant="outline" className="w-full bg-card text-base" disabled={saving} onClick={() => void setArchived(false)}>
               {t("bringBack")}
             </Button>
           ) : (
-            <Button type="button" variant="outline" className="h-12 w-full bg-background text-base" disabled={saving} onClick={() => setConfirmingPutAway(true)}>
+            <Button type="button" variant="outline" className="w-full bg-card text-base" disabled={saving} onClick={() => setConfirmingPutAway(true)}>
               {t("putAway")}
             </Button>
           ))}

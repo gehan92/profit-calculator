@@ -83,7 +83,7 @@ export function UserActions({ user, canManage, canLoginHelp }: UserActionsProps)
         <Button
           type="button"
           variant="outline"
-          className="h-11 bg-background"
+          className="h-11 bg-card"
           disabled={busy !== null || !user.hasEmail}
           onClick={() => void run("login", () => sendLoginHelp(user.id), "Login link sent")}
         >
@@ -94,12 +94,12 @@ export function UserActions({ user, canManage, canLoginHelp }: UserActionsProps)
 
       {canManage &&
         (user.blocked ? (
-          <Button type="button" variant="outline" className="h-11 bg-background" disabled={busy !== null} onClick={() => void unblock()}>
+          <Button type="button" variant="outline" className="h-11 bg-card" disabled={busy !== null} onClick={() => void unblock()}>
             <RotateCcwIcon data-icon="inline-start" aria-hidden="true" />
             {busy === "unblock" ? "Unblocking…" : "Unblock"}
           </Button>
         ) : (
-          <Button type="button" variant="outline" className="h-11 bg-background" disabled={busy !== null} onClick={() => setConfirmBlock(true)}>
+          <Button type="button" variant="outline" className="h-11 bg-card" disabled={busy !== null} onClick={() => setConfirmBlock(true)}>
             <BanIcon data-icon="inline-start" aria-hidden="true" />
             Block
           </Button>
@@ -109,7 +109,7 @@ export function UserActions({ user, canManage, canLoginHelp }: UserActionsProps)
         <Button
           type="button"
           variant="outline"
-          className="h-11 border-destructive/40 bg-background text-destructive hover:bg-destructive/10 hover:text-destructive"
+          className="h-11 border-destructive/40 bg-card text-destructive hover:bg-destructive/10 hover:text-destructive"
           disabled={busy !== null}
           onClick={() => setConfirmDelete(true)}
         >

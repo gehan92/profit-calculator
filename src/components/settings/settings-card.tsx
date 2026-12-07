@@ -17,7 +17,7 @@ export function SettingsCard({ id, title, description, danger = false, children 
     <section
       aria-labelledby={`${id}-title`}
       className={cn(
-        "space-y-4 rounded-2xl border bg-background p-5 sm:p-6",
+        "space-y-4 rounded-2xl border bg-card p-5 sm:p-6",
         danger && "border-destructive/40",
       )}
     >

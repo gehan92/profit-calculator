@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/dashboar
 /** /[locale]/dashboard/suppliers — the Supplier book: who the shop buys from and what each is owed. Owner and Viewer. */
 export default function SuppliersPage({ params }: PageProps<"/[locale]/dashboard/suppliers">) {
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="w-full px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <Suspense fallback={<Skeleton aria-hidden="true" className="h-96 w-full rounded-2xl" />}>
         <SuppliersContent params={params} />
       </Suspense>
@@ -57,7 +57,7 @@ async function SuppliersContent({ params }: Pick<PageProps<"/[locale]/dashboard/
         <ArrowLeftIcon aria-hidden="true" className="size-4" />
         {tStock("backToStock")}
       </Link>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight">{t("title")}</h1>
+      <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{t("title")}</h1>
       <p className="mt-1 mb-5 text-pretty text-muted-foreground">{t("subtitle")}</p>
       <CurrencyProvider currency={membership.business.currency}>
         <SuppliersView balances={balances} suppliers={suppliers} today={utcIsoDate()} canManage={membership.role === "owner"} />

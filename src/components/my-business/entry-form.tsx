@@ -79,6 +79,8 @@ interface EntryFormProps {
   lockDate?: boolean;
   /** Offer "+ New category" (the Owner of a shop; guests and Staff cannot add categories). */
   allowNewCategory?: boolean;
+  /** Put the fields in two columns when the box around the form (an `@container`) is wide enough. */
+  columns?: boolean;
 }
 
 const AMOUNT_ID = "entry-amount";
@@ -105,6 +107,7 @@ export function EntryForm({
   initial,
   lockDate = false,
   allowNewCategory = false,
+  columns = false,
 }: EntryFormProps) {
   const t = useTranslations("entry");
   const tUnits = useTranslations("units");
@@ -283,7 +286,13 @@ export function EntryForm({
 
   return (
     <>
-      <form onSubmit={handleSubmit} noValidate className="space-y-6">
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className={cn("space-y-6", columns && "@2xl:grid @2xl:grid-cols-2 @2xl:items-start @2xl:gap-8 @2xl:space-y-0")}
+      >
+        {/* What it is. */}
+        <div className="min-w-0 space-y-6">
         <SegmentedControl
           name="entry-type"
           legend={t("typeLegend")}
@@ -368,7 +377,10 @@ export function EntryForm({
             )}
           </div>
         )}
+        </div>
 
+        {/* How much and when. */}
+        <div className="min-w-0 space-y-6">
         <MoneyInput
           id={AMOUNT_ID}
           label={t("amount")}
@@ -429,7 +441,7 @@ export function EntryForm({
             placeholder={t("notePlaceholder")}
             enterKeyHint="done"
             className={cn(
-              "h-12 w-full rounded-xl border border-input bg-background px-4 text-base transition-colors outline-none",
+              "h-12 w-full rounded-xl border border-input bg-card px-4 text-base transition-colors outline-none",
               "placeholder:text-muted-foreground/70",
               "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30",
             )}
@@ -444,6 +456,7 @@ export function EntryForm({
           <CheckIcon data-icon="inline-start" aria-hidden="true" />
           {mode === "edit" ? t("saveChanges") : type === "income" ? t("saveIncome") : t("saveExpense")}
         </Button>
+        </div>
       </form>
 
       {/* Outside the form on purpose: its own Enter key must never save the entry behind it. */}

@@ -8,6 +8,7 @@ import { CurrencyProvider } from "@/components/currency-context";
 import { ShopCatalogProvider } from "@/components/shop-catalog-context";
 import { SummaryView } from "@/components/summary/summary-view";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -43,7 +44,7 @@ export async function generateMetadata({
  */
 export default function SummaryPage({ params, searchParams }: PageProps<"/[locale]/dashboard/summary">) {
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="w-full px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <Suspense fallback={<SummaryPageSkeleton />}>
         <SummaryContent params={params} searchParams={searchParams} />
       </Suspense>
@@ -84,19 +85,22 @@ async function SummaryContent({ params, searchParams }: PageProps<"/[locale]/das
   const summary = new MonthlySummary(catalog, month, current.entries, previous.entries, { current: currentCosts, previous: previousCosts });
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-        {/* Only once the admin has switched a report on (spec D7: a switched-off feature leaves no link). */}
-        {reports.open.length + reports.locked.length > 0 && (
-          <Button asChild variant="outline" className="bg-background">
-            <Link href={dashboardRoutes.reports}>
-              <FileTextIcon data-icon="inline-start" aria-hidden="true" />
-              {t("reportsLink")}
-            </Link>
-          </Button>
-        )}
-      </div>
+    <div>
+      <PageHeader
+        title={t("title")}
+        className="mb-6"
+        actions={
+          // Only once the admin has switched a report on (spec D7: a switched-off feature leaves no link).
+          reports.open.length + reports.locked.length > 0 ? (
+            <Button asChild variant="outline">
+              <Link href={dashboardRoutes.reports}>
+                <FileTextIcon data-icon="inline-start" aria-hidden="true" />
+                {t("reportsLink")}
+              </Link>
+            </Button>
+          ) : undefined
+        }
+      />
       <CurrencyProvider currency={membership.business.currency}>
         <ShopCatalogProvider categories={shop.categories} products={shop.products}>
           <SummaryView
@@ -113,11 +117,15 @@ async function SummaryContent({ params, searchParams }: PageProps<"/[locale]/das
 
 function SummaryPageSkeleton() {
   return (
-    <div className="space-y-5" aria-hidden="true">
-      <Skeleton className="h-8 w-56" />
-      <Skeleton className="h-14 w-full rounded-2xl" />
+    <div className="space-y-6" aria-hidden="true">
+      <Skeleton className="h-9 w-56" />
+      <Skeleton className="h-14 w-full rounded-2xl sm:max-w-sm" />
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Skeleton className="col-span-2 h-40 rounded-2xl" />
+        <Skeleton className="h-40 rounded-2xl" />
+        <Skeleton className="h-40 rounded-2xl" />
+      </div>
       <Skeleton className="h-72 w-full rounded-2xl" />
-      <Skeleton className="h-64 w-full rounded-2xl" />
     </div>
   );
 }

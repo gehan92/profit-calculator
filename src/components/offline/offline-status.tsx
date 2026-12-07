@@ -90,7 +90,7 @@ export function OfflineStatus() {
   }
 
   return (
-    <div role="status" className="border-b bg-warning/15">
+    <div role="status" className="border-b bg-warning-soft">
       <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-3 text-sm sm:flex-row sm:items-center sm:gap-4 sm:px-6">
         <p className="flex flex-1 items-start gap-3 font-medium">
           {online ? (
@@ -106,7 +106,7 @@ export function OfflineStatus() {
         {online && !sending && (
           <Button
             variant="outline"
-            className="h-auto min-h-11 shrink-0 bg-background py-2 leading-tight whitespace-normal"
+            className="h-auto min-h-11 shrink-0 bg-card py-2 leading-tight whitespace-normal"
             onClick={() => void run()}
           >
             {t("sendNow")}

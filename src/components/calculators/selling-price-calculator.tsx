@@ -113,7 +113,7 @@ export function SellingPriceCalculator({ showSlider = false }: SellingPriceCalcu
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start">
       <section
         aria-labelledby="price-inputs-title"
-        className="space-y-6 rounded-2xl border bg-background p-5 sm:p-6"
+        className="space-y-6 rounded-2xl border bg-card p-5 sm:p-6"
       >
         <h2 id="price-inputs-title" className="sr-only">
           {tUi("inputsTitle")}

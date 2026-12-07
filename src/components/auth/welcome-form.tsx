@@ -31,7 +31,7 @@ import { Money, SUPPORTED_CURRENCIES } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 const FIELD_CLASS = cn(
-  "h-14 w-full rounded-xl border border-input bg-background px-4 text-base transition-colors outline-none",
+  "h-14 w-full rounded-xl border border-input bg-card px-4 text-base transition-colors outline-none",
   "placeholder:text-muted-foreground/70",
   "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30",
   "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20",
@@ -148,7 +148,7 @@ export function WelcomeForm({ initial }: WelcomeFormProps) {
               <label
                 key={type}
                 className={cn(
-                  "group relative flex min-h-16 cursor-pointer items-start gap-3 rounded-xl border bg-background p-3 transition-colors",
+                  "group relative flex min-h-16 cursor-pointer items-start gap-3 rounded-xl border bg-card p-3 transition-colors",
                   "hover:bg-muted/60 has-checked:border-primary has-checked:bg-accent has-focus-visible:ring-3 has-focus-visible:ring-ring/30",
                 )}
               >
@@ -207,10 +207,10 @@ export function WelcomeForm({ initial }: WelcomeFormProps) {
       />
 
       <div className="space-y-2 pt-2">
-        <Button type="submit" className="h-12 w-full text-base" disabled={saving}>
+        <Button type="submit" className="w-full text-base" disabled={saving}>
           {saving ? t("starting") : t("start")}
         </Button>
-        <Button asChild variant="ghost" className="h-12 w-full text-base text-muted-foreground">
+        <Button asChild variant="ghost" className="w-full text-base text-muted-foreground">
           <Link href={authRoutes.dashboard}>{t("skip")}</Link>
         </Button>
       </div>

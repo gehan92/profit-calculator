@@ -14,12 +14,12 @@ export async function UpgradeCard({ locale, kind }: { locale: AppLocale; kind: R
   const t = await getTranslations({ locale, namespace: "reports" });
 
   return (
-    <section className="space-y-4 rounded-2xl border bg-background p-5 sm:p-6" aria-labelledby="upgrade-title">
+    <section className="space-y-4 rounded-2xl border bg-card p-5 sm:p-6" aria-labelledby="upgrade-title">
       <span className="flex size-12 items-center justify-center rounded-xl bg-primary-soft text-primary">
         <SparklesIcon aria-hidden="true" className="size-6" />
       </span>
       <div className="space-y-1">
-        <h1 id="upgrade-title" className="text-2xl font-semibold tracking-tight text-balance">
+        <h1 id="upgrade-title" className="text-2xl font-bold tracking-tight sm:text-3xl text-balance">
           {t("upgrade.title", { report: t(`kinds.${kind}.name`) })}
         </h1>
         <p className="text-pretty text-muted-foreground">{t(`kinds.${kind}.about`)}</p>

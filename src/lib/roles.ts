@@ -46,12 +46,16 @@ export const dashboardRoutes = {
   suppliers: "/dashboard/suppliers",
   /** Settings → Stock: which stock features this shop uses: Owner only. */
   stockSettings: "/dashboard/settings/stock",
+  /** The free calculators, inside the dashboard so a signed-in person never leaves it. Everybody. */
+  calculators: "/dashboard/calculators",
+  /** Send feedback, inside the dashboard. Everybody. */
+  feedback: "/dashboard/feedback",
 } as const;
 
 export type DashboardRoute = (typeof dashboardRoutes)[keyof typeof dashboardRoutes];
 
 /** Label keys of the menu items ("appNav" in messages/*.json). */
-export type NavKey = "home" | "add" | "summary" | "reports" | "products" | "stock" | "settings" | "today" | "myEntries" | "entries";
+export type NavKey = "home" | "add" | "summary" | "reports" | "products" | "stock" | "calculators" | "settings" | "today" | "myEntries" | "entries";
 
 export interface NavItem {
   href: DashboardRoute;
@@ -69,6 +73,7 @@ export const NAV: Record<MemberRole, readonly NavItem[]> = {
     { href: dashboardRoutes.reports, key: "reports", sidebarOnly: true },
     { href: dashboardRoutes.products, key: "products", sidebarOnly: true },
     { href: dashboardRoutes.stock, key: "stock", sidebarOnly: true },
+    { href: dashboardRoutes.calculators, key: "calculators", sidebarOnly: true },
     { href: dashboardRoutes.settings, key: "settings" },
   ],
   staff: [
@@ -76,12 +81,14 @@ export const NAV: Record<MemberRole, readonly NavItem[]> = {
     { href: dashboardRoutes.add, key: "add" },
     { href: dashboardRoutes.stock, key: "stock" },
     { href: dashboardRoutes.entries, key: "myEntries" },
+    { href: dashboardRoutes.calculators, key: "calculators", sidebarOnly: true },
   ],
   viewer: [
     { href: dashboardRoutes.summary, key: "summary" },
     { href: dashboardRoutes.entries, key: "entries" },
     { href: dashboardRoutes.reports, key: "reports" },
     { href: dashboardRoutes.stock, key: "stock" },
+    { href: dashboardRoutes.calculators, key: "calculators", sidebarOnly: true },
   ],
 };
 
@@ -97,7 +104,7 @@ export function navItems(role: MemberRole, options: { stock: boolean }): readonl
 /** Screens each role may open (Part F2 "Routes and access"). */
 const ALLOWED: Record<MemberRole, readonly DashboardRoute[]> = {
   owner: Object.values(dashboardRoutes),
-  staff: [dashboardRoutes.home, dashboardRoutes.add, dashboardRoutes.entries, dashboardRoutes.stock, dashboardRoutes.stockIn, dashboardRoutes.stockHelp],
+  staff: [dashboardRoutes.home, dashboardRoutes.add, dashboardRoutes.entries, dashboardRoutes.stock, dashboardRoutes.stockIn, dashboardRoutes.stockHelp, dashboardRoutes.calculators, dashboardRoutes.feedback],
   viewer: [
     dashboardRoutes.summary,
     dashboardRoutes.entries,
@@ -107,6 +114,8 @@ const ALLOWED: Record<MemberRole, readonly DashboardRoute[]> = {
     dashboardRoutes.stockHistory,
     dashboardRoutes.stockHelp,
     dashboardRoutes.suppliers,
+    dashboardRoutes.calculators,
+    dashboardRoutes.feedback,
   ],
 };
 

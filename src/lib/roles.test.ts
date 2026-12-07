@@ -21,6 +21,8 @@ const ROUTE_TABLE: [string, boolean, boolean, boolean][] = [
   ["/dashboard/stock/help", true, true, true],
   ["/dashboard/suppliers", true, false, true],
   ["/dashboard/settings/stock", true, false, false],
+  ["/dashboard/calculators", true, true, true],
+  ["/dashboard/feedback", true, true, true],
 ];
 
 describe("canOpen (Part F2 routes table)", () => {
@@ -50,8 +52,8 @@ describe("landing", () => {
 });
 
 describe("NAV (Part C1 navigation by role)", () => {
-  it("gives the Owner Home · Add · Summary · Reports · Products · Stock · Settings", () => {
-    expect(NAV.owner.map((item) => item.key)).toEqual(["home", "add", "summary", "reports", "products", "stock", "settings"]);
+  it("gives the Owner Home · Add · Summary · Reports · Products · Stock · Calculators · Settings", () => {
+    expect(NAV.owner.map((item) => item.key)).toEqual(["home", "add", "summary", "reports", "products", "stock", "calculators", "settings"]);
   });
 
   it("shows the Stock item only to a shop that uses stock", () => {
@@ -63,8 +65,8 @@ describe("NAV (Part C1 navigation by role)", () => {
   });
 
   it("gives Staff a Stock tab (quantities only) and the Viewer one too", () => {
-    expect(NAV.staff.map((item) => item.key)).toEqual(["today", "add", "stock", "myEntries"]);
-    expect(NAV.viewer.map((item) => item.key)).toEqual(["summary", "entries", "reports", "stock"]);
+    expect(NAV.staff.map((item) => item.key)).toEqual(["today", "add", "stock", "myEntries", "calculators"]);
+    expect(NAV.viewer.map((item) => item.key)).toEqual(["summary", "entries", "reports", "stock", "calculators"]);
   });
 
   it("gives the Viewer Summary · Entries · Reports and the Staff no Reports", () => {
@@ -73,7 +75,7 @@ describe("NAV (Part C1 navigation by role)", () => {
     expect(NAV.owner.map((item) => item.key)).toContain("reports");
   });
 
-  it("keeps the phone's bottom bar at four tabs: Reports, Products and the owner's Stock are in the laptop menu only", () => {
+  it("keeps the phone's bottom bar at four tabs: Reports, Products, Calculators and the owner's Stock are in the laptop menu only", () => {
     const phone = NAV.owner.filter((item) => !item.sidebarOnly).map((item) => item.key);
     expect(phone).toEqual(["home", "add", "summary", "settings"]);
     for (const role of MEMBER_ROLES) expect(NAV[role].filter((item) => !item.sidebarOnly).length).toBeLessThanOrEqual(4);
@@ -86,7 +88,7 @@ describe("NAV (Part C1 navigation by role)", () => {
   });
 
   it("knows every route", () => {
-    expect(Object.values(dashboardRoutes)).toHaveLength(18);
+    expect(Object.values(dashboardRoutes)).toHaveLength(20);
   });
 });
 

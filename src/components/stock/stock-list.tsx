@@ -1,11 +1,29 @@
 "use client";
 
-import { BookOpenIcon, ChevronRightIcon, HistoryIcon, ClipboardCheckIcon, PackagePlusIcon, SearchIcon, ShoppingCartIcon, TruckIcon } from "lucide-react";
+import {
+  AlertTriangleIcon,
+  BookOpenIcon,
+  ChevronRightIcon,
+  ClipboardCheckIcon,
+  HistoryIcon,
+  HourglassIcon,
+  PackageIcon,
+  PackagePlusIcon,
+  PackageXIcon,
+  SearchIcon,
+  ShoppingCartIcon,
+  TruckIcon,
+  WarehouseIcon,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ChipGroup } from "@/components/my-business/chip-group";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { IconBox } from "@/components/ui/icon-box";
+import { StatCard } from "@/components/ui/stat-card";
+import type { Tone } from "@/components/ui/tone";
 import { Link } from "@/i18n/navigation";
 import { addDays, type IsoDate } from "@/lib/dates";
 import { dashboardRoutes } from "@/lib/roles";
@@ -68,7 +86,7 @@ export function StockList({ levels, values, today, canOpenProduct, canAddStock, 
     <div className="space-y-5">
       <div className="flex flex-wrap gap-2">
         {canAddStock && (
-          <Button asChild className="h-12 px-5 text-base">
+          <Button asChild>
             <Link href={dashboardRoutes.stockIn}>
               <PackagePlusIcon data-icon="inline-start" aria-hidden="true" />
               {t("stockIn")}
@@ -76,7 +94,7 @@ export function StockList({ levels, values, today, canOpenProduct, canAddStock, 
           </Button>
         )}
         {canCount && (
-          <Button asChild variant="outline" className="h-12 bg-background px-5 text-base">
+          <Button asChild variant="outline">
             <Link href={dashboardRoutes.stockCount}>
               <ClipboardCheckIcon data-icon="inline-start" aria-hidden="true" />
               {t("countScreen.open")}
@@ -84,7 +102,7 @@ export function StockList({ levels, values, today, canOpenProduct, canAddStock, 
           </Button>
         )}
         {canSeeSuppliers && (
-          <Button asChild variant="outline" className="h-12 bg-background px-5 text-base">
+          <Button asChild variant="outline">
             <Link href={dashboardRoutes.stockToBuy}>
               <ShoppingCartIcon data-icon="inline-start" aria-hidden="true" />
               {t("toBuy.open")}
@@ -92,7 +110,7 @@ export function StockList({ levels, values, today, canOpenProduct, canAddStock, 
           </Button>
         )}
         {canSeeSuppliers && (
-          <Button asChild variant="outline" className="h-12 bg-background px-5 text-base">
+          <Button asChild variant="outline">
             <Link href={dashboardRoutes.stockHistory}>
               <HistoryIcon data-icon="inline-start" aria-hidden="true" />
               {t("historyScreen.open")}
@@ -100,14 +118,14 @@ export function StockList({ levels, values, today, canOpenProduct, canAddStock, 
           </Button>
         )}
         {canSeeSuppliers && (
-          <Button asChild variant="outline" className="h-12 bg-background px-5 text-base">
+          <Button asChild variant="outline">
             <Link href={dashboardRoutes.suppliers}>
               <TruckIcon data-icon="inline-start" aria-hidden="true" />
               {t("suppliers.title")}
             </Link>
           </Button>
         )}
-        <Button asChild variant="outline" className="h-12 bg-background px-5 text-base">
+        <Button asChild variant="outline">
           <Link href={dashboardRoutes.stockHelp}>
             <BookOpenIcon data-icon="inline-start" aria-hidden="true" />
             {t("help.open")}
@@ -115,18 +133,39 @@ export function StockList({ levels, values, today, canOpenProduct, canAddStock, 
         </Button>
       </div>
 
-      {values.length > 0 && (
-        <p className="rounded-2xl bg-primary-soft px-4 py-3 text-primary">
-          <span className="block text-sm font-medium">{t("totalValue")}</span>
-          <span className="money block text-2xl font-semibold">{format.money(total)}</span>
-        </p>
+      {levels.length > 0 && (
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {values.length > 0 && (
+            <StatCard
+              highlight
+              className="col-span-2 lg:col-span-1"
+              label={t("totalValue")}
+              value={format.money(total)}
+              icon={WarehouseIcon}
+            />
+          )}
+          <StatCard label={t("filter.low")} value={String(counts.low)} icon={AlertTriangleIcon} tone="warning" />
+          <StatCard label={t("filter.expiring")} value={String(counts.expiring)} icon={HourglassIcon} tone="info" />
+          <StatCard label={t("filter.out")} value={String(counts.out)} icon={PackageXIcon} tone="loss" />
+        </div>
       )}
 
       {levels.length === 0 ? (
-        <div className="space-y-2 rounded-2xl border border-dashed p-6 text-center">
-          <p className="font-semibold">{t("emptyTitle")}</p>
-          <p className="text-sm text-pretty text-muted-foreground">{canAddStock ? t("emptyBody") : t("emptyBodyNoAdd")}</p>
-        </div>
+        <EmptyState
+          icon={PackageIcon}
+          title={t("emptyTitle")}
+          description={canAddStock ? t("emptyBody") : t("emptyBodyNoAdd")}
+          action={
+            canAddStock ? (
+              <Button asChild>
+                <Link href={dashboardRoutes.stockIn}>
+                  <PackagePlusIcon data-icon="inline-start" aria-hidden="true" />
+                  {t("stockIn")}
+                </Link>
+              </Button>
+            ) : undefined
+          }
+        />
       ) : (
         <>
           <label className="relative block">
@@ -137,7 +176,7 @@ export function StockList({ levels, values, today, canOpenProduct, canAddStock, 
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder={t("searchPlaceholder")}
-              className="h-12 w-full rounded-xl border border-input bg-background pr-4 pl-11 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
+              className="h-12 w-full rounded-xl border border-input bg-card pr-4 pl-11 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
             />
           </label>
 
@@ -155,14 +194,17 @@ export function StockList({ levels, values, today, canOpenProduct, canAddStock, 
           {shown.length === 0 ? (
             <p className="rounded-xl bg-muted/60 p-4 text-center text-muted-foreground">{t("nothingFound")}</p>
           ) : (
-            <ul className="space-y-3">
+            <ul className="grid-fit gap-4">
               {shown.map((level) => {
                 const value = valueOf.get(level.productId);
+                const expired = level.nextExpiry !== null && !isOut(level) && level.nextExpiry < today;
+                const tone: Tone = isOut(level) || expired ? "loss" : level.low ? "warning" : isExpiring(level, today) ? "info" : "brand";
                 const body = (
                   <>
+                    <IconBox icon={PackageIcon} tone={tone} />
                     <span className="min-w-0 flex-1 space-y-1">
                       <span className="block font-semibold break-words">{level.name}</span>
-                      <span className="money block text-lg">{format.quantity(level)}</span>
+                      <span className="money block text-xl font-bold">{format.quantity(level)}</span>
                       <span className="flex flex-wrap gap-1.5">
                         {isOut(level) && <Badge variant="destructive">{t("badge.out")}</Badge>}
                         {!isOut(level) && level.low && <Badge variant="destructive">{t("badge.low")}</Badge>}
@@ -176,12 +218,12 @@ export function StockList({ levels, values, today, canOpenProduct, canAddStock, 
                         {value ? ` · ${t("worth", { value: format.money(value.valueCents) })}` : ""}
                       </span>
                     </span>
-                    {canOpenProduct && <ChevronRightIcon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />}
+                    {canOpenProduct && <ChevronRightIcon aria-hidden="true" className="mt-2.5 size-5 shrink-0 text-muted-foreground" />}
                   </>
                 );
-                const rowClass = "flex items-center gap-3 rounded-2xl border bg-background p-4";
+                const rowClass = "flex h-full items-start gap-3 rounded-2xl border bg-card p-5";
                 return (
-                  <li key={level.productId}>
+                  <li key={level.productId} className="min-w-0">
                     {canOpenProduct ? (
                       <Link
                         href={`${dashboardRoutes.stock}/${level.productId}`}

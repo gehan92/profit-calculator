@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/dashboar
  */
 export default function StockInPage({ params, searchParams }: PageProps<"/[locale]/dashboard/stock/in">) {
   return (
-    <div className="mx-auto w-full max-w-xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="w-full px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <Suspense fallback={<Skeleton aria-hidden="true" className="h-[40rem] w-full rounded-2xl" />}>
         <StockInContent params={params} searchParams={searchParams} />
       </Suspense>
@@ -68,8 +68,8 @@ async function StockInContent({ params, searchParams }: Pick<PageProps<"/[locale
         <ArrowLeftIcon aria-hidden="true" className="size-4" />
         {t("backToStock")}
       </Link>
-      <h1 className="mt-2 mb-6 text-2xl font-semibold tracking-tight text-balance">{t("stockIn")}</h1>
-      <div className="rounded-2xl border bg-background p-5 shadow-lg shadow-primary/5 sm:p-6">
+      <h1 className="mt-2 mb-6 text-2xl font-bold tracking-tight sm:text-3xl text-balance">{t("stockIn")}</h1>
+      <div className="@container rounded-2xl border bg-card p-5 sm:p-6">
         <CurrencyProvider currency={membership.business.currency}>
           <StockInForm
             products={products}

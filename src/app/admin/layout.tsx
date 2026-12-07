@@ -22,7 +22,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 export default function AdminRootLayout({ children }: LayoutProps<"/admin">) {
   return (
     <html lang="en" className={fontVariables}>
-      <body className="min-h-dvh bg-card">
+      <body className="min-h-dvh bg-background">
         {/* Reads the login cookie, so it streams in behind a boundary (Cache Components). */}
         <Suspense fallback={<AdminLoading />}>
           <AdminShell>{children}</AdminShell>

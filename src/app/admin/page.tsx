@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { ActivityIcon, ListChecksIcon, MessageSquareIcon, StoreIcon, UserPlusIcon, UsersIcon } from "lucide-react";
 import { Suspense } from "react";
 import { DailyCountChart } from "@/components/admin/daily-count-chart";
 import { PageHeader, Panel, StatCard } from "@/components/admin/admin-ui";
@@ -39,13 +40,13 @@ async function DashboardContent() {
     <>
       <PageHeader title="Dashboard" description="Totals for the whole website. Nothing here shows what any shop earns." />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Users" value={formatCount(stats.usersTotal)} hint={`${formatCount(stats.blockedUsers)} blocked`} href={adminRoutes.users} />
-        <StatCard label="Sign-ups today" value={formatCount(stats.signupsToday)} hint={`${formatCount(stats.signups7d)} in 7 days · ${formatCount(stats.signups30d)} in 30 days`} />
-        <StatCard label="Active this week" value={formatCount(stats.weeklyActive)} hint="People who added an entry in 7 days" />
-        <StatCard label="Entries today" value={formatCount(stats.entriesToday)} />
-        <StatCard label="Shops" value={formatCount(stats.businessesTotal)} hint={`${formatCount(stats.proBusinesses)} on Pro`} />
-        <StatCard label="New feedback" value={formatCount(stats.feedbackNew)} hint="Waiting for a reply" href={`${adminRoutes.feedback}?status=new`} />
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StatCard label="Users" value={formatCount(stats.usersTotal)} hint={`${formatCount(stats.blockedUsers)} blocked`} href={adminRoutes.users} icon={UsersIcon} tone="brand" />
+        <StatCard label="Sign-ups today" value={formatCount(stats.signupsToday)} hint={`${formatCount(stats.signups7d)} in 7 days · ${formatCount(stats.signups30d)} in 30 days`} icon={UserPlusIcon} tone="profit" />
+        <StatCard label="Active this week" value={formatCount(stats.weeklyActive)} hint="People who added an entry in 7 days" icon={ActivityIcon} tone="info" />
+        <StatCard label="Entries today" value={formatCount(stats.entriesToday)} icon={ListChecksIcon} tone="violet" />
+        <StatCard label="Shops" value={formatCount(stats.businessesTotal)} hint={`${formatCount(stats.proBusinesses)} on Pro`} icon={StoreIcon} tone="warning" />
+        <StatCard label="New feedback" value={formatCount(stats.feedbackNew)} hint="Waiting for a reply" href={`${adminRoutes.feedback}?status=new`} icon={MessageSquareIcon} tone="loss" />
         <div className="col-span-2">
           <LanguageSplit split={stats.languageSplit} />
         </div>
@@ -120,7 +121,7 @@ function LanguageSplit({ split }: { split: AdminStats["languageSplit"] }) {
   const total = entries.reduce((sum, [, count]) => sum + count, 0);
 
   return (
-    <div className="h-full rounded-2xl border bg-background p-5">
+    <div className="h-full rounded-2xl border bg-card p-5">
       <p className="text-sm text-muted-foreground">Shops by language</p>
       {total === 0 ? (
         <p className="mt-2 text-sm">No shops yet.</p>
@@ -156,7 +157,7 @@ function DashboardSkeleton() {
   return (
     <div className="space-y-4" aria-hidden="true">
       <Skeleton className="h-8 w-48" />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {Array.from({ length: 6 }, (_, index) => (
           <Skeleton key={index} className="h-28 rounded-2xl" />
         ))}

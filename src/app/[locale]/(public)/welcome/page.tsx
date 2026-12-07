@@ -64,9 +64,9 @@ async function WelcomeContent({ params, searchParams }: PageProps<"/[locale]/wel
   return (
     <>
       {method && <SignupTracker method={method} />}
-      <div className="rounded-2xl border bg-background p-6 shadow-lg shadow-primary/5 sm:p-8">
+      <div className="rounded-2xl border bg-card p-6 shadow-card sm:p-8">
         <div className="mb-8 space-y-2 text-center">
-          <h1 className="text-2xl font-semibold tracking-tight text-balance">{t("title")}</h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl text-balance">{t("title")}</h1>
           <p className="text-pretty text-muted-foreground">{t("subtitle")}</p>
         </div>
         <WelcomeForm
@@ -83,7 +83,7 @@ async function WelcomeContent({ params, searchParams }: PageProps<"/[locale]/wel
 
 function WelcomeSkeleton() {
   return (
-    <div className="space-y-5 rounded-2xl border bg-background p-6 sm:p-8" aria-hidden="true">
+    <div className="space-y-5 rounded-2xl border bg-card p-6 sm:p-8" aria-hidden="true">
       <Skeleton className="mx-auto h-8 w-48" />
       <Skeleton className="h-14 w-full rounded-xl" />
       <Skeleton className="h-52 w-full rounded-xl" />

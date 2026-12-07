@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleHelpIcon, PlusIcon } from "lucide-react";
+import { CircleHelpIcon, PlusIcon, ScaleIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { toast } from "sonner";
@@ -10,6 +10,7 @@ import { useCalcFormat } from "@/components/calculators/use-calc-format";
 import { useToday } from "@/components/my-business/use-today";
 import { useCategoryCatalog } from "@/components/shop-catalog-context";
 import { Button } from "@/components/ui/button";
+import { IconBox } from "@/components/ui/icon-box";
 import { Link } from "@/i18n/navigation";
 import type { CategoryView } from "@/lib/categories/category";
 import { addDays, firstDayOfMonth, monthOf, shiftMonth, type IsoDate } from "@/lib/dates";
@@ -48,11 +49,14 @@ export function RealProfitCard({ month, totals, hiddenCosts, canAdd }: RealProfi
   const isLoss = totals.realProfitCents < 0;
 
   return (
-    <section aria-labelledby="real-profit-title" className="space-y-4 rounded-2xl border bg-background p-5">
+    <section aria-labelledby="real-profit-title" className="min-w-0 space-y-4 rounded-2xl border bg-card p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
-        <h2 id="real-profit-title" className="text-lg font-semibold">
-          {hasHiddenCosts && isLoss ? t("realLoss") : t("realProfit")}
-        </h2>
+        <div className="flex min-w-0 items-center gap-3">
+          <IconBox icon={ScaleIcon} tone="violet" size="sm" />
+          <h2 id="real-profit-title" className="text-lg leading-snug font-semibold">
+            {hasHiddenCosts && isLoss ? t("realLoss") : t("realProfit")}
+          </h2>
+        </div>
         <Button
           type="button"
           variant="ghost"
@@ -77,7 +81,7 @@ export function RealProfitCard({ month, totals, hiddenCosts, canAdd }: RealProfi
           <p
             className={cn(
               "money rounded-xl p-4 text-3xl leading-none font-bold break-all",
-              isLoss ? "bg-loss/10 text-loss" : "bg-profit/10 text-profit",
+              isLoss ? "panel-loss text-loss" : "panel-profit text-profit",
             )}
           >
             {money(Math.abs(totals.realProfitCents))}
@@ -102,7 +106,7 @@ export function RealProfitCard({ month, totals, hiddenCosts, canAdd }: RealProfi
           </dl>
 
           {canAdd && (
-            <Button asChild variant="outline" className="h-auto min-h-11 bg-background py-2 whitespace-normal">
+            <Button asChild variant="outline" className="h-auto min-h-11 py-2 whitespace-normal">
               <Link href={`${dashboardRoutes.add}?type=expense`}>
                 <PlusIcon data-icon="inline-start" aria-hidden="true" />
                 {t("addAnotherCost")}

@@ -85,7 +85,7 @@ export function GuestBusiness() {
 
           <section
             aria-labelledby="add-entry-title"
-            className="rounded-2xl border bg-background p-5 sm:p-6"
+            className="rounded-2xl border bg-card p-5 sm:p-6"
           >
             <h2 id="add-entry-title" className="mb-5 text-lg font-semibold">
               {tBusiness("addTitle")}
@@ -142,12 +142,12 @@ function PhoneOnlyBanner() {
   const t = useTranslations("try");
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl bg-warning/10 p-4 sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-3 rounded-2xl bg-warning-soft p-4 sm:flex-row sm:items-center">
       <p className="flex flex-1 items-start gap-3 text-sm font-medium">
         <SmartphoneIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-warning-foreground" />
         {t("banner")}
       </p>
-      <Button asChild variant="outline" className="h-auto min-h-11 shrink-0 bg-background py-2 whitespace-normal">
+      <Button asChild variant="outline" className="h-auto min-h-11 shrink-0 bg-card py-2 whitespace-normal">
         <Link href={authRoutes.login}>{t("bannerCta")}</Link>
       </Button>
     </div>

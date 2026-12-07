@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/dashboar
  */
 export default function StockHelpPage({ params }: PageProps<"/[locale]/dashboard/stock/help">) {
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="w-full px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <Suspense fallback={<HelpSkeleton />}>
         <StockHelpContent params={params} />
       </Suspense>
@@ -46,14 +46,14 @@ async function StockHelpContent({ params }: Pick<PageProps<"/[locale]/dashboard/
         <Link href={dashboardRoutes.stock} className="text-sm text-muted-foreground underline-offset-4 hover:underline">
           {tStock("backToStock")}
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{t("title")}</h1>
         <p className="mt-1 text-pretty text-muted-foreground">{t("subtitle")}</p>
       </div>
 
-      <ol className="space-y-2">
+      <ol className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-4">
         {STOCK_HELP_TOPICS.map((topic, index) => (
           <li key={topic.id}>
-            <Link href={helpPath(topic)} className="flex min-h-16 items-center gap-3 rounded-2xl border bg-background px-4 py-3 transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none">
+            <Link href={helpPath(topic)} className="flex h-full min-h-16 items-center gap-3 rounded-2xl border bg-card px-4 py-3 transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none">
               <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold text-primary">
                 {index + 1}
               </span>

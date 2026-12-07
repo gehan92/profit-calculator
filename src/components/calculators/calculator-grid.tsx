@@ -26,7 +26,7 @@ export async function CalculatorGrid({ exclude }: CalculatorGridProps) {
         <li key={calculator.id}>
           <Link
             href={calculator.href}
-            className="group flex h-full flex-col gap-4 rounded-xl border bg-background p-5 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+            className="group flex h-full flex-col gap-4 rounded-xl border bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-pop hover:shadow-primary/5 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
             <span className="flex size-11 items-center justify-center rounded-xl bg-primary-soft text-primary">
               <CalculatorIcon id={calculator.id} className="size-5" />

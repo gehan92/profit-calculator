@@ -54,7 +54,7 @@ export function ExportCard() {
     <Button
       type="button"
       variant="outline"
-      className="h-12 w-full bg-background text-base sm:w-auto sm:px-6"
+      className="h-12 w-full bg-card text-base sm:w-auto sm:px-6"
       onClick={download}
       disabled={busy}
     >

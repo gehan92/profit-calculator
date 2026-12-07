@@ -133,7 +133,7 @@ function CategoryEditForm({ category, onDone }: { category: CategoryView; onDone
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${nameId}-error` : undefined}
           className={cn(
-            "h-14 w-full rounded-xl border border-input bg-background px-4 text-base transition-colors outline-none",
+            "h-14 w-full rounded-xl border border-input bg-card px-4 text-base transition-colors outline-none",
             "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30",
             "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20",
           )}
@@ -182,7 +182,7 @@ function CategoryEditForm({ category, onDone }: { category: CategoryView; onDone
       </fieldset>
 
       {category.type === "expense" && (
-        <div className="flex items-start gap-3 rounded-xl border bg-card p-3">
+        <div className="flex items-start gap-3 rounded-xl border bg-muted/60 p-3">
           <Switch id={hiddenId} checked={hiddenCost} onCheckedChange={setHiddenCost} className="mt-1" />
           <div className="min-w-0">
             <Label htmlFor={hiddenId} className="text-base font-medium">
@@ -193,7 +193,7 @@ function CategoryEditForm({ category, onDone }: { category: CategoryView; onDone
         </div>
       )}
 
-      <div className="flex items-start gap-3 rounded-xl border bg-card p-3">
+      <div className="flex items-start gap-3 rounded-xl border bg-muted/60 p-3">
         <Switch id={showId} checked={visible} onCheckedChange={setVisible} className="mt-1" />
         <div className="min-w-0">
           <Label htmlFor={showId} className="text-base font-medium">
@@ -204,10 +204,10 @@ function CategoryEditForm({ category, onDone }: { category: CategoryView; onDone
       </div>
 
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button type="button" variant="outline" className="h-12 sm:px-6" onClick={onDone}>
+        <Button type="button" variant="outline" className="sm:px-6" onClick={onDone}>
           {t("cancel")}
         </Button>
-        <Button type="submit" className="h-12 sm:px-8" disabled={saving}>
+        <Button type="submit" className="sm:px-8" disabled={saving}>
           {saving ? t("saving") : t("save")}
         </Button>
       </div>

@@ -15,7 +15,7 @@ import { guestEntryStore } from "@/lib/guest-store";
 type MoveError = "failed" | "notOwner";
 
 /** Sinhala and Tamil labels are long: let buttons wrap instead of cutting the text. */
-const WRAPPING_BUTTON = "h-auto min-h-12 py-2 text-center leading-tight whitespace-normal";
+const WRAPPING_BUTTON = "h-auto min-h-11 py-2 text-center leading-tight whitespace-normal";
 
 /**
  * "Move N records to your account?" Yes / No (Part C2 "Move guest data",
@@ -82,7 +82,7 @@ export function GuestImportPrompt() {
       </div>
 
       {error && (
-        <p role="alert" className="mt-4 rounded-xl bg-loss/10 p-3 text-sm font-medium text-loss">
+        <p role="alert" className="mt-4 rounded-xl bg-loss-soft p-3 text-sm font-medium text-loss">
           {t(error)}
         </p>
       )}

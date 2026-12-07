@@ -8,6 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { parseAmount } from "@/lib/amount-input";
 import { breakEven, DEFAULT_OPEN_DAYS } from "@/lib/calc";
 import { Money } from "@/lib/money";
+import { useCalculatorLinks } from "./calculator-links";
 import { MoneyInput, NumberField } from "./number-field";
 import { ResultActions } from "./result-actions";
 import { ResultCard } from "./result-card";
@@ -62,6 +63,7 @@ function toWholeUnits(cents: number): number {
  * Monthly = Fixed ÷ (Margin % ÷ 100). Daily = Monthly ÷ open days.
  */
 export function BreakEvenCalculator() {
+  const links = useCalculatorLinks();
   const t = useTranslations("calc.breakEven");
   const tUi = useTranslations("calcUi");
   const locale = useLocale();
@@ -100,7 +102,7 @@ export function BreakEvenCalculator() {
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start">
       <section
         aria-labelledby="break-even-inputs-title"
-        className="space-y-6 rounded-2xl border bg-background p-5 sm:p-6"
+        className="space-y-6 rounded-2xl border bg-card p-5 sm:p-6"
       >
         <h2 id="break-even-inputs-title" className="sr-only">
           {tUi("inputsTitle")}
@@ -128,7 +130,7 @@ export function BreakEvenCalculator() {
               : t.rich("marginHint", {
                   link: (chunks) => (
                     <Link
-                      href={getCalculator("margin").href}
+                      href={links.tool("margin")}
                       className="font-medium text-primary underline underline-offset-4"
                     >
                       {chunks}

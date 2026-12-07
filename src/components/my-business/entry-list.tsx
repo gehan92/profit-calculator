@@ -68,12 +68,12 @@ export function EntryList<Entry extends ListEntry>({
   }
 
   return (
-    <ol className="space-y-4">
+    <ol className={cn("grid gap-4", days.length > 1 && "xl:grid-cols-2 xl:items-start")}>
       {days.map((day) => {
         const isLoss = day.totals.profitCents < 0;
         return (
-          <li key={day.date} className="overflow-hidden rounded-2xl border bg-background">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 bg-card px-4 py-3">
+          <li key={day.date} className="overflow-hidden rounded-2xl border bg-card">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b bg-muted/60 px-4 py-3 sm:px-5">
               <h3 className="font-semibold">
                 {dayLabel(day.date)}
                 <span className="ml-2 text-sm font-normal text-muted-foreground">
@@ -103,7 +103,7 @@ export function EntryList<Entry extends ListEntry>({
                   <>
                     <CategoryIcon icon={categoryView.icon} color={categoryView.color} />
                     <div className="min-w-0 flex-1 text-left">
-                      <p className="font-medium">{category}</p>
+                      <p className="font-semibold">{category}</p>
                       {product && entry.quantity ? (
                         <p className="line-clamp-2 text-sm wrap-anywhere text-muted-foreground">
                           {product.name} ×{" "}
@@ -128,7 +128,7 @@ export function EntryList<Entry extends ListEntry>({
                     </div>
                     <p
                       className={cn(
-                        "money shrink-0 text-right font-semibold",
+                        "money shrink-0 text-right font-bold",
                         isIncome ? "text-profit" : "text-loss",
                       )}
                     >
@@ -144,7 +144,7 @@ export function EntryList<Entry extends ListEntry>({
                     )}
                   </>
                 );
-                const rowClass = "flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2 pl-4";
+                const rowClass = "flex min-h-16 min-w-0 flex-1 items-center gap-3 py-3 pl-4 sm:pl-5";
 
                 return (
                   <li key={entryKey(entry)} className="flex items-center">
@@ -155,13 +155,13 @@ export function EntryList<Entry extends ListEntry>({
                         onClick={() => onSelect?.(entry)}
                         className={cn(
                           rowClass,
-                          "pr-4 transition-colors hover:bg-muted/60 focus-visible:bg-muted focus-visible:outline-none",
+                          "pr-4 sm:pr-5 transition-colors hover:bg-muted/60 focus-visible:bg-muted focus-visible:outline-none",
                         )}
                       >
                         {content}
                       </button>
                     ) : (
-                      <div className={cn(rowClass, "pr-4", onDelete && "pr-2")}>{content}</div>
+                      <div className={cn(rowClass, "pr-4 sm:pr-5", onDelete && "pr-2 sm:pr-2")}>{content}</div>
                     )}
                     {onDelete && (
                       <Button

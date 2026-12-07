@@ -47,7 +47,7 @@ export function BusinessTypeForm({ initial }: { initial: BusinessType }) {
           <label
             key={type}
             className={cn(
-              "flex min-h-14 cursor-pointer flex-col justify-center rounded-xl border bg-background px-4 py-2 transition-colors",
+              "flex min-h-14 cursor-pointer flex-col justify-center rounded-xl border bg-card px-4 py-2 transition-colors",
               "has-checked:border-primary has-checked:bg-primary-soft",
               "has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
             )}

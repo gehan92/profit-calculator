@@ -40,7 +40,7 @@ export function AccountTabs({ active }: { active: AccountTab }) {
                 className={cn(
                   "flex min-h-11 items-center justify-center rounded-lg px-3 text-center text-sm leading-tight font-medium whitespace-nowrap transition-colors sm:whitespace-normal",
                   "focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-                  selected ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+                  selected ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {t(`tabs.${tab}`)}

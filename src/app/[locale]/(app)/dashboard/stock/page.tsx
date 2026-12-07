@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/dashboar
  */
 export default function StockPage({ params }: PageProps<"/[locale]/dashboard/stock">) {
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="w-full px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <Suspense fallback={<StockSkeleton />}>
         <StockContent params={params} />
       </Suspense>
@@ -55,7 +55,7 @@ async function StockContent({ params }: Pick<PageProps<"/[locale]/dashboard/stoc
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("title")}</h1>
         {/* Staff never see what stock is worth, so their line does not mention it. */}
         <p className="mt-1 text-pretty text-muted-foreground">{t(canSeeCosts ? "subtitle" : "subtitleStaff")}</p>
       </div>

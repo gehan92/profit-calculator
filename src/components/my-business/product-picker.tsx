@@ -25,12 +25,12 @@ interface ProductPickerProps {
 }
 
 const FIELD_CLASS = cn(
-  "h-14 w-full rounded-xl border border-input bg-background px-4 text-base transition-colors outline-none",
+  "h-14 w-full rounded-xl border border-input bg-card px-4 text-base transition-colors outline-none",
   "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30",
 );
 
 const STEP_BUTTON_CLASS = cn(
-  "flex size-14 shrink-0 items-center justify-center rounded-xl border border-input bg-background transition-colors",
+  "flex size-14 shrink-0 items-center justify-center rounded-xl border border-input bg-card transition-colors",
   "hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-50",
 );
 

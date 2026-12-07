@@ -46,7 +46,6 @@
     "defaultShopName": "මගේ කඩය",
     "calculatorsTitle": "නොමිලේ ගණක",
     "calculatorsBody": "ඕනෑම වේලාවක ලාභය, ආන්තිකය, මිල සහ සමතුලිත ලක්ෂ්‍යය ගණනය කරන්න.",
-    "openCalculators": "ගණක විවෘත කරන්න",
     "lowMarginTitle": "නිෂ්පාදන {count} ක් අඩු ලාභයකට විකිණේ",
     "lowMarginBody": "සෑම විකිණීමකින්ම ඔබට ලාභයක් ලැබෙන පරිදි මේවායේ මිල පරීක්ෂා කරන්න.",
     "lowMarginMore": "සහ තවත් {count} ක්",
@@ -66,6 +65,7 @@
     "welcomeBack": "නැවත සාදරයෙන් පිළිගනිමු! ඔබට දැනටමත් ගිණුමක් තිබුණු නිසා අපි ඔබව ඇතුල් කළා.",
     "products": "නිෂ්පාදන",
     "reports": "රිපෝට්",
+    "calculators": "ගණක",
     "stock": "තොග"
   },
   "account": {
@@ -342,6 +342,8 @@
     "expenses": "වියදම්",
     "monthProfit": "මේ මාසය: ලාභය {amount}",
     "monthLoss": "මේ මාසය: අලාභය {amount}",
+    "monthProfitLabel": "මේ මාසයේ ලාභය",
+    "monthLossLabel": "මේ මාසයේ අලාභය",
     "addTitle": "ආදායමක් හෝ වියදමක් එකතු කරන්න",
     "recordsTitle": "ඔබේ වාර්තා",
     "emptyTitle": "ඔබේ පළමු විකුණුම එකතු කරන්න",

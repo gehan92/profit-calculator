@@ -41,7 +41,7 @@ export function generateStaticParams() {
  */
 export default function ProductStockPage({ params }: PageProps<"/[locale]/dashboard/stock/[productId]">) {
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="w-full px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <Suspense fallback={<Skeleton aria-hidden="true" className="h-96 w-full rounded-2xl" />}>
         <ProductStockContent params={params} />
       </Suspense>
@@ -79,7 +79,7 @@ async function ProductStockContent({ params }: Pick<PageProps<"/[locale]/dashboa
         <ArrowLeftIcon aria-hidden="true" className="size-4" />
         {t("backToStock")}
       </Link>
-      <h1 className="mt-2 mb-5 text-2xl font-semibold tracking-tight text-balance">{product.name}</h1>
+      <h1 className="mt-2 mb-5 text-2xl font-bold tracking-tight sm:text-3xl text-balance">{product.name}</h1>
       <CurrencyProvider currency={membership.business.currency}>
         <ProductStockView
           product={{ id: product.id, name: product.name, unit: product.unit, looseUnit: product.looseUnit, packSize: product.packSize }}

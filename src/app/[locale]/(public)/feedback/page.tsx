@@ -1,13 +1,10 @@
-import { MessageCircleIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { FeedbackFormSkeleton, WhatsAppHelp } from "@/components/feedback/feedback-extras";
 import { FeedbackForm } from "@/components/feedback/feedback-form";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { routing } from "@/i18n/routing";
-import { getSupportWhatsAppLink } from "@/lib/platform/support-contact";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/feedback">): Promise<Metadata> {
   const { locale } = await params;
@@ -29,7 +26,7 @@ export default async function FeedbackPage() {
   return (
     <div className="mx-auto w-full max-w-xl px-4 py-10 sm:py-16">
       <div className="mb-8 space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight text-balance">{t("title")}</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl text-balance">{t("title")}</h1>
         <p className="text-pretty text-muted-foreground">{t("intro")}</p>
       </div>
 
@@ -39,39 +36,8 @@ export default async function FeedbackPage() {
       </Suspense>
 
       <Suspense fallback={null}>
-        <WhatsAppHelp />
+        <WhatsAppHelp className="mt-10" />
       </Suspense>
-    </div>
-  );
-}
-
-/** "Need help right now?" with the WhatsApp button; hidden until the Admin has set a number. */
-async function WhatsAppHelp() {
-  const t = await getTranslations("feedback");
-  const link = await getSupportWhatsAppLink(t("helpText"));
-  if (!link) return null;
-
-  return (
-    <section className="mt-10 space-y-3 rounded-2xl border bg-card p-5">
-      <h2 className="text-lg font-semibold">{t("helpTitle")}</h2>
-      <p className="text-muted-foreground">{t("helpBody")}</p>
-      <Button asChild variant="outline" size="lg" className="h-auto min-h-14 py-2 text-center leading-tight whitespace-normal w-full bg-background sm:w-auto">
-        <a href={link} target="_blank" rel="noopener noreferrer" data-testid="feedback-whatsapp">
-          <MessageCircleIcon data-icon="inline-start" aria-hidden="true" />
-          {t("helpButton")}
-        </a>
-      </Button>
-    </section>
-  );
-}
-
-function FeedbackFormSkeleton() {
-  return (
-    <div className="space-y-5" aria-hidden="true">
-      <Skeleton className="h-6 w-32" />
-      <Skeleton className="h-40 w-full rounded-lg" />
-      <Skeleton className="h-12 w-full rounded-lg" />
-      <Skeleton className="h-14 w-40 rounded-xl" />
     </div>
   );
 }

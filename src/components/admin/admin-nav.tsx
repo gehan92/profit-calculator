@@ -50,14 +50,14 @@ export function AdminNav({ items, variant }: AdminNavProps) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium whitespace-nowrap transition-colors",
+                  "relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium whitespace-nowrap transition-colors",
                   "focus-visible:ring-3 focus-visible:ring-sidebar-ring focus-visible:outline-none",
                   active
-                    ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                    ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground lg:before:absolute lg:before:top-2 lg:before:bottom-2 lg:before:-left-3 lg:before:w-1 lg:before:rounded-r-full lg:before:bg-sidebar-primary"
                     : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
                 )}
               >
-                <Icon aria-hidden="true" className="size-4 shrink-0" />
+                <Icon aria-hidden="true" className="size-5 shrink-0" />
                 {item.label}
               </Link>
             </li>

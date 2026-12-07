@@ -50,7 +50,7 @@ export function VerifyCodeForm({ initial = "" }: { initial?: string }) {
           </p>
         )}
       </div>
-      <Button type="submit" className="h-12 w-full sm:w-auto">
+      <Button type="submit" className="w-full sm:w-auto">
         {t("check")}
       </Button>
     </form>
