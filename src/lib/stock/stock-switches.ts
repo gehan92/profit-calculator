@@ -1,7 +1,7 @@
 import { resolveFeatures } from "@/lib/features/flag";
 import type { MemberRole } from "@/lib/roles";
 import { STOCK_REPORTS_SWITCH } from "@/lib/reports/report-kinds";
-import { switchState, type ReportSwitchInput, type SwitchState } from "@/lib/reports/report-switches";
+import { planIncludes, switchState, type ReportSwitchInput, type SwitchState } from "@/lib/reports/report-switches";
 import { resolveStockSettings, type StockSettingChoices, type StockSettings } from "./stock-settings";
 
 /** The feature switches of stock (Admin → Features): the screens, and the Pro stock reports. */
@@ -18,6 +18,11 @@ export interface StockAccess {
   settings: StockSettings;
   /** The person may add stock in: the Owner, or Staff when the owner allows it. */
   canAddStock: boolean;
+  /**
+   * The screens are open but nothing can be saved: the switch lets a Free shop in,
+   * while the database (`stock_guard`) asks for Pro. The screens say so up front.
+   */
+  needsPro: boolean;
 }
 
 export interface StockAccessInput extends ReportSwitchInput {
@@ -44,5 +49,6 @@ export function resolveStockAccess(input: StockAccessInput, role: MemberRole): S
     reports,
     settings,
     canAddStock: visible === "on" && (role === "owner" || (role === "staff" && settings.staff_stock_in)),
+    needsPro: visible === "on" && !planIncludes(input.shopTier, "pro"),
   };
 }

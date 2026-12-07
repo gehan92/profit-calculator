@@ -14,6 +14,8 @@ export interface DisplayEntry extends EntryFields {
   pending: boolean;
   /** A sale made from stock: offered "Undo sale" instead of edit and delete. */
   fromStock?: boolean;
+  /** The quantity is in the product's loose unit (7 kg), not in packs (7 bags). */
+  soldLoose?: boolean;
   /** Money paid for stock: shown with a note, and left out of profit (the cost comes when it is sold). */
   stockPayment?: boolean;
 }
@@ -45,6 +47,7 @@ export function mergeQueuedEntries(
       createdAt: entry.createdAt,
       pending: false,
       ...(entry.fromStock ? { fromStock: true } : {}),
+      ...(entry.soldLoose ? { soldLoose: true } : {}),
       ...(entry.stockPayment ? { stockPayment: true } : {}),
     }),
   );

@@ -333,7 +333,15 @@
     "undoSale": "Undo sale",
     "undoSaleTitle": "Undo this sale?",
     "undoSaleBody": "The stock goes back on the shelf and the sale is removed. The history keeps a note of it.",
-    "stockPaymentNote": "Stock bought. It counts as a cost when it is sold."
+    "stockPaymentNote": "Stock bought. It counts as a cost when it is sold.",
+    "saleFrom": "From the load of {date}",
+    "changeLoad": "Change load",
+    "loadLegend": "Sell from",
+    "loadOldest": "Oldest first",
+    "afterSale": "After this sale: {quantity}",
+    "saleProfit": "Your profit on this sale: {amount}",
+    "saleLoss": "You lose {amount} on this sale",
+    "addStock": "Add stock"
   },
   "myBusiness": {
     "todayProfit": "Today's profit",
@@ -1212,7 +1220,31 @@
     "packSizeLabel": "How much is in one {unit}?",
     "looseUnitLabel": "Sold loose by",
     "loosePriceLabel": "Price per {unit} when sold loose",
-    "packNeedsLooseUnit": "Fill in how much is in one pack."
+    "packNeedsLooseUnit": "Fill in how much is in one pack.",
+    "inStock": "In stock: {quantity}",
+    "noStock": "No stock yet",
+    "addStock": "Add stock",
+    "addStockFor": "Add stock for {name}",
+    "openingLabel": "How many do you have now? ({unit})",
+    "openingHint": "They go to Stock and no money is recorded. Leave it empty if you have none or do not count it.",
+    "openingNeedsCost": "Type what one costs you, so your profit is right.",
+    "stockNotAdded": "The product is saved, but the stock was not added. {reason}",
+    "table": {
+      "caption": "Your products",
+      "product": "Product",
+      "unit": "Unit",
+      "cost": "Cost",
+      "price": "Selling price",
+      "profit": "Profit",
+      "margin": "Margin",
+      "stock": "In stock",
+      "actions": "Actions",
+      "edit": "Edit",
+      "editFor": "Edit {name}",
+      "barcode": "Barcode {code}",
+      "warnAt": "Warns at {quantity}",
+      "swipe": "Swipe sideways to see all columns."
+    }
   },
   "accountPage": {
     "title": "Your account",
@@ -2271,10 +2303,10 @@
       "chooseProduct": "Choose a product",
       "noProducts": "Add a product first, on the Products screen.",
       "quantity": "How many came in?",
-      "cost": "Cost of one",
+      "cost": "Buying price of one",
       "price": "Selling price of one",
       "loosePrice": "Selling price per {unit} (loose)",
-      "loosePriceHint": "One pack holds {size} of {unit}.",
+      "loosePriceHint": "1 {unit} = {size}.",
       "extraTitle": "Transport or labour (optional)",
       "extraHint": "Extra money spent to bring this stock in. It is added to the cost, so your profit is true.",
       "extra": "Extra cost",
@@ -2296,7 +2328,18 @@
       "note": "Note (optional)",
       "save": "Save stock",
       "saved": "Stock added.",
-      "offline": "You are offline. Connect to the internet and try again."
+      "offline": "You are offline. Connect to the internet and try again.",
+      "costHint": "Without transport. Transport goes in its own box.",
+      "newProduct": "New product",
+      "pickExisting": "Choose from my list",
+      "productName": "Product name",
+      "unit": "Counted in",
+      "bought": "What you bought",
+      "sell": "What you sell for",
+      "payment": "Payment",
+      "more": "More details (optional)",
+      "value": "Value of this stock",
+      "saveCount": "Save and add {quantity} to stock"
     },
     "batchSheet": {
       "adjustTitle": "Adjust stock",
@@ -2580,6 +2623,23 @@
       "skip": "Skip",
       "done": "Got it",
       "guide": "Read the stock guide"
+    },
+    "needsPro": "Saving stock needs the Pro plan. You can look around, but nothing can be saved yet.",
+    "notCounted": {
+      "title": "Not counted yet",
+      "startTitle": "Add how many you have",
+      "body": "Add stock for a product once. After that, every sale takes it off by itself.",
+      "add": "Add stock",
+      "addFor": "Add stock for {name}"
+    },
+    "profit": {
+      "title": "Your profit",
+      "cost": "Costs you",
+      "sell": "You sell",
+      "profit": "Profit",
+      "soldLoose": "One {pack} sold by the {unit} earns {amount}.",
+      "below": "A selling price is below your cost. You would lose money.",
+      "waiting": "Type the buying price and the selling price to see your profit."
     }
   }
 }

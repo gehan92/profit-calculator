@@ -1,25 +1,20 @@
 "use client";
 
 import { PackageIcon, PlusIcon, SearchIcon } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { SegmentedControl } from "@/components/calculators/segmented-control";
-import { useCalcFormat } from "@/components/calculators/use-calc-format";
 import { useProducts } from "@/components/shop-catalog-context";
 import { Button } from "@/components/ui/button";
 import { EmptyState as EmptyPanel } from "@/components/ui/empty-state";
-import { marginAlert } from "@/lib/calc";
 import {
   FREE_PRODUCT_LIMIT,
   groupByCompany,
-  marginHealth,
-  productMargin,
-  type MarginHealth,
   type Product,
   type ProductKind,
 } from "@/lib/products/product";
-import { cn } from "@/lib/utils";
 import { ProductFormSheet } from "./product-form-sheet";
+import { ProductsTable } from "./products-table";
 
 interface ProductsViewProps {
   /** Company names used before (for the type-ahead). */
@@ -28,7 +23,7 @@ interface ProductsViewProps {
   isPro: boolean;
   /**
    * The shop's low-margin limit in % while the low-margin alert (D1.1) is on: rows show
-   * "Low 4.0%" or "Loss −25.0%". `null` = the alert is off and rows keep the plain margin badge.
+   * "Low 4.0%" or "Loss −25.0%". `null` = the alert is off and the margin shows plainly.
    */
   lowMarginLimit: number | null;
 }
@@ -38,8 +33,8 @@ const SEARCH_FROM = 8;
 
 /**
  * The Products screen (Part D8, Owner): "Made by my shop" and "From a
- * company" tabs, a search box for long lists, each product with its cost,
- * price and margin, put-away products behind a switch, and the Free plan's
+ * company" tabs, a search box for long lists, the products in a table (see
+ * `ProductsTable`), put-away products behind a switch, and the Free plan's
  * 20-product limit shown only when it matters (the upgrade message appears at
  * the limit, never before).
  */
@@ -121,22 +116,7 @@ export function ProductsView({ companyNames, isPro, lowMarginLimit }: ProductsVi
           onAdd={limitReached ? undefined : () => setEditing("new")}
         />
       ) : (
-        <div className="space-y-5">
-          {[...grouped.entries()].map(([company, items]) => (
-            <section key={company || "none"} aria-label={company || undefined} className="space-y-2">
-              {kind === "company" && (
-                <h2 className="px-1 text-sm font-semibold text-muted-foreground">{company || t("companyNone")}</h2>
-              )}
-              <ul className="grid-fit gap-3">
-                {items.map((product) => (
-                  <li key={product.id} className="min-w-0">
-                    <ProductRow product={product} lowMarginLimit={lowMarginLimit} onSelect={() => setEditing(product)} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
+        <ProductsTable groups={grouped} showGroups={kind === "company"} lowMarginLimit={lowMarginLimit} onEdit={setEditing} />
       )}
 
       {putAwayCount > 0 && (
@@ -153,77 +133,6 @@ export function ProductsView({ companyNames, isPro, lowMarginLimit }: ProductsVi
 
       <ProductFormSheet product={editing} companyNames={companyNames} defaultKind={kind} onClose={() => setEditing(null)} />
     </div>
-  );
-}
-
-const HEALTH_CLASS: Record<MarginHealth, string> = {
-  good: "bg-profit-soft text-profit",
-  thin: "bg-warning-soft text-warning-foreground",
-  loss: "bg-loss-soft text-loss",
-  unknown: "bg-muted text-muted-foreground",
-};
-
-function ProductRow({
-  product,
-  lowMarginLimit,
-  onSelect,
-}: {
-  product: Product;
-  lowMarginLimit: number | null;
-  onSelect: () => void;
-}) {
-  const t = useTranslations("products");
-  const tUnits = useTranslations("units");
-  const format = useFormatter();
-  const { money, percent } = useCalcFormat();
-
-  let health = marginHealth(product);
-  const { marginPct } = productMargin(product);
-  let badgeText = health === "unknown" ? t("noPrice") : health === "loss" ? t("loss") : t("margin", { percent: percent(marginPct ?? 0) });
-
-  // The low-margin alert (D1.1) uses the shop's own limit instead of the fixed 10%.
-  if (lowMarginLimit !== null && health !== "unknown") {
-    const alert = marginAlert(product.costCents, product.priceCents, lowMarginLimit);
-    if (alert) {
-      const pct = format.number(alert.marginPct / 100, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
-      health = alert.level === "loss" ? "loss" : "thin";
-      badgeText = t(alert.level === "loss" ? "lossBadge" : "lowBadge", { percent: pct });
-    } else {
-      health = "good";
-    }
-  }
-  const badgeClass = cn("money rounded-full px-2.5 py-1 text-xs font-semibold sm:text-sm", HEALTH_CLASS[health]);
-
-  return (
-    <button
-      type="button"
-      onClick={onSelect}
-      className={cn(
-        "flex h-full min-h-[5rem] w-full items-center gap-3 rounded-2xl border bg-card p-4 text-left transition-colors",
-        "hover:bg-muted/60 focus-visible:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-        product.archived && "opacity-70",
-      )}
-    >
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
-        <PackageIcon aria-hidden="true" className="size-5" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-2">
-          <span className="line-clamp-2 min-w-0 font-medium wrap-anywhere">{product.name}</span>
-          {product.archived && (
-            <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-              {t("putAwayBadge")}
-            </span>
-          )}
-        </span>
-        {/* On a phone the cost and price wrap instead of being cut off, and the margin badge sits underneath. */}
-        <span className="money block text-sm text-muted-foreground">
-          {t("cost", { amount: money(product.costCents) })} · {t("price", { amount: money(product.priceCents) })} / {tUnits(product.unit)}
-        </span>
-        <span className={cn(badgeClass, "mt-1.5 inline-block sm:hidden")}>{badgeText}</span>
-      </span>
-      <span className={cn(badgeClass, "hidden shrink-0 sm:inline-block")}>{badgeText}</span>
-    </button>
   );
 }
 

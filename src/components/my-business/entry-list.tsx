@@ -19,6 +19,8 @@ export type ListEntry = BookEntry & {
   /** The product sold or bought, and how many (Part D8). */
   productId?: string | null;
   quantity?: number | null;
+  /** The quantity is in the product's loose unit (kg), not in packs (bags). */
+  soldLoose?: boolean;
   /** Added offline: still waiting on this phone to be sent. */
   pending?: boolean;
   /** Cannot be changed by this person (Staff: only today's entries, Part C1.3). */
@@ -107,7 +109,7 @@ export function EntryList<Entry extends ListEntry>({
                       {product && entry.quantity ? (
                         <p className="line-clamp-2 text-sm wrap-anywhere text-muted-foreground">
                           {product.name} ×{" "}
-                          {formatQuantity(entry.quantity)} {tUnits(product.unit)}
+                          {formatQuantity(entry.quantity)} {tUnits((entry.soldLoose && product.looseUnit) || product.unit)}
                         </p>
                       ) : null}
                       {catalog.isHiddenCost(entry.category, entry.type) && (

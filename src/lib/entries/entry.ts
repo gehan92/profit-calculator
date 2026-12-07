@@ -123,6 +123,8 @@ export interface StoredEntry extends EntryFields {
   clientId: string | null;
   /** A sale made from stock (spec D11): changed only with "Undo sale", never edited or deleted like a plain entry. */
   fromStock?: boolean;
+  /** The quantity is in the product's loose unit (7 kg), not in packs (7 bags). */
+  soldLoose?: boolean;
   /** Money paid for stock (a delivery or a supplier payment): not a cost until the goods are sold. */
   stockPayment?: boolean;
 }

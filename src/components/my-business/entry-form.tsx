@@ -22,6 +22,7 @@ import {
 } from "@/lib/entries/entry";
 import { Money } from "@/lib/money";
 import { lineAmountCents, unitAmountCents, type ProductUnit } from "@/lib/products/product";
+import { eligibleBatches, quoteSale } from "@/lib/stock/sale-quote";
 import { stockLeftFor } from "@/lib/stock/stock-sale";
 import { dashboardRoutes } from "@/lib/roles";
 import { formatQuantity, parseQuantity } from "@/lib/products/quantity";
@@ -51,8 +52,13 @@ export interface SaveExtras {
   fromStock: boolean;
   /** Sold by the loose unit (kg) instead of whole packs (bags). */
   soldLoose: boolean;
-  /** The amount was typed by the person: it is the price they agreed, not the shelf price. */
-  amountTyped: boolean;
+  /**
+   * One price for every unit sold: what the person typed (agreed with the customer).
+   * `null` = each load sells at its own price, which is what the screen shows.
+   */
+  priceCents: number | null;
+  /** The load picked by hand, or `null` for the oldest first. */
+  batchId: string | null;
 }
 
 interface EntryFormProps {
@@ -137,6 +143,8 @@ export function EntryForm({
   const [newCategoryOpen, setNewCategoryOpen] = useState(false);
   // A counted product is sold by the pack (bag) or, when packs can be opened, by the loose unit (kg).
   const [looseSale, setLooseSale] = useState(false);
+  const [batchId, setBatchId] = useState<string | null>(null);
+  const [pickingLoad, setPickingLoad] = useState(false);
 
   useEffect(() => {
     if (autoFocusAmount) focusAmount();
@@ -166,14 +174,29 @@ export function EntryForm({
   // A sale of a counted product comes off the shelf (not while editing: a sale from stock is undone, not edited).
   const level = stock.on && mode === "add" && type === "income" && productId ? stock.levels.find((candidate) => candidate.productId === productId) : undefined;
   const soldLoose = looseSale && level?.looseUnit != null;
-  const stockLeft = level ? stockLeftFor(level, { loose: soldLoose, openPacks: stock.openPacks }) : null;
-  const amountHint =
-    chosenProduct && quantityValue
-      ? t("amountFromProduct", {
-          price: money(unitAmountCents(chosenProduct, type)),
+  // The loads this product has (known to the Owner): the sale is worked out from them before it is saved.
+  const loads = level && stock.batches ? stock.batches.filter((batch) => batch.productId === level.productId) : null;
+  const usable = loads ? eligibleBatches(loads, entryDate, batchId) : null;
+  const shelf = level && usable
+    ? { qty: usable.reduce((sum, batch) => sum + batch.qtyLeft, 0), loose: usable.reduce((sum, batch) => sum + batch.looseLeft, 0), packSize: level.packSize }
+    : level;
+  const stockLeft = shelf ? stockLeftFor(shelf, { loose: soldLoose, openPacks: stock.openPacks }) : null;
+  const notEnough = quantityValue !== null && stockLeft !== null && quantityValue > stockLeft;
+  const quote =
+    level && loads && quantityValue
+      ? quoteSale(loads, { quantity: quantityValue, loose: soldLoose, date: entryDate, batchId, openPacks: stock.openPacks, packSize: level.packSize, productLoosePriceCents: level.loosePriceCents })
+      : null;
+  const quoted = quote?.enough && !quote.missingPrice ? quote : null;
+  // Until the person types their own amount, the box shows exactly what will be saved.
+  const shownAmount = !amountTyped && quoted ? Money.fromCents(quoted.totalCents).toInputString() : amount;
+  const amountHint = !chosenProduct || !quantityValue || (level && amountTyped)
+    ? undefined
+    : quoted
+      ? quoted.lines.map((line) => t("amountFromProduct", { price: money(line.unitPriceCents), quantity: formatQuantity(line.quantity) })).join(" + ")
+      : t("amountFromProduct", {
+          price: money(soldLoose ? (level?.loosePriceCents ?? 0) : unitAmountCents(chosenProduct, type)),
           quantity: formatQuantity(quantityValue),
-        })
-      : undefined;
+        });
 
   /** Fills in the amount from the product's price (sale) or cost (purchase) times the quantity. */
   function fillAmount(nextProductId: string | null, nextQuantity: string, nextType: EntryType, nextLoose = soldLoose) {
@@ -197,6 +220,8 @@ export function EntryForm({
   function chooseProduct(next: string | null) {
     setProductId(next);
     setLooseSale(false);
+    setBatchId(null);
+    setPickingLoad(false);
     setQuantity("1");
     setErrors((previous) => ({ ...previous, quantity: undefined }));
     if (next) {
@@ -236,9 +261,9 @@ export function EntryForm({
 
   function validate(): FormErrors {
     const found: FormErrors = {};
-    if (!Money.parse(amount)?.isPositive) found.amount = t("amountRequired");
+    if (!Money.parse(shownAmount)?.isPositive) found.amount = t("amountRequired");
     if (productId && quantityValue === null) found.quantity = t("quantityRequired");
-    else if (quantityValue !== null && stockLeft !== null && quantityValue > stockLeft) found.quantity = t("stockNotEnough", { left: stockFormat.amount(soldLoose && level?.looseUnit ? level.looseUnit : (level?.unit ?? ""), stockLeft) });
+    else if (notEnough && stockLeft !== null) found.quantity = t("stockNotEnough", { left: stockFormat.amount(soldLoose && level?.looseUnit ? level.looseUnit : (level?.unit ?? ""), stockLeft) });
     // A locked date is the entry's own, saved date: nothing to check.
     if (!lockDate) {
       if (!isIsoDate(entryDate) || entryDate < EARLIEST_ENTRY_DATE) found.date = t("dateInvalid");
@@ -257,7 +282,7 @@ export function EntryForm({
     const parsed = entryFieldsSchema.safeParse({
       type,
       category,
-      amountCents: Money.parse(amount)?.cents,
+      amountCents: Money.parse(shownAmount)?.cents,
       entryDate,
       note,
       productId,
@@ -270,7 +295,9 @@ export function EntryForm({
     }
 
     setSaving(true);
-    const saved = await onSave(parsed.data, { fromStock: level !== undefined, soldLoose, amountTyped });
+    // Staff do not see the loads, so the price on their screen is the one that is saved.
+    const onePrice = level && quantityValue && (amountTyped || !loads) ? Math.round(parsed.data.amountCents / quantityValue) : null;
+    const saved = await onSave(parsed.data, { fromStock: level !== undefined, soldLoose, priceCents: onePrice, batchId });
     setSaving(false);
     if (!saved || mode === "edit") return;
 
@@ -280,6 +307,8 @@ export function EntryForm({
     setNote("");
     setProductId(null);
     setLooseSale(false);
+    setBatchId(null);
+    setPickingLoad(false);
     setQuantity("1");
     focusAmount();
   }
@@ -375,6 +404,62 @@ export function EntryForm({
                 onValueChange={(value) => chooseLoose(value === "loose")}
               />
             )}
+
+            {loads && loads.length > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-primary/15 pt-2">
+                <span className="text-muted-foreground">
+                  {quote && quote.lines.length > 0
+                    ? // Two loads of the same day are named once.
+                      t("saleFrom", { date: [...new Set(quote.lines.map((line) => stockFormat.date(line.receivedOn)))].join(", ") })
+                    : t("loadOldest")}
+                </span>
+                {loads.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setPickingLoad((open) => !open)}
+                    aria-expanded={pickingLoad}
+                    className="min-h-11 rounded-lg px-2 font-semibold text-primary hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                  >
+                    {t("changeLoad")}
+                  </button>
+                )}
+              </div>
+            )}
+            {loads && pickingLoad && (
+              <ChipGroup
+                name="entry-load"
+                legend={t("loadLegend")}
+                options={[
+                  { value: "", label: t("loadOldest") },
+                  ...loads.map((batch) => ({
+                    value: batch.id,
+                    label: `${stockFormat.date(batch.receivedOn)} · ${stockFormat.quantity({ qty: batch.qtyLeft, loose: batch.looseLeft, unit: level.unit, looseUnit: level.looseUnit })} · ${money(soldLoose ? (batch.loosePriceCents ?? level.loosePriceCents ?? 0) : batch.priceCents)}`,
+                  })),
+                ]}
+                value={batchId ?? ""}
+                onValueChange={(value) => {
+                  setBatchId(value || null);
+                  setAmountTyped(false);
+                }}
+              />
+            )}
+
+            {quote?.enough && (
+              <div aria-live="polite" className="space-y-1 border-t border-primary/15 pt-2">
+                <p className="font-medium">{t("afterSale", { quantity: stockFormat.quantity({ ...quote.after, unit: level.unit, looseUnit: level.looseUnit }) })}</p>
+                <SaleProfit amountCents={Money.parse(shownAmount)?.cents ?? 0} costCents={quote.costCents} />
+              </div>
+            )}
+            {notEnough && stockLeft !== null && (
+              <p role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-loss-soft px-3 py-2 font-medium text-loss">
+                {t("stockNotEnough", { left: stockFormat.amount(soldLoose && level.looseUnit ? level.looseUnit : level.unit, stockLeft) })}
+                {allowNewCategory && (
+                  <Link href={`${dashboardRoutes.stockIn}?product=${level.productId}`} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+                    {t("addStock")}
+                  </Link>
+                )}
+              </p>
+            )}
           </div>
         )}
         </div>
@@ -384,7 +469,7 @@ export function EntryForm({
         <MoneyInput
           id={AMOUNT_ID}
           label={t("amount")}
-          value={amount}
+          value={shownAmount}
           onValueChange={(value) => {
             setAmount(value);
             setAmountTyped(true);
@@ -469,6 +554,19 @@ export function EntryForm({
         />
       )}
     </>
+  );
+}
+
+/** What this sale earns over what the goods cost: the Owner only (nobody else is given costs). */
+function SaleProfit({ amountCents, costCents }: { amountCents: number; costCents: number }) {
+  const t = useTranslations("entry");
+  const { money } = useCalcFormat();
+  if (amountCents <= 0) return null;
+  const profit = amountCents - costCents;
+  return (
+    <p className={cn("money font-semibold", profit < 0 ? "text-loss" : "text-profit")}>
+      {profit < 0 ? t("saleLoss", { amount: money(-profit) }) : t("saleProfit", { amount: money(profit) })}
+    </p>
   );
 }
 

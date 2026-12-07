@@ -10,8 +10,11 @@ import { StockUpgradeCard } from "@/components/stock/stock-upgrade-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { routing } from "@/i18n/routing";
 import { utcIsoDate } from "@/lib/dates";
+import { withoutCost } from "@/lib/products/product";
+import { ProductRepository } from "@/lib/products/product-repository";
 import { dashboardRoutes } from "@/lib/roles";
 import { requireStockPage } from "@/lib/stock/stock-page";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/dashboard/stock">): Promise<Metadata> {
   const { locale } = await params;
@@ -44,13 +47,19 @@ async function StockContent({ params }: Pick<PageProps<"/[locale]/dashboard/stoc
   if (access.state === "locked") return <StockUpgradeCard locale={locale} />;
 
   const businessId = membership.business.id;
-  const [t, levels, values] = await Promise.all([
+  const [t, levels, values, products] = await Promise.all([
     getTranslations({ locale, namespace: "stock" }),
     repository.levels(businessId),
     // Staff get an empty list here: the database never gives them costs.
     repository.values(businessId),
+    access.canAddStock ? new ProductRepository(await createSupabaseServerClient()).list(businessId) : [],
   ]);
   const canSeeCosts = membership.role !== "staff";
+  const counted = new Set(levels.map((level) => level.productId));
+  // This list shows no costs, so none are sent to the browser.
+  const uncounted = products
+    .filter((product) => !product.archived && product.unit !== "service" && !counted.has(product.id))
+    .map(withoutCost);
 
   return (
     <div className="space-y-5">
@@ -72,6 +81,8 @@ async function StockContent({ params }: Pick<PageProps<"/[locale]/dashboard/stoc
           canAddStock={access.canAddStock}
           canSeeSuppliers={canSeeCosts}
           canCount={membership.role === "owner"}
+          uncounted={uncounted}
+          needsPro={access.needsPro}
         />
       </CurrencyProvider>
     </div>

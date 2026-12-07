@@ -30,6 +30,14 @@ describe("resolveStockAccess", () => {
     expect(resolveStockAccess(input({ shopTier: "free", context: { role: "viewer", locale: "en" } }), "viewer").state).toBe("off");
   });
 
+  it("says nothing can be saved when a Free switch lets a Free shop in (the database asks for Pro)", () => {
+    const flags = [flag("stock", { minPlan: "free" }), flag("stock_reports")];
+    const free = input({ shopTier: "free", flags, enabledKeys: ["stock"] });
+    expect(resolveStockAccess(free, "owner")).toMatchObject({ state: "on", needsPro: true });
+    expect(resolveStockAccess(input({ flags, enabledKeys: ["stock"] }), "owner")).toMatchObject({ state: "on", needsPro: false });
+    expect(resolveStockAccess(input({ shopTier: "free" }), "owner").needsPro).toBe(false);
+  });
+
   it("follows the SHOP's plan: an accountant on Free can open the stock of a Pro shop", () => {
     expect(resolveStockAccess(input({ context: { role: "viewer", locale: "en" } }), "viewer").state).toBe("on");
   });

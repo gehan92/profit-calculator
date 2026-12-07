@@ -20,6 +20,7 @@ import { HISTORY_PAGE_SIZE, historyRange, searchTerm, type HistoryFilters } from
 import { stockErrorFrom, type StockErrorCode } from "./stock-errors";
 import type { AdjustInput, CountInput, OpenPackInput, PaySupplierInput, SaleInput, StockInInput, StockMovementReason, SupplierInput } from "./stock-input";
 import type { StockSettingChoices } from "./stock-settings";
+import type { SaleBatch } from "./sale-quote";
 
 /** Thrown when Supabase refuses or fails a stock query. `code` says which rule refused it, when the database named one. */
 export class StockQueryError extends Error {
@@ -97,6 +98,13 @@ export interface StockProductInfo {
 /** True when a shop has any stock record at all (a shop that never kept stock has none to export). */
 export function hasStockRecords(stock: Pick<StockExport, "suppliers" | "batches" | "movements" | "payments">): boolean {
   return stock.suppliers.length + stock.batches.length + stock.movements.length + stock.payments.length > 0;
+}
+
+/** The bill price and extra cost of one pack in a product's newest load. */
+export interface LastLoad {
+  productId: string;
+  unitCostCents: number;
+  extraCents: number;
 }
 
 /** The most history lines one screen loads. */
@@ -177,6 +185,51 @@ export class StockRepository {
       .order("created_at");
     if (error) throw new StockQueryError("load the batches", error);
     return data.map(toBatch);
+  }
+
+  /**
+   * Every load of the shop that still has stock, oldest first within a product (the order
+   * a sale takes them in). Owner and Viewer; the database gives Staff no rows.
+   */
+  async saleBatches(businessId: string): Promise<SaleBatch[]> {
+    const { data, error } = await this.db
+      .from("stock_batches")
+      .select("id, product_id, received_on, qty_left, loose_left, cost_cents, price_cents, loose_price_cents, expiry_date")
+      .eq("business_id", businessId)
+      .eq("cancelled", false)
+      .or("qty_left.gt.0,loose_left.gt.0")
+      .order("received_on")
+      .order("created_at")
+      .limit(EXPORT_PAGE_SIZE);
+    if (error) throw new StockQueryError("load the stock to sell", error);
+    return data.map((row) => ({
+      id: row.id,
+      productId: row.product_id,
+      receivedOn: row.received_on,
+      qtyLeft: Number(row.qty_left),
+      looseLeft: Number(row.loose_left),
+      costCents: Number(row.cost_cents),
+      priceCents: Number(row.price_cents),
+      loosePriceCents: row.loose_price_cents === null ? null : Number(row.loose_price_cents),
+      expiryDate: row.expiry_date,
+    }));
+  }
+
+  /** What the newest load of each product was bought for (bill price and extra cost kept apart). Owner. */
+  async lastLoads(businessId: string): Promise<LastLoad[]> {
+    const { data, error } = await this.db
+      .from("stock_batches")
+      .select("product_id, unit_cost_cents, extra_cost_cents")
+      .eq("business_id", businessId)
+      .eq("cancelled", false)
+      .order("is_opening")
+      .order("received_on", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(EXPORT_PAGE_SIZE);
+    if (error) throw new StockQueryError("load what was paid last time", error);
+    return firstPerProduct(
+      data.map((row) => ({ productId: row.product_id, unitCostCents: Number(row.unit_cost_cents), extraCents: Number(row.extra_cost_cents) })),
+    );
   }
 
   /** The newest history lines of a product, and which of them have been corrected. Owner and Viewer. */

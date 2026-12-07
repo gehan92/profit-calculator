@@ -4,17 +4,21 @@ import { useTranslations } from "next-intl";
 import { useId, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { saveProduct, setProductArchived, type ProductActionError } from "@/actions/products";
+import { addStock } from "@/actions/stock";
 import { MoneyInput } from "@/components/calculators/number-field";
 import { SegmentedControl } from "@/components/calculators/segmented-control";
 import { useCalcFormat } from "@/components/calculators/use-calc-format";
 import { useStock } from "@/components/shop-catalog-context";
+import { useStockError } from "@/components/stock/use-stock-error";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { utcIsoDate } from "@/lib/dates";
 import { Money } from "@/lib/money";
-import { parseQuantity } from "@/lib/products/quantity";
+import { isQuantityInput, parseQuantity } from "@/lib/products/quantity";
 import { LOOSE_UNITS, type LooseUnit } from "@/lib/stock/stock";
+import { stockInTotalCents } from "@/lib/stock/stock-input";
 import {
   COMPANY_NAME_MAX,
   PRODUCT_BARCODE_MAX,
@@ -76,7 +80,7 @@ export function ProductFormSheet({ product, companyNames, defaultKind, onClose }
   );
 }
 
-type FieldName = "name" | "company" | "cost" | "price" | "barcode" | "notes" | "packSize" | "loosePrice" | "lowStock";
+type FieldName = "name" | "company" | "cost" | "price" | "barcode" | "notes" | "packSize" | "loosePrice" | "lowStock" | "opening";
 
 const FIELD_OF_ERROR: Partial<Record<ProductActionError, FieldName>> = {
   nameRequired: "name",
@@ -111,7 +115,8 @@ function ProductForm({
   const tUnits = useTranslations("units");
   const { money, percent } = useCalcFormat();
   const stock = useStock();
-  const ids = { name: useId(), company: useId(), unit: useId(), cost: useId(), price: useId(), barcode: useId(), notes: useId(), packSize: useId(), looseUnit: useId(), loosePrice: useId(), lowStock: useId() };
+  const stockError = useStockError();
+  const ids = { name: useId(), company: useId(), unit: useId(), cost: useId(), price: useId(), barcode: useId(), notes: useId(), packSize: useId(), looseUnit: useId(), loosePrice: useId(), lowStock: useId(), opening: useId() };
 
   const [kind, setKind] = useState<ProductKind>(product?.kind ?? defaultKind);
   const [name, setName] = useState(product?.name ?? "");
@@ -127,6 +132,8 @@ function ProductForm({
   const [looseUnit, setLooseUnit] = useState<LooseUnit>(product?.looseUnit ?? "kg");
   const [loosePrice, setLoosePrice] = useState(product?.loosePriceCents != null ? Money.fromCents(product.loosePriceCents).toInputString() : "");
   const [lowStock, setLowStock] = useState(product?.lowStockLevel != null ? String(product.lowStockLevel) : "");
+  // A new product may go straight onto the shelf (no money is recorded).
+  const [openingQty, setOpeningQty] = useState("");
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
   const [saving, setSaving] = useState(false);
   const [confirmingPutAway, setConfirmingPutAway] = useState(false);
@@ -134,6 +141,7 @@ function ProductForm({
   const costCents = Money.parse(cost)?.cents ?? 0;
   const priceCents = Money.parse(price)?.cents ?? 0;
   const live = productMargin({ costCents, priceCents });
+  const canCountNow = product === null && stock.on && stock.canSave && unit !== "service";
   const suggestions = kind === "company" ? suggestCompanies(companyNames, company) : [];
 
   function messageFor(code: ProductActionError): string {
@@ -191,11 +199,35 @@ function ProductForm({
                   : (FIELD_OF_ERROR[code] ?? "name");
       return setErrors({ [field]: messageFor(code) });
     }
+    // "0" means none, like leaving it empty.
+    const typed = canCountNow && Number(openingQty) !== 0 ? openingQty.trim() : "";
+    const onShelf = typed === "" ? null : parseQuantity(typed);
+    if (typed !== "" && onShelf === null) return setErrors({ opening: stockError("quantityRequired") });
+    // Without a cost the stock would be worth nothing and every sale would look like pure profit.
+    if (onShelf !== null && costCents === 0) return setErrors({ cost: t("openingNeedsCost") });
     if (!navigator.onLine) return toast.error(t("offline"));
 
     setSaving(true);
     setErrors({});
     const result = await saveProduct(product?.id ?? null, parsed.data).catch(() => null);
+
+    if (result?.ok && result.product && onShelf !== null) {
+      const added = await addStock({
+        productId: result.product.id,
+        quantity: onShelf,
+        unitCostCents: costCents,
+        priceCents,
+        loosePriceCents: parsed.data.loosePriceCents,
+        paidCents: stockInTotalCents({ quantity: onShelf, unitCostCents: costCents, extraCents: 0, extraPer: "unit" }),
+        date: utcIsoDate(),
+        opening: true,
+      }).catch(() => null);
+      if (!added?.ok) {
+        setSaving(false);
+        toast.error(t("stockNotAdded", { reason: stockError(added && !added.ok ? added.error : "saveFailed") }));
+        return onDone();
+      }
+    }
     setSaving(false);
 
     if (!result?.ok) {
@@ -359,6 +391,26 @@ function ProductForm({
       {(stock.on || product?.packSize != null) && (
         <fieldset className="space-y-4 rounded-2xl border p-4">
           <legend className="px-1 text-base font-medium">{t("stockTitle")}</legend>
+          {canCountNow && (
+            <Field id={ids.opening} label={t("openingLabel", { unit: unitLabel })} error={errors.opening}>
+              <input
+                id={ids.opening}
+                type="text"
+                inputMode="decimal"
+                value={openingQty}
+                autoComplete="off"
+                onChange={(event) => {
+                  if (!isQuantityInput(event.target.value)) return;
+                  setOpeningQty(event.target.value);
+                  setErrors((previous) => ({ ...previous, opening: undefined }));
+                }}
+                aria-invalid={errors.opening ? true : undefined}
+                className={cn(INPUT_CLASS, "money")}
+              />
+              <p className="text-sm text-pretty text-muted-foreground">{t("openingHint")}</p>
+            </Field>
+          )}
+          {product === null && stock.on && !stock.canSave && <p className="text-sm text-pretty text-warning-foreground">{stockError("proRequired")}</p>}
           <Field id={ids.lowStock} label={t("lowStockLabel")} error={errors.lowStock}>
             <input
               id={ids.lowStock}

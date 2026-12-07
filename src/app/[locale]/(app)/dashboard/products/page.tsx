@@ -54,8 +54,8 @@ async function ProductsContent({ params }: Pick<PageProps<"/[locale]/dashboard/p
     // If the check fails the page treats the shop as Free; the database enforces the limit either way.
     supabase.rpc("is_pro").then((result) => result.data === true),
     isFeatureOn("low_margin_alert", locale),
-    // The product form offers pack sizes and low-stock levels only to a shop that counts stock.
-    loadStockCatalog(locale, membership.business.id, false),
+    // A shop that counts stock sees what is on the shelf next to each product.
+    loadStockCatalog(locale, membership.business.id, true),
   ]);
 
   return (

@@ -81,7 +81,8 @@ export function AddEntryPanel({ role, initialType }: AddEntryPanelProps) {
       loose: extras.soldLoose,
       date: fields.entryDate,
       // A typed amount is the price agreed with the customer; otherwise each batch sells at its own price.
-      priceCents: extras.amountTyped ? Math.round(fields.amountCents / fields.quantity) : null,
+      priceCents: extras.priceCents,
+      batchId: extras.batchId,
       note: fields.note,
     }).catch(() => null);
 

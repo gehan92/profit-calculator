@@ -73,7 +73,7 @@ export const EXPORT_MAX_PAGES = 200;
 const SUMMARY_COLUMNS = "type, category, category_id, amount_cents, entry_date, stock_batch_id, supplier_payment_id" as const;
 
 const LIST_COLUMNS =
-  "id, type, category, category_id, amount_cents, entry_date, note, created_at, client_id, product_id, quantity, from_stock, stock_batch_id, supplier_payment_id" as const;
+  "id, type, category, category_id, amount_cents, entry_date, note, created_at, client_id, product_id, quantity, from_stock, sold_loose, stock_batch_id, supplier_payment_id" as const;
 type ListRow = Pick<
   Tables<"entries">,
   | "id"
@@ -88,6 +88,7 @@ type ListRow = Pick<
   | "product_id"
   | "quantity"
   | "from_stock"
+  | "sold_loose"
   | "stock_batch_id"
   | "supplier_payment_id"
 >;
@@ -418,6 +419,7 @@ export class EntryRepository {
       createdAt: row.created_at,
       clientId: row.client_id,
       ...(row.from_stock ? { fromStock: true } : {}),
+      ...(row.sold_loose ? { soldLoose: true } : {}),
       ...(isStockPayment(row) ? { stockPayment: true } : {}),
     };
   }

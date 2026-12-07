@@ -26,6 +26,7 @@ import { StatCard } from "@/components/ui/stat-card";
 import type { Tone } from "@/components/ui/tone";
 import { Link } from "@/i18n/navigation";
 import { addDays, type IsoDate } from "@/lib/dates";
+import type { Product } from "@/lib/products/product";
 import { dashboardRoutes } from "@/lib/roles";
 import { EXPIRY_SOON_DAYS, type StockLevel, type StockValue } from "@/lib/stock/stock";
 import { cn } from "@/lib/utils";
@@ -44,6 +45,10 @@ interface StockListProps {
   canSeeSuppliers: boolean;
   /** Only the Owner counts stock. */
   canCount: boolean;
+  /** Products with no stock record yet: listed with "Add stock" (empty for someone who may not add). */
+  uncounted: readonly Product[];
+  /** The shop is not on Pro: nothing can be saved. */
+  needsPro: boolean;
 }
 
 function isOut(level: StockLevel): boolean {
@@ -57,9 +62,10 @@ function isExpiring(level: StockLevel, today: IsoDate): boolean {
 /**
  * Stock (spec D11): every product that is counted, with what is on the shelf, a
  * warning when it is low, expiring or out, and (for Owner and Viewer) what it is
- * worth at cost. Staff see quantities and prices only.
+ * worth at cost. Staff see quantities and prices only. Products that are not
+ * counted yet follow, so nothing added on the Products screen seems to be missing.
  */
-export function StockList({ levels, values, today, canOpenProduct, canAddStock, canSeeSuppliers, canCount }: StockListProps) {
+export function StockList({ levels, values, today, canOpenProduct, canAddStock, canSeeSuppliers, canCount, uncounted, needsPro }: StockListProps) {
   const t = useTranslations("stock");
   const format = useStockFormat();
   const [search, setSearch] = useState("");
@@ -81,9 +87,17 @@ export function StockList({ levels, values, today, canOpenProduct, canAddStock, 
     if (filter === "out") return isOut(level);
     return true;
   });
+  // The filters (low, expiring, out) are about counted stock: the rest shows under "All" only.
+  const notCounted = filter === "all" ? uncounted.filter((product) => !needle || product.name.toLowerCase().includes(needle)) : [];
 
   return (
     <div className="space-y-5">
+      {needsPro && (
+        <p role="status" className="rounded-2xl border border-warning/40 bg-warning-soft p-4 text-sm text-pretty">
+          {t("needsPro")}
+        </p>
+      )}
+
       <div className="flex flex-wrap gap-2">
         {canAddStock && (
           <Button asChild>
@@ -150,7 +164,7 @@ export function StockList({ levels, values, today, canOpenProduct, canAddStock, 
         </div>
       )}
 
-      {levels.length === 0 ? (
+      {levels.length === 0 && uncounted.length === 0 ? (
         <EmptyState
           icon={PackageIcon}
           title={t("emptyTitle")}
@@ -166,7 +180,7 @@ export function StockList({ levels, values, today, canOpenProduct, canAddStock, 
             ) : undefined
           }
         />
-      ) : (
+      ) : levels.length === 0 ? null : (
         <>
           <label className="relative block">
             <span className="sr-only">{t("searchLabel")}</span>
@@ -192,7 +206,7 @@ export function StockList({ levels, values, today, canOpenProduct, canAddStock, 
           />
 
           {shown.length === 0 ? (
-            <p className="rounded-xl bg-muted/60 p-4 text-center text-muted-foreground">{t("nothingFound")}</p>
+            notCounted.length > 0 ? null : <p className="rounded-xl bg-muted/60 p-4 text-center text-muted-foreground">{t("nothingFound")}</p>
           ) : (
             <ul className="grid-fit gap-4">
               {shown.map((level) => {
@@ -240,6 +254,37 @@ export function StockList({ levels, values, today, canOpenProduct, canAddStock, 
             </ul>
           )}
         </>
+      )}
+
+      {notCounted.length > 0 && (
+        <section aria-labelledby="stock-not-counted" className="space-y-3">
+          <div className="space-y-1">
+            <h2 id="stock-not-counted" className="text-base font-semibold">
+              {levels.length === 0 ? t("notCounted.startTitle") : t("notCounted.title")}
+            </h2>
+            <p className="text-sm text-pretty text-muted-foreground">{t("notCounted.body")}</p>
+          </div>
+          <ul className="grid-fit gap-4">
+            {notCounted.map((product) => (
+              <li key={product.id} className="flex h-full min-w-0 flex-wrap items-center gap-3 rounded-2xl border border-dashed bg-card p-5">
+                <IconBox icon={PackageIcon} tone="neutral" />
+                <span className="min-w-0 flex-1 space-y-1">
+                  <span className="block font-semibold break-words">{product.name}</span>
+                  <span className="money block text-xl font-bold text-muted-foreground">{format.amount(product.unit, 0)}</span>
+                  <span className="block text-sm text-muted-foreground">
+                    {t("sellsFor", { price: format.money(product.priceCents), unit: format.amount(product.unit, 1) })}
+                  </span>
+                </span>
+                <Button asChild variant="outline">
+                  <Link href={`${dashboardRoutes.stockIn}?product=${product.id}`} aria-label={t("notCounted.addFor", { name: product.name })}>
+                    <PackagePlusIcon data-icon="inline-start" aria-hidden="true" />
+                    {t("notCounted.add")}
+                  </Link>
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   );

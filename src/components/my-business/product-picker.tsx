@@ -30,7 +30,7 @@ const FIELD_CLASS = cn(
 );
 
 const STEP_BUTTON_CLASS = cn(
-  "flex size-14 shrink-0 items-center justify-center rounded-xl border border-input bg-card transition-colors",
+  "flex size-14 shrink-0 items-center justify-center rounded-xl border border-input bg-card transition-colors max-[360px]:size-12",
   "hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-50",
 );
 
@@ -105,7 +105,8 @@ export function ProductPicker({
               onChange={(event) => isQuantityInput(event.target.value) && onQuantityChange(event.target.value)}
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? `${quantityId}-error` : hint ? `${quantityId}-hint` : undefined}
-              className={cn(FIELD_CLASS, "money min-w-0 text-center", "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20")}
+              // Little side padding: on the narrowest phones the box must still show the whole number.
+              className={cn(FIELD_CLASS, "money min-w-0 px-1 text-center", "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20")}
             />
             <button
               type="button"
@@ -115,7 +116,7 @@ export function ProductPicker({
             >
               <PlusIcon aria-hidden="true" className="size-5" />
             </button>
-            <span className="w-16 shrink-0 text-sm text-pretty text-muted-foreground">{tUnits(unit ?? chosen.unit)}</span>
+            <span className="max-w-16 shrink-0 text-sm text-pretty text-muted-foreground min-[361px]:w-16">{tUnits(unit ?? chosen.unit)}</span>
           </div>
           {error ? (
             <p id={`${quantityId}-error`} role="alert" className="text-sm text-destructive">

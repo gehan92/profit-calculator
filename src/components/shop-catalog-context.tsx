@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import { CategoryCatalog, defaultCategoryRows, type CategoryRow } from "@/lib/categories/category";
 import { categoryNameOf } from "@/lib/categories/category-labels";
 import type { Product } from "@/lib/products/product";
+import type { SaleBatch } from "@/lib/stock/sale-quote";
 import type { StockLevel } from "@/lib/stock/stock";
 
 /** What the entry screens know about stock (spec D11). Outside a stock shop: off, no levels. */
@@ -12,9 +13,13 @@ export interface StockCatalogValue {
   on: boolean;
   openPacks: boolean;
   levels: readonly StockLevel[];
+  /** The shop's plan lets stock be saved. */
+  canSave: boolean;
+  /** The loads a sale takes from (the Owner only, else `null`). */
+  batches: readonly SaleBatch[] | null;
 }
 
-const NO_STOCK: StockCatalogValue = { on: false, openPacks: false, levels: [] };
+const NO_STOCK: StockCatalogValue = { on: false, openPacks: false, levels: [], canSave: false, batches: null };
 
 interface ShopCatalogValue {
   categories: readonly CategoryRow[];

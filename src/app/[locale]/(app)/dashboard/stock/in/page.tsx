@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { utcIsoDate } from "@/lib/dates";
+import { withoutCost } from "@/lib/products/product";
 import { ProductRepository } from "@/lib/products/product-repository";
 import { dashboardRoutes } from "@/lib/roles";
 import { requireStockPage } from "@/lib/stock/stock-page";
@@ -50,14 +51,21 @@ async function StockInContent({ params, searchParams }: Pick<PageProps<"/[locale
   const { product } = await searchParams;
   const businessId = membership.business.id;
   const supabase = await createSupabaseServerClient();
-  const [t, allProducts, suppliers] = await Promise.all([
-    getTranslations({ locale, namespace: "stock" }),
-    new ProductRepository(supabase).list(businessId),
-    repository.suppliers(businessId),
-  ]);
-  const products = allProducts.filter((candidate) => !candidate.archived);
   const wanted = typeof product === "string" ? product : null;
   const isOwner = membership.role === "owner";
+  const productRepository = new ProductRepository(supabase);
+  const [t, allProducts, suppliers, lastLoads, companyNames] = await Promise.all([
+    getTranslations({ locale, namespace: "stock" }),
+    productRepository.list(businessId),
+    repository.suppliers(businessId),
+    // Costs and company suggestions are for the Owner only.
+    isOwner ? repository.lastLoads(businessId) : [],
+    isOwner ? productRepository.companyNames(businessId) : [],
+  ]);
+  // Staff never see what goods cost; a service is not something to stock.
+  const products = allProducts
+    .filter((candidate) => !candidate.archived && candidate.unit !== "service")
+    .map((candidate) => (membership.role === "staff" ? withoutCost(candidate) : candidate));
 
   return (
     <>
@@ -69,7 +77,7 @@ async function StockInContent({ params, searchParams }: Pick<PageProps<"/[locale
         {t("backToStock")}
       </Link>
       <h1 className="mt-2 mb-6 text-2xl font-bold tracking-tight sm:text-3xl text-balance">{t("stockIn")}</h1>
-      <div className="@container rounded-2xl border bg-card p-5 sm:p-6">
+      <div className="@container">
         <CurrencyProvider currency={membership.business.currency}>
           <StockInForm
             products={products}
@@ -78,6 +86,10 @@ async function StockInContent({ params, searchParams }: Pick<PageProps<"/[locale
             today={utcIsoDate()}
             initialProductId={wanted}
             canAddSupplier={isOwner}
+            canAddProduct={isOwner}
+            lastLoads={lastLoads}
+            companyNames={companyNames}
+            needsPro={access.needsPro}
             afterSave={isOwner ? "product" : "list"}
           />
         </CurrencyProvider>
