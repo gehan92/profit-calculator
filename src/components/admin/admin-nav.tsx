@@ -5,7 +5,9 @@ import {
   MessageSquareIcon,
   ScrollTextIcon,
   SettingsIcon,
+  ShieldCheckIcon,
   ToggleRightIcon,
+  UserCogIcon,
   UsersIcon,
   type LucideIcon,
 } from "lucide-react";
@@ -17,10 +19,12 @@ import { cn } from "@/lib/utils";
 const ICONS: Record<string, LucideIcon> = {
   [adminRoutes.dashboard]: LayoutDashboardIcon,
   [adminRoutes.users]: UsersIcon,
+  [adminRoutes.team]: UserCogIcon,
   [adminRoutes.feedback]: MessageSquareIcon,
   [adminRoutes.audit]: ScrollTextIcon,
   [adminRoutes.features]: ToggleRightIcon,
   [adminRoutes.settings]: SettingsIcon,
+  [adminRoutes.security]: ShieldCheckIcon,
 };
 
 interface AdminNavProps {

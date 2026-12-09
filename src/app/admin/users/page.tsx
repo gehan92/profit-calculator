@@ -7,9 +7,20 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { requireAdminPage } from "@/lib/admin/admin-guard";
 import { adminRoutes } from "@/lib/admin/admin-roles";
 import { AdminRepository, type AdminUserRow } from "@/lib/admin/admin-repository";
-import { formatAdminDate, formatCount, tierLabel } from "@/lib/admin/format";
+import { endsInText, formatAdminDate, formatCount, planSourceLabel, tierLabel } from "@/lib/admin/format";
 import { userLabel } from "@/lib/admin/mask";
 import { ADMIN_PAGE_SIZE, parsePage } from "@/lib/admin/paging";
+import {
+  hasUserFilters,
+  parseUserFilters,
+  ROLE_FILTER_LABELS,
+  ROLE_FILTERS,
+  STATUS_FILTER_LABELS,
+  STATUS_FILTERS,
+  TIER_FILTER_LABELS,
+  TIER_FILTERS,
+  userListQuery,
+} from "@/lib/admin/user-filters";
 
 export const metadata: Metadata = { title: "Users" };
 
@@ -35,21 +46,20 @@ async function UsersContent({ searchParams }: Pick<PageProps<"/admin/users">, "s
   const rawSearch = Array.isArray(query.q) ? query.q[0] : query.q;
   const search = (rawSearch ?? "").trim().slice(0, SEARCH_MAX_LENGTH);
   const page = parsePage(query.page);
+  const filters = parseUserFilters(query);
 
-  const { users, total } = await new AdminRepository(supabase).listUsers({ search, page });
+  const { users, total } = await new AdminRepository(supabase).listUsers({ search, page, role: filters.role, status: filters.status, plan: filters.plan });
   const hrefFor = (target: number) => {
-    const params = new URLSearchParams();
-    if (search) params.set("q", search);
-    if (target > 1) params.set("page", String(target));
-    const text = params.toString();
+    const text = userListQuery({ search, filters, page: target });
     return text ? `${adminRoutes.users}?${text}` : adminRoutes.users;
   };
+  const filtered = search !== "" || hasUserFilters(filters);
 
   return (
     <>
       <PageHeader
         title="Users"
-        description="Contact details are hidden (k***@gmail.com). To find one person, type their exact email, phone or user ID. A shop's records are never shown here."
+        description="Contact details are hidden (k***@gmail.com). To find one person, type their exact email, phone or user ID, or filter by role, plan and status. A shop's records are never shown here."
       />
 
       <form action={adminRoutes.users} method="get" role="search" className="mb-4 flex flex-wrap gap-2">
@@ -63,12 +73,15 @@ async function UsersContent({ searchParams }: Pick<PageProps<"/admin/users">, "s
           defaultValue={search}
           maxLength={SEARCH_MAX_LENGTH}
           placeholder="Exact email, phone or user ID"
-          className="h-11 min-w-0 flex-1 rounded-xl border border-input bg-card px-4 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 sm:max-w-md"
+          className="h-11 min-w-0 basis-full rounded-xl border border-input bg-card px-4 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 sm:max-w-md sm:flex-1 sm:basis-auto"
         />
+        <FilterSelect name="role" label="Role" value={filters.role} options={ROLE_FILTERS.map((value) => [value, ROLE_FILTER_LABELS[value]])} />
+        <FilterSelect name="plan" label="Plan" value={filters.plan} options={TIER_FILTERS.map((value) => [value, TIER_FILTER_LABELS[value]])} />
+        <FilterSelect name="status" label="Status" value={filters.status} options={STATUS_FILTERS.map((value) => [value, STATUS_FILTER_LABELS[value]])} />
         <Button type="submit" className="h-11 px-6">
           Search
         </Button>
-        {search && (
+        {filtered && (
           <Button asChild variant="ghost" className="h-11">
             <Link href={adminRoutes.users}>Clear</Link>
           </Button>
@@ -76,7 +89,13 @@ async function UsersContent({ searchParams }: Pick<PageProps<"/admin/users">, "s
       </form>
 
       {users.length === 0 ? (
-        <EmptyState>{search ? `No user has exactly “${search}” as email, phone or user ID.` : "No users yet."}</EmptyState>
+        <EmptyState>
+          {search
+            ? `No user has exactly “${search}” as email, phone or user ID${hasUserFilters(filters) ? " with these filters" : ""}.`
+            : hasUserFilters(filters)
+              ? "No user matches these filters."
+              : "No users yet."}
+        </EmptyState>
       ) : (
         <>
           <AdminTable caption="Users">
@@ -104,6 +123,31 @@ async function UsersContent({ searchParams }: Pick<PageProps<"/admin/users">, "s
   );
 }
 
+/** A drop-down in the search form. "Any" sends nothing, so the address stays short. */
+function FilterSelect({ name, label, value, options }: { name: string; label: string; value: string | null; options: (readonly [string, string])[] }) {
+  const id = `filter-${name}`;
+  return (
+    <div>
+      <label htmlFor={id} className="sr-only">
+        {label}
+      </label>
+      <select
+        id={id}
+        name={name}
+        defaultValue={value ?? ""}
+        className="h-11 rounded-xl border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
+      >
+        <option value="">{label}: any</option>
+        {options.map(([optionValue, optionLabel]) => (
+          <option key={optionValue} value={optionValue}>
+            {optionLabel}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
 function UserRow({ user }: { user: AdminUserRow }) {
   return (
     <tr>
@@ -122,6 +166,13 @@ function UserRow({ user }: { user: AdminUserRow }) {
       <Td className="whitespace-nowrap">{formatAdminDate(user.lastActiveAt)}</Td>
       <Td>
         <Badge tone={user.tier === "free" ? "neutral" : "brand"}>{tierLabel(user.tier)}</Badge>
+        {user.tier !== "free" && (
+          <span className="mt-1 block text-xs whitespace-nowrap text-muted-foreground">
+            {[user.planGateway && planSourceLabel(user.planGateway), user.planEndsAt && `${endsInText(user.planEndsAt)} · ${formatAdminDate(user.planEndsAt)}`]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
+        )}
       </Td>
       <Td className="text-right tabular-nums">{formatCount(user.shopsCount)}</Td>
       <Td className="text-right tabular-nums">{formatCount(user.entriesCount)}</Td>

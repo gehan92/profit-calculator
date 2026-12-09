@@ -148,3 +148,105 @@ describe("AdminRepository feedback, audit and settings", () => {
     await expect(new AdminRepository(fakeDb({ data: [{ key: "maintenance" }] }).db).saveSetting("maintenance", { on: true }, "a1")).resolves.toBeUndefined();
   });
 });
+
+describe("AdminRepository user filters and plan facts", () => {
+  const row = {
+    user_id: "a", email_masked: "k***@example.com", phone_masked: null, created_at: "2026-11-01T00:00:00Z", last_active_at: null,
+    platform_role: "support", status: "active", tier: "pro", plan_ends_at: "2027-01-06T00:00:00Z", plan_gateway: "manual",
+    shops_count: 1, entries_count: 3, total_count: 1,
+  };
+
+  it("sends only the filters that are set", async () => {
+    const { db, calls } = fakeDb({ data: [row] });
+    await new AdminRepository(db).listUsers({ role: "team", plan: "pro" });
+    expect(calls[0].args[0]).toEqual({ p_query: "", p_limit: 25, p_offset: 0, p_role: "team", p_tier: "pro" });
+  });
+
+  it("maps when a plan ends and where it came from", async () => {
+    const page = await new AdminRepository(fakeDb({ data: [row] }).db).listUsers();
+    expect(page.users[0]).toMatchObject({ tier: "pro", planEndsAt: "2027-01-06T00:00:00Z", planGateway: "manual", platformRole: "support" });
+  });
+
+  it("copes with a database that does not send the plan facts yet", async () => {
+    const old = Object.fromEntries(Object.entries(row).filter(([key]) => key !== "plan_ends_at" && key !== "plan_gateway"));
+    const page = await new AdminRepository(fakeDb({ data: [old] }).db).listUsers();
+    expect(page.users[0]).toMatchObject({ planEndsAt: null, planGateway: null });
+  });
+
+  it("maps the plan facts of one user", async () => {
+    const { db } = fakeDb({
+      data: {
+        id: "u1", email_masked: null, phone_masked: null, created_at: "2026-11-01T00:00:00Z", last_active_at: null, platform_role: "user",
+        status: "active", tier: "pro", plan_ends_at: "2027-01-06T00:00:00Z", plan_gateway: "manual", support_access_until: null,
+        support_access_on: false, shops_count: 1, memberships_count: 0, entries_count: 0,
+      },
+    });
+    expect(await new AdminRepository(db).userSummary("u1")).toMatchObject({ planEndsAt: "2027-01-06T00:00:00Z", planGateway: "manual" });
+  });
+});
+
+describe("AdminRepository plans ending, feature use and testers", () => {
+  it("lists the plans that end soon", async () => {
+    const { db, calls } = fakeDb({ data: [{ user_id: "u1", email_masked: "n***@shop.lk", tier: "pro", gateway: "manual", status: "active", ends_at: "2026-12-14T00:00:00Z" }] });
+    expect(await new AdminRepository(db).plansEnding(7)).toEqual([
+      { userId: "u1", emailMasked: "n***@shop.lk", tier: "pro", gateway: "manual", status: "active", endsAt: "2026-12-14T00:00:00Z" },
+    ]);
+    expect(calls[0]).toEqual({ method: "rpc:admin_plans_ending", args: [{ p_days: 7 }] });
+  });
+
+  it("reads the feature use as counts", async () => {
+    const { db } = fakeDb({
+      data: { shops_total: 10, shops_with_products: 6, shops_with_stock: 2, shops_with_suppliers: 1, shops_with_reports: 3, pro_users: 4, given_pro_users: 1 },
+    });
+    expect(await new AdminRepository(db).featureUsage()).toEqual({
+      shopsTotal: 10, shopsWithProducts: 6, shopsWithStock: 2, shopsWithSuppliers: 1, shopsWithReports: 3, proUsers: 4, givenProUsers: 1,
+    });
+    await expect(new AdminRepository(fakeDb({ data: { shops_total: "ten" } }).db).featureUsage()).rejects.toThrow();
+  });
+
+  it("lists the testers of one switch", async () => {
+    const { db, calls } = fakeDb({ data: [{ user_id: "u1", email_masked: "k***@example.com", enabled: true }] });
+    expect(await new AdminRepository(db).featureTesters("stock")).toEqual([{ userId: "u1", emailMasked: "k***@example.com", enabled: true }]);
+    expect(calls[0]).toEqual({ method: "rpc:admin_feature_testers", args: [{ p_key: "stock" }] });
+  });
+
+  it("turns every database refusal into an AdminQueryError", async () => {
+    const failing = () => new AdminRepository(fakeDb({ error: { message: "forbidden" } }).db);
+    await expect(failing().plansEnding()).rejects.toBeInstanceOf(AdminQueryError);
+    await expect(failing().featureUsage()).rejects.toBeInstanceOf(AdminQueryError);
+    await expect(failing().featureTesters("stock")).rejects.toBeInstanceOf(AdminQueryError);
+  });
+});
+
+describe("AdminRepository.supportView", () => {
+  const view = {
+    profile: { id: "u1", full_name: "Kamala Perera", avatar_url: null, created_at: "2026-11-01T00:00:00Z", last_active_at: null, support_access_until: "2026-12-16T00:00:00Z" },
+    email: "kamala@example.com",
+    phone: null,
+    shops: [{ id: "s1", name: "Kamala Stores", currency: "LKR", business_type: "agro" }],
+  };
+
+  it("returns what the user allowed to be seen", async () => {
+    const { db, calls } = fakeDb({ data: view });
+    expect(await new AdminRepository(db).supportView("u1")).toEqual({
+      fullName: "Kamala Perera",
+      email: "kamala@example.com",
+      phone: null,
+      joinedAt: "2026-11-01T00:00:00Z",
+      lastActiveAt: null,
+      supportAccessUntil: "2026-12-16T00:00:00Z",
+      shops: [{ id: "s1", name: "Kamala Stores", currency: "LKR", businessType: "agro" }],
+    });
+    expect(calls[0]).toEqual({ method: "rpc:admin_view_user", args: [{ target: "u1" }] });
+  });
+
+  it("copes with a user who has no shop yet", async () => {
+    const { db } = fakeDb({ data: { ...view, shops: null } });
+    expect((await new AdminRepository(db).supportView("u1"))?.shops).toEqual([]);
+  });
+
+  it("is null when the user has not allowed it, and an error for any other refusal", async () => {
+    expect(await new AdminRepository(fakeDb({ error: { message: "no_permission" } }).db).supportView("u1")).toBeNull();
+    await expect(new AdminRepository(fakeDb({ error: { message: "forbidden" } }).db).supportView("u1")).rejects.toBeInstanceOf(AdminQueryError);
+  });
+});

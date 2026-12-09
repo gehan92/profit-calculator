@@ -1,14 +1,28 @@
 "use client";
 
-import { BanIcon, MailIcon, RotateCcwIcon, Trash2Icon } from "lucide-react";
+import { BanIcon, CrownIcon, LogOutIcon, MailIcon, RotateCcwIcon, Trash2Icon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { blockUser, deleteUser, sendLoginHelp, unblockUser, type AdminUserActionResult } from "@/actions/admin/users";
+import {
+  blockUser,
+  deleteUser,
+  giveFreePro,
+  removeFreePro,
+  sendLoginHelp,
+  signOutEverywhere,
+  unblockUser,
+  type AdminGrantProResult,
+  type AdminUserActionResult,
+} from "@/actions/admin/users";
+import { GiveProDialog } from "@/components/admin/give-pro-dialog";
+import { ReasonDialog } from "@/components/admin/reason-dialog";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { TypedConfirmDialog } from "@/components/ui/typed-confirm-dialog";
+import { adminActionError } from "@/lib/admin/action-errors";
 import { adminRoutes } from "@/lib/admin/admin-roles";
+import { formatAdminDate } from "@/lib/admin/format";
 
 interface UserActionsProps {
   user: { id: string; hasEmail: boolean; name: string; blocked: boolean };
@@ -16,44 +30,46 @@ interface UserActionsProps {
   canManage: boolean;
   /** Login help: Support and Admin. */
   canLoginHelp: boolean;
+  /** Give or take back a free Pro: Admin only. */
+  canPlans: boolean;
+  /** Sign a user out of every device: Admin only, never yourself. */
+  canSignOut: boolean;
+  /** The plan now: a paid Pro is never changed here, only a Pro given by hand. */
+  plan: { tier: string; gateway: string | null };
 }
 
-const ERRORS: Record<string, string> = {
-  notFound: "This user no longer exists.",
-  self: "You cannot do this to your own account.",
-  admin: "You cannot do this to another Admin.",
-  emailMismatch: "The email you typed does not match.",
-  noEmail: "This user has no email address.",
-  notAllowed: "You are not allowed to do this.",
-  invalid: "Something is wrong with this request.",
-  failed: "It did not work. Please try again.",
-};
 
 /**
  * The buttons on a user's page (Part C2 "Admin — User detail": Block, Delete,
  * Login help). Deleting asks you to type the user's email (Part C1.6). Every
  * action is checked again on the server and written to the audit log.
  */
-export function UserActions({ user, canManage, canLoginHelp }: UserActionsProps) {
+export function UserActions({ user, canManage, canLoginHelp, canPlans, canSignOut, plan }: UserActionsProps) {
   const router = useRouter();
-  const [busy, setBusy] = useState<"block" | "unblock" | "delete" | "login" | null>(null);
+  const [busy, setBusy] = useState<"block" | "unblock" | "delete" | "login" | "givePro" | "removePro" | "signOut" | null>(null);
   const [confirmBlock, setConfirmBlock] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [givingPro, setGivingPro] = useState(false);
+  const [removingPro, setRemovingPro] = useState(false);
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
+
+  const hasGivenPro = plan.tier !== "free" && plan.gateway === "manual";
+  const canGive = canPlans && (plan.tier === "free" || hasGivenPro);
 
   /** Runs one action, then shows what happened. Returns true when it worked. */
-  async function run(kind: NonNullable<typeof busy>, action: () => Promise<AdminUserActionResult>, done: string): Promise<boolean> {
+  async function run(kind: NonNullable<typeof busy>, action: () => Promise<AdminUserActionResult | AdminGrantProResult>, done: string): Promise<boolean> {
     setBusy(kind);
     try {
       const result = await action();
       if (!result.ok) {
-        toast.error(ERRORS[result.error] ?? ERRORS.failed);
+        toast.error(adminActionError(result.error));
         return false;
       }
       toast.success(done);
       if (!result.auditSaved) toast.warning("Done, but the audit log row could not be saved.");
       return true;
     } catch {
-      toast.error(ERRORS.failed);
+      toast.error(adminActionError("failed"));
       return false;
     } finally {
       setBusy(null);
@@ -67,6 +83,36 @@ export function UserActions({ user, canManage, canLoginHelp }: UserActionsProps)
 
   async function unblock() {
     if (await run("unblock", () => unblockUser(user.id), "User unblocked")) router.refresh();
+  }
+
+  async function givePro(input: { months: number; reason: string }) {
+    let until = "";
+    const worked = await run(
+      "givePro",
+      async () => {
+        const result = await giveFreePro(user.id, input);
+        if (result.ok) until = formatAdminDate(result.endsAt);
+        return result;
+      },
+      "Pro given",
+    );
+    if (worked) {
+      setGivingPro(false);
+      toast.message(`Pro now lasts until ${until}.`);
+      router.refresh();
+    }
+  }
+
+  async function removePro(reason: string) {
+    if (await run("removePro", () => removeFreePro(user.id, reason), "Pro taken away")) {
+      setRemovingPro(false);
+      router.refresh();
+    }
+  }
+
+  async function signOut() {
+    setConfirmSignOut(false);
+    await run("signOut", () => signOutEverywhere(user.id), "Signed out of every device");
   }
 
   async function remove(typedEmail: string) {
@@ -89,6 +135,26 @@ export function UserActions({ user, canManage, canLoginHelp }: UserActionsProps)
         >
           <MailIcon data-icon="inline-start" aria-hidden="true" />
           {busy === "login" ? "Sending…" : "Send login link"}
+        </Button>
+      )}
+
+      {canGive && (
+        <Button type="button" variant="outline" className="h-11 bg-card" disabled={busy !== null} onClick={() => setGivingPro(true)}>
+          <CrownIcon data-icon="inline-start" aria-hidden="true" />
+          {hasGivenPro ? "Add Pro time…" : "Give free Pro…"}
+        </Button>
+      )}
+
+      {canPlans && hasGivenPro && (
+        <Button type="button" variant="outline" className="h-11 bg-card" disabled={busy !== null} onClick={() => setRemovingPro(true)}>
+          Remove given Pro…
+        </Button>
+      )}
+
+      {canSignOut && (
+        <Button type="button" variant="outline" className="h-11 bg-card" disabled={busy !== null} onClick={() => setConfirmSignOut(true)}>
+          <LogOutIcon data-icon="inline-start" aria-hidden="true" />
+          {busy === "signOut" ? "Signing out…" : "Sign out everywhere"}
         </Button>
       )}
 
@@ -117,6 +183,32 @@ export function UserActions({ user, canManage, canLoginHelp }: UserActionsProps)
           Delete…
         </Button>
       )}
+
+      <GiveProDialog key={String(givingPro)} open={givingPro} onOpenChange={setGivingPro} name={user.name} extending={hasGivenPro} busy={busy === "givePro"} onConfirm={(input) => void givePro(input)} />
+
+      <ReasonDialog
+        key={`remove-${String(removingPro)}`}
+        open={removingPro}
+        onOpenChange={setRemovingPro}
+        title={`Take away ${user.name}'s given Pro?`}
+        description="They go back to the Free plan now. Nothing they saved is deleted. A Pro they pay for is not touched."
+        reasonLabel="Why are you taking it away? (saved in the audit log)"
+        confirmLabel="Take it away"
+        busyLabel="Saving…"
+        busy={busy === "removePro"}
+        destructive
+        onConfirm={(reason) => void removePro(reason)}
+      />
+
+      <ConfirmDialog
+        open={confirmSignOut}
+        onOpenChange={setConfirmSignOut}
+        title={`Sign ${user.name} out everywhere?`}
+        description="Every phone and laptop they are logged in on must log in again. A page they already have open may keep working for up to an hour."
+        confirmLabel="Yes, sign out"
+        cancelLabel="Cancel"
+        onConfirm={() => void signOut()}
+      />
 
       <ConfirmDialog
         open={confirmBlock}

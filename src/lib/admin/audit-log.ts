@@ -10,9 +10,16 @@ export const AUDIT_ACTIONS = [
   "user.unblock",
   "user.delete",
   "user.login_help",
+  "user.grant_pro",
+  "user.remove_pro",
+  "user.role_change",
+  "user.sign_out_all",
+  "user.view_with_permission",
   "feedback.status",
   "settings.update",
   "feature.update",
+  "feature.tester",
+  "audit.export",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

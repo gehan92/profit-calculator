@@ -1404,13 +1404,22 @@ export type Database = {
         }[]
       }
       admin_find_users: {
-        Args: { p_limit?: number; p_offset?: number; p_query?: string }
+        Args: {
+          p_limit?: number
+          p_offset?: number
+          p_query?: string
+          p_role?: string
+          p_status?: string
+          p_tier?: string
+        }
         Returns: {
           created_at: string
           email_masked: string
           entries_count: number
           last_active_at: string
           phone_masked: string
+          plan_ends_at: string | null
+          plan_gateway: string | null
           platform_role: Database["public"]["Enums"]["platform_role"]
           shops_count: number
           status: string
@@ -1419,6 +1428,23 @@ export type Database = {
           user_id: string
         }[]
       }
+      admin_plans_ending: {
+        Args: { p_days?: number }
+        Returns: {
+          email_masked: string
+          ends_at: string
+          gateway: string
+          status: string
+          tier: string
+          user_id: string
+        }[]
+      }
+      admin_feature_usage: { Args: never; Returns: Json }
+      admin_feature_testers: {
+        Args: { p_key: string }
+        Returns: { email_masked: string; enabled: boolean; user_id: string }[]
+      }
+      admin_sign_out_user: { Args: { target: string }; Returns: number }
       admin_stats: { Args: never; Returns: Json }
       admin_user_summary: { Args: { p_user_id: string }; Returns: Json }
       admin_view_user: { Args: { target: string }; Returns: Json }

@@ -5,8 +5,9 @@ import type { PlatformRole } from "@/lib/roles";
  * Part D4, Part F2 routes table). Like `lib/roles.ts` for shops: pages and Server
  * Actions use it, and the database (RLS and the admin_* functions) checks again.
  *
- * Admin: everything. Support: the Users list and detail and the Feedback inbox,
- * plus "login help"; no stats, no block/delete, no settings, no audit log.
+ * Admin: everything. Support: the Users list and detail (and the support view
+ * when the user allows it) and the Feedback inbox, plus "login help"; no stats,
+ * no block/delete, no plans, no team, no settings, no audit log.
  * Everyone else (and anyone blocked) gets a 404, so the admin panel's
  * existence is never revealed.
  */
@@ -15,6 +16,8 @@ import type { PlatformRole } from "@/lib/roles";
 export const adminRoutes = {
   dashboard: "/admin",
   users: "/admin/users",
+  /** Who is Support or Admin, and giving or taking those roles. */
+  team: "/admin/team",
   feedback: "/admin/feedback",
   audit: "/admin/audit",
   settings: "/admin/settings",
@@ -33,8 +36,12 @@ const PERMISSIONS = {
   viewStats: ADMIN_ONLY,
   /** The user list and one user's account info (counts only, never money). */
   viewUsers: TEAM,
-  /** Block, unblock and delete a user. */
+  /** Block, unblock, delete and sign a user out of every device. */
   manageUsers: ADMIN_ONLY,
+  /** Give free Pro for some months, or take a given Pro away. */
+  managePlans: ADMIN_ONLY,
+  /** Make someone Support or Admin, or take the role away. */
+  manageTeam: ADMIN_ONLY,
   /** Send a user a fresh login link (Support's only user action). */
   sendLoginHelp: TEAM,
   viewFeedback: TEAM,
@@ -58,11 +65,17 @@ export function isTeamRole(role: PlatformRole): boolean {
   return role === "support" || role === "admin";
 }
 
+/** One user's support view: only while the user's "allow support" switch is on, and every look is logged. */
+export function adminUserViewPath(userId: string): string {
+  return `${adminRoutes.users}/${userId}/view`;
+}
+
 /** The permission a screen needs, from its path (`/admin/users/<id>` counts as Users). */
 function permissionForPath(path: string): AdminPermission | null {
   const clean = path.replace(/\/+$/, "") || "/";
   if (clean === adminRoutes.dashboard) return "viewStats";
   if (clean === adminRoutes.users || clean.startsWith(`${adminRoutes.users}/`)) return "viewUsers";
+  if (clean === adminRoutes.team) return "manageTeam";
   if (clean === adminRoutes.feedback) return "viewFeedback";
   if (clean === adminRoutes.audit) return "viewAudit";
   if (clean === adminRoutes.settings || clean === adminRoutes.features) return "changeSettings";
@@ -100,6 +113,7 @@ export interface AdminNavItem {
 export const ADMIN_NAV: readonly AdminNavItem[] = [
   { href: adminRoutes.dashboard, label: "Dashboard", permission: "viewStats" },
   { href: adminRoutes.users, label: "Users", permission: "viewUsers" },
+  { href: adminRoutes.team, label: "Team", permission: "manageTeam" },
   { href: adminRoutes.feedback, label: "Feedback", permission: "viewFeedback" },
   { href: adminRoutes.audit, label: "Audit log", permission: "viewAudit" },
   { href: adminRoutes.features, label: "Features", permission: "changeSettings" },

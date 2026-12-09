@@ -186,7 +186,7 @@ describe("admin_find_users(): masked contact, exact search (Part B4, migration 0
     expect(Object.keys(rows[0]).sort()).toEqual(
       [
         "created_at", "email_masked", "entries_count", "last_active_at", "phone_masked",
-        "platform_role", "shops_count", "status", "tier", "total_count", "user_id",
+        "plan_ends_at", "plan_gateway", "platform_role", "shops_count", "status", "tier", "total_count", "user_id",
       ].sort(),
     );
   });

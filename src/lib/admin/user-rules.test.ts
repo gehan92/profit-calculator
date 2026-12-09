@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CONFIRM_WORD, matchesTyped, refuseUserAction } from "./user-rules";
+import { CONFIRM_WORD, matchesTyped, refuseRoleChange, refuseUserAction, roleChangeNeedsEmail } from "./user-rules";
 
 describe("refuseUserAction", () => {
   it("lets an Admin act on an ordinary user or a Support user", () => {
@@ -33,5 +33,48 @@ describe("matchesTyped", () => {
   it("never matches when there is nothing to match (a user without an email)", () => {
     expect(matchesTyped("", "")).toBe(false);
     expect(matchesTyped("anything", "  ")).toBe(false);
+  });
+});
+
+describe("refuseRoleChange", () => {
+  const user = { id: "user-2", platformRole: "user" as const, blocked: false };
+  const support = { id: "support-3", platformRole: "support" as const, blocked: false };
+  const admin = { id: "admin-2", platformRole: "admin" as const, blocked: false };
+
+  it("lets an Admin give and take Support and Admin roles", () => {
+    expect(refuseRoleChange("admin-1", user, "support", 1)).toBeNull();
+    expect(refuseRoleChange("admin-1", user, "admin", 1)).toBeNull();
+    expect(refuseRoleChange("admin-1", support, "admin", 1)).toBeNull();
+    expect(refuseRoleChange("admin-1", support, "user", 1)).toBeNull();
+    expect(refuseRoleChange("admin-1", admin, "support", 1)).toBeNull();
+  });
+
+  it("never changes your own role", () => {
+    expect(refuseRoleChange("admin-1", { id: "admin-1", platformRole: "admin", blocked: false }, "user", 3)).toBe("self");
+  });
+
+  it("refuses a change that changes nothing", () => {
+    expect(refuseRoleChange("admin-1", support, "support", 1)).toBe("same");
+  });
+
+  it("does not give a team role to a blocked account, but may still take one away", () => {
+    expect(refuseRoleChange("admin-1", { ...user, blocked: true }, "support", 1)).toBe("blocked");
+    expect(refuseRoleChange("admin-1", { ...support, blocked: true }, "user", 1)).toBeNull();
+  });
+
+  it("never demotes the last Admin", () => {
+    expect(refuseRoleChange("admin-1", admin, "user", 0)).toBe("lastAdmin");
+    expect(refuseRoleChange("admin-1", admin, "support", 0)).toBe("lastAdmin");
+  });
+});
+
+describe("roleChangeNeedsEmail", () => {
+  it("asks for the email only when Admin is given or taken away", () => {
+    expect(roleChangeNeedsEmail("user", "admin")).toBe(true);
+    expect(roleChangeNeedsEmail("support", "admin")).toBe(true);
+    expect(roleChangeNeedsEmail("admin", "support")).toBe(true);
+    expect(roleChangeNeedsEmail("admin", "user")).toBe(true);
+    expect(roleChangeNeedsEmail("user", "support")).toBe(false);
+    expect(roleChangeNeedsEmail("support", "user")).toBe(false);
   });
 });

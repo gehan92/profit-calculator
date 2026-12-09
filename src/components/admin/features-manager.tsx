@@ -5,6 +5,7 @@ import { useId, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { updateFeature, type UpdateFeatureResult } from "@/actions/admin/features";
 import { Panel } from "@/components/admin/admin-ui";
+import { FeatureTesters } from "@/components/admin/feature-testers";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -254,6 +255,7 @@ function FeatureRow({ flag, onSaved }: { flag: FeatureFlag; onSaved: (flag: Feat
       </div>
 
       {editable.limits && <MoreOptions key={`${flag.key}-${flag.updatedAt}`} flag={flag} saving={saving} onSave={save} />}
+      <FeatureTesters flagKey={flag.key} flagName={flag.name} />
     </article>
   );
 }

@@ -41,7 +41,13 @@ export async function AdminShell({ children }: { children: ReactNode }) {
             <span className="rounded-full bg-sidebar-accent px-2.5 py-0.5 text-xs font-medium lg:hidden">{roleLabel}</span>
           </div>
 
-          <AdminNav items={items} variant="sidebar" />
+          {/* A column on laptops; on phones a row you can slide sideways, so the menu does not push the page down. */}
+          <div className="hidden lg:block">
+            <AdminNav items={items} variant="sidebar" />
+          </div>
+          <div className="lg:hidden">
+            <AdminNav items={items} variant="bar" />
+          </div>
 
           <div className="mt-auto hidden space-y-3 border-t border-sidebar-border px-5 py-4 lg:block">
             <AccountBlock email={context.user.email} roleLabel={roleLabel} />

@@ -1,3 +1,4 @@
+import { DownloadIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -7,12 +8,16 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { requireAdminPage } from "@/lib/admin/admin-guard";
 import { adminRoutes } from "@/lib/admin/admin-roles";
 import { AdminRepository } from "@/lib/admin/admin-repository";
-import { AUDIT_ACTION_LABELS, auditActionLabel, auditSummary, auditTarget, auditWho, isAuditAction } from "@/lib/admin/audit-format";
+import { auditRangeToIso, auditQuery, hasAuditFilters, parseAuditFilters } from "@/lib/admin/audit-filters";
+import { AUDIT_ACTION_LABELS, auditActionLabel, auditSummary, auditTarget, auditWho } from "@/lib/admin/audit-format";
 import { AUDIT_ACTIONS } from "@/lib/admin/audit-log";
 import { formatAdminDateTime } from "@/lib/admin/format";
 import { ADMIN_PAGE_SIZE, parsePage } from "@/lib/admin/paging";
 
 export const metadata: Metadata = { title: "Audit log" };
+
+const DATE_FIELD =
+  "h-11 rounded-xl border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30";
 
 /**
  * /admin/audit — everything admins and support did (Part D4 Audit log, Part
@@ -30,22 +35,21 @@ export default function AuditPage({ searchParams }: PageProps<"/admin/audit">) {
 async function AuditContent({ searchParams }: Pick<PageProps<"/admin/audit">, "searchParams">) {
   const { supabase } = await requireAdminPage("viewAudit");
   const query = await searchParams;
-  const rawAction = Array.isArray(query.action) ? query.action[0] : query.action;
-  const action = isAuditAction(rawAction) ? rawAction : null;
+  const filters = parseAuditFilters(query);
   const page = parsePage(query.page);
+  const range = auditRangeToIso(filters);
 
-  const { rows, total } = await new AdminRepository(supabase).listAudit({ action, page });
+  const { rows, total } = await new AdminRepository(supabase).listAudit({ action: filters.action, from: range.from, to: range.to, page });
   const hrefFor = (target: number) => {
-    const params = new URLSearchParams();
-    if (action) params.set("action", action);
-    if (target > 1) params.set("page", String(target));
-    const text = params.toString();
+    const text = auditQuery(filters, target);
     return text ? `${adminRoutes.audit}?${text}` : adminRoutes.audit;
   };
+  const filtered = hasAuditFilters(filters);
+  const downloadText = auditQuery(filters);
 
   return (
     <>
-      <PageHeader title="Audit log" description="Every action by an admin or support person. Newest first. Times are Sri Lanka time." />
+      <PageHeader title="Audit log" description="Every action by an admin or support person. Newest first. Times are Sri Lanka time. The CSV download holds the newest 5,000 lines of what you filtered." />
 
       <form action={adminRoutes.audit} method="get" className="mb-4 flex flex-wrap items-center gap-2">
         <label htmlFor="audit-action" className="text-sm font-medium">
@@ -54,7 +58,7 @@ async function AuditContent({ searchParams }: Pick<PageProps<"/admin/audit">, "s
         <select
           id="audit-action"
           name="action"
-          defaultValue={action ?? ""}
+          defaultValue={filters.action ?? ""}
           className="h-11 rounded-xl border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
         >
           <option value="">All actions</option>
@@ -64,18 +68,33 @@ async function AuditContent({ searchParams }: Pick<PageProps<"/admin/audit">, "s
             </option>
           ))}
         </select>
+        <label htmlFor="audit-from" className="ml-2 text-sm font-medium">
+          From
+        </label>
+        <input id="audit-from" name="from" type="date" defaultValue={filters.from ?? ""} className={DATE_FIELD} />
+        <label htmlFor="audit-to" className="text-sm font-medium">
+          To
+        </label>
+        <input id="audit-to" name="to" type="date" defaultValue={filters.to ?? ""} className={DATE_FIELD} />
         <Button type="submit" className="h-11 px-6">
           Filter
         </Button>
-        {action && (
+        {filtered && (
           <Button asChild variant="ghost" className="h-11">
             <Link href={adminRoutes.audit}>Clear</Link>
           </Button>
         )}
+        <Button asChild variant="outline" className="h-11 bg-card sm:ml-auto">
+          {/* A plain link, not a Next one: the answer is a file to save. */}
+          <a href={`${adminRoutes.audit}/export${downloadText ? `?${downloadText}` : ""}`} download>
+            <DownloadIcon data-icon="inline-start" aria-hidden="true" />
+            Download CSV
+          </a>
+        </Button>
       </form>
 
       {rows.length === 0 ? (
-        <EmptyState>{action ? "No actions of this kind yet." : "Nothing has been logged yet."}</EmptyState>
+        <EmptyState>{filtered ? "Nothing matches these filters." : "Nothing has been logged yet."}</EmptyState>
       ) : (
         <>
           <AdminTable caption="Audit log">

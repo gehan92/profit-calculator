@@ -35,6 +35,20 @@ describe("audit wording", () => {
     expect(auditSummary({ action: "user.block", details: {} })).toBe("");
   });
 
+  it("summarises the new user and team actions", () => {
+    expect(
+      auditSummary({ action: "user.grant_pro", details: { months: 3, until: "2027-03-09T10:00:00.000Z", reason: "Beta tester" } }),
+    ).toBe("3 months · until 2027-03-09 · “Beta tester”");
+    expect(auditSummary({ action: "user.grant_pro", details: { months: 1 } })).toBe("1 month");
+    expect(auditSummary({ action: "user.remove_pro", details: { reason: "Trial over" } })).toBe("“Trial over”");
+    expect(auditSummary({ action: "user.role_change", details: { from: "user", to: "support" } })).toBe("user → support");
+    expect(auditSummary({ action: "user.sign_out_all", details: { sessions: 2 } })).toBe("2 logins removed");
+    expect(auditSummary({ action: "user.sign_out_all", details: { sessions: 1 } })).toBe("1 login removed");
+    expect(auditSummary({ action: "feature.tester", details: { key: "stock", change: "added a tester" } })).toBe("stock: added a tester");
+    expect(auditSummary({ action: "audit.export", details: { rows: 120 } })).toBe("120 rows");
+    expect(auditSummary({ action: "user.view_with_permission", details: {} })).toBe("");
+  });
+
   it("keeps a long value short", () => {
     const summary = auditSummary({ action: "settings.update", details: { key: "x", from: "a".repeat(500), to: 1 } });
     expect(summary.length).toBeLessThan(160);

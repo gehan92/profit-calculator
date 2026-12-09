@@ -1,16 +1,17 @@
-import { ArrowLeftIcon } from "lucide-react";
+import { ArrowLeftIcon, EyeIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Badge, EmptyState, PageHeader, Panel } from "@/components/admin/admin-ui";
 import { UserActions } from "@/components/admin/user-actions";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireAdminPage } from "@/lib/admin/admin-guard";
-import { canAdmin, adminRoutes } from "@/lib/admin/admin-roles";
+import { adminRoutes, adminUserViewPath, canAdmin } from "@/lib/admin/admin-roles";
 import { AdminRepository } from "@/lib/admin/admin-repository";
 import { auditActionLabel, auditSummary, auditWho } from "@/lib/admin/audit-format";
-import { formatAdminDateTime, formatCount, tierLabel } from "@/lib/admin/format";
+import { formatAdminDate, formatAdminDateTime, formatCount, planSourceLabel, tierLabel } from "@/lib/admin/format";
 import { userLabel } from "@/lib/admin/mask";
 import { refuseUserAction } from "@/lib/admin/user-rules";
 
@@ -70,6 +71,9 @@ async function UserDetailContent({ params }: Pick<PageProps<"/admin/users/[id]">
             user={{ id: user.id, hasEmail: user.emailMasked !== null, name: title, blocked: user.status === "blocked" }}
             canManage={canAdmin(role, "manageUsers") && !refused}
             canLoginHelp={canAdmin(role, "sendLoginHelp")}
+            canPlans={canAdmin(role, "managePlans")}
+            canSignOut={canAdmin(role, "manageUsers") && user.id !== actor.id}
+            plan={{ tier: user.tier, gateway: user.planGateway }}
           />
         }
       />
@@ -82,7 +86,7 @@ async function UserDetailContent({ params }: Pick<PageProps<"/admin/users/[id]">
             <Fact label="Phone" value={user.phoneMasked ?? "—"} />
             <Fact label="Joined" value={formatAdminDateTime(user.createdAt)} />
             <Fact label="Last active" value={formatAdminDateTime(user.lastActiveAt)} />
-            <Fact label="Plan" value={tierLabel(user.tier)} />
+            <Fact label="Plan" value={planText(user)} />
             <Fact
               label="Support access"
               value={
@@ -93,6 +97,17 @@ async function UserDetailContent({ params }: Pick<PageProps<"/admin/users/[id]">
             />
           </dl>
         </Panel>
+
+        {user.supportAccessOn && (
+          <Panel title="Support view" description="This user allowed support to look at their account for a short time. Their records and money are never shown, and every look is written to the audit log.">
+            <Button asChild className="h-11">
+              <Link href={adminUserViewPath(user.id)} prefetch={false}>
+                <EyeIcon data-icon="inline-start" aria-hidden="true" />
+                Open the support view
+              </Link>
+            </Button>
+          </Panel>
+        )}
 
         <Panel title="Counts" description="Numbers only. A shop's name and records are private to the shop.">
           <dl className="grid grid-cols-1 gap-x-8 gap-y-3 text-sm sm:grid-cols-3">
@@ -127,6 +142,13 @@ async function UserDetailContent({ params }: Pick<PageProps<"/admin/users/[id]">
       </div>
     </>
   );
+}
+
+/** "Pro until 6 Jan 2027 · given by hand", "Free". */
+function planText(user: { tier: string; planEndsAt: string | null; planGateway: string | null }): string {
+  if (user.tier === "free") return tierLabel(user.tier);
+  const ends = user.planEndsAt ? `until ${formatAdminDate(user.planEndsAt)}` : "no end date";
+  return `${tierLabel(user.tier)} ${ends}${user.planGateway ? ` · ${planSourceLabel(user.planGateway)}` : ""}`;
 }
 
 function Fact({ label, value }: { label: string; value: string }) {

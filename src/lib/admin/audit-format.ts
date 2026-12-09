@@ -7,9 +7,16 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   "user.unblock": "Unblocked a user",
   "user.delete": "Deleted a user",
   "user.login_help": "Sent login help",
+  "user.grant_pro": "Gave free Pro",
+  "user.remove_pro": "Took a given Pro away",
+  "user.role_change": "Changed a team role",
+  "user.sign_out_all": "Signed a user out of every device",
+  "user.view_with_permission": "Opened the support view (user allowed it)",
   "feedback.status": "Changed a feedback status",
   "settings.update": "Changed a setting",
   "feature.update": "Changed a feature switch",
+  "feature.tester": "Changed a feature's testers",
+  "audit.export": "Downloaded the audit log",
 };
 
 export function isAuditAction(value: unknown): value is AuditAction {
@@ -52,6 +59,22 @@ export function auditSummary(row: Pick<AuditRow, "action" | "details">): string 
       return `${text(details.key) ?? "feature"}: ${show(details.from)} → ${show(details.to)}`;
     case "feedback.status":
       return `status → ${text(details.status) ?? "?"}`;
+    case "user.grant_pro": {
+      const months = typeof details.months === "number" ? `${details.months} ${details.months === 1 ? "month" : "months"}` : "";
+      return [months, text(details.until) && `until ${text(details.until)!.slice(0, 10)}`, text(details.reason) && `“${text(details.reason)}”`]
+        .filter(Boolean)
+        .join(" · ");
+    }
+    case "user.remove_pro":
+      return text(details.reason) ? `“${text(details.reason)}”` : "";
+    case "user.role_change":
+      return `${text(details.from) ?? "?"} → ${text(details.to) ?? "?"}`;
+    case "user.sign_out_all":
+      return typeof details.sessions === "number" ? `${details.sessions} ${details.sessions === 1 ? "login" : "logins"} removed` : "";
+    case "feature.tester":
+      return `${text(details.key) ?? "feature"}: ${text(details.change) ?? "changed"}`;
+    case "audit.export":
+      return typeof details.rows === "number" ? `${details.rows} rows` : "";
     default:
       return "";
   }

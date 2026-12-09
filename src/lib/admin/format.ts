@@ -44,6 +44,22 @@ export function tierLabel(tier: string): string {
   return tier === "pro" ? "Pro" : tier === "business" ? "Business" : "Free";
 }
 
+/** Where a plan came from: "given by hand", "paid with Paddle", "paid with PayHere". */
+export function planSourceLabel(gateway: string): string {
+  if (gateway === "manual") return "given by hand";
+  if (gateway === "paddle") return "paid with Paddle";
+  if (gateway === "payhere") return "paid with PayHere";
+  return gateway;
+}
+
+/** "ends today", "ends tomorrow", "ends in 5 days", "ended" for a plan end date. */
+export function endsInText(iso: string, now: Date = new Date()): string {
+  const days = Math.ceil((new Date(iso).getTime() - now.getTime()) / 86_400_000);
+  if (days <= 0) return "ended";
+  if (days === 1) return "ends tomorrow";
+  return `ends in ${days} days`;
+}
+
 export function formatCount(value: number): string {
   return value.toLocaleString("en-US");
 }
