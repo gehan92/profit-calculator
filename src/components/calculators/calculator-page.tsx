@@ -67,7 +67,7 @@ export async function CalculatorPage({ id, children, guide }: CalculatorPageProp
   const [t, tUi] = await Promise.all([getTranslations("calc"), getTranslations("calcUi")]);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6 sm:pt-12">
+    <div className="mx-auto max-w-page px-4 pt-8 pb-16 sm:px-6 sm:pt-12 lg:px-8">
       <header className="mb-8 flex items-start gap-4">
         <span className="hidden size-12 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary sm:flex">
           <CalculatorIcon id={id} className="size-6" />

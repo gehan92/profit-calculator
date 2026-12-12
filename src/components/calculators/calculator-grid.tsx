@@ -6,6 +6,19 @@ import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { CalculatorIcon } from "./calculator-icon";
 
+/**
+ * Columns on a laptop and wider, by how many tools are shown, so the last row is never
+ * left half empty: 6 tools = 3 + 3 on a laptop and one row of 6 on a big screen.
+ * (Full class names on purpose: Tailwind only builds classes it can read in the file.)
+ */
+const WIDE_COLUMNS: Record<number, string> = {
+  2: "lg:grid-cols-2",
+  3: "lg:grid-cols-3",
+  4: "lg:grid-cols-4",
+  5: "lg:grid-cols-3 xl:grid-cols-5",
+  6: "lg:grid-cols-3 2xl:grid-cols-6",
+};
+
 interface CalculatorGridProps {
   /** Leave out the calculator the user is already on ("links to the other tools", Part F4.5). */
   exclude?: CalculatorId;
@@ -19,7 +32,7 @@ export async function CalculatorGrid({ exclude }: CalculatorGridProps) {
     <ul
       className={cn(
         "grid gap-3 sm:grid-cols-2",
-        calculators.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4",
+        WIDE_COLUMNS[calculators.length] ?? "lg:grid-cols-4",
       )}
     >
       {calculators.map((calculator) => (

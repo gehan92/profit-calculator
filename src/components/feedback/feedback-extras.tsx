@@ -12,7 +12,7 @@ export async function WhatsAppHelp({ className }: { className?: string }) {
   if (!link) return null;
 
   return (
-    <section className={cn("space-y-3 rounded-2xl border bg-card p-5", className)}>
+    <section className={cn("space-y-3 rounded-2xl border bg-card p-5 text-card-foreground", className)}>
       <h2 className="text-lg font-semibold">{t("helpTitle")}</h2>
       <p className="text-muted-foreground">{t("helpBody")}</p>
       <Button asChild variant="outline" size="lg" className="h-auto min-h-11 py-2 text-center leading-tight whitespace-normal w-full bg-card sm:w-auto">

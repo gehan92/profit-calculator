@@ -89,10 +89,10 @@ async function PausedScreen({ locale }: { locale: AppLocale }) {
 
 function PausedSkeleton() {
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-1 flex-col items-center justify-center gap-6 px-4 py-16" aria-hidden="true">
+    <div className="mx-auto flex w-full max-w-page flex-1 flex-col items-center justify-center gap-6 px-4 py-16 sm:px-6 lg:px-8" aria-hidden="true">
       <Skeleton className="size-14 rounded-2xl" />
       <Skeleton className="h-8 w-64" />
-      <Skeleton className="h-16 w-full" />
+      <Skeleton className="h-16 w-full max-w-lg" />
     </div>
   );
 }

@@ -25,7 +25,7 @@ export function InstallPrompt() {
 
   return (
     <section aria-label={t("title")} data-testid="install-prompt" className="border-b bg-primary-soft">
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:gap-4 sm:px-6">
+      <div className="mx-auto flex max-w-page flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:gap-4 sm:px-6 lg:px-8">
         <p className="flex flex-1 items-start gap-3 text-sm">
           <SmartphoneIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" />
           <span>
@@ -33,7 +33,8 @@ export function InstallPrompt() {
             <span className="block text-muted-foreground">{offer === "ios" ? t("iosBody") : t("body")}</span>
           </span>
         </p>
-        <div className="flex shrink-0 gap-2">
+        {/* flex-wrap: the long Tamil "Not now" must drop to a second line on a 320px phone, not push the page sideways. */}
+        <div className="flex shrink-0 flex-wrap gap-2">
           {offer === "prompt" && (
             <Button type="button" className="h-11" onClick={() => void installController.install()}>
               {t("add")}

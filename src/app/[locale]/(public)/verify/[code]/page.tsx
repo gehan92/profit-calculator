@@ -39,7 +39,7 @@ export function generateStaticParams() {
  */
 export default function VerifyPage({ params }: PageProps<"/[locale]/verify/[code]">) {
   return (
-    <div className="mx-auto w-full max-w-xl px-4 py-10 sm:py-16">
+    <div className="mx-auto w-full max-w-page px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
       <Suspense fallback={<VerifySkeleton />}>
         <VerifyContent params={params} />
       </Suspense>
@@ -65,10 +65,16 @@ async function VerifyContent({ params }: Pick<PageProps<"/[locale]/verify/[code]
   const shop = check.state === "unknown" ? "" : check.shop;
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl text-balance">{t("title")}</h1>
+    // Phone: title, answer, then "check another code". Laptop: title and the code box on the left, the answer on the right.
+    <div className="grid gap-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-10">
+      <h1 className="text-2xl font-bold tracking-tight text-balance sm:text-3xl xl:text-4xl lg:col-start-1 lg:row-start-1">
+        {t("title")}
+      </h1>
 
-      <section aria-labelledby="verify-state" className={cn("space-y-4 rounded-2xl border p-5", box)}>
+      <section
+        aria-labelledby="verify-state"
+        className={cn("space-y-4 rounded-2xl border p-5 sm:p-6 lg:col-start-2 lg:row-span-2 lg:row-start-1", box)}
+      >
         <div className="flex items-start gap-3">
           <Icon aria-hidden="true" className="mt-0.5 size-7 shrink-0" />
           <div className="min-w-0 space-y-1">
@@ -82,7 +88,9 @@ async function VerifyContent({ params }: Pick<PageProps<"/[locale]/verify/[code]
         {check.state === "valid" && <ValidDetails locale={locale} check={check} />}
       </section>
 
-      <VerifyCodeForm initial={code ?? ""} />
+      <div className="rounded-2xl border bg-card p-5 shadow-card sm:p-6 lg:col-start-1 lg:row-start-2">
+        <VerifyCodeForm initial={code ?? ""} />
+      </div>
     </div>
   );
 }
@@ -134,10 +142,10 @@ async function ValidDetails({ locale, check }: { locale: (typeof routing.locales
 
 function VerifySkeleton() {
   return (
-    <div className="space-y-6" aria-hidden="true">
+    <div className="grid gap-6 lg:grid-cols-2 lg:gap-x-10" aria-hidden="true">
       <Skeleton className="h-8 w-64" />
-      <Skeleton className="h-64 w-full rounded-2xl" />
-      <Skeleton className="h-12 w-full rounded-xl" />
+      <Skeleton className="h-64 w-full rounded-2xl lg:row-span-2 lg:col-start-2 lg:row-start-1" />
+      <Skeleton className="h-32 w-full rounded-2xl lg:col-start-1 lg:row-start-2" />
     </div>
   );
 }

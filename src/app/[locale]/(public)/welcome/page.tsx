@@ -1,3 +1,4 @@
+import { StoreIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -5,6 +6,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { WelcomeForm } from "@/components/auth/welcome-form";
 import { SignupTracker } from "@/components/dashboard/signup-tracker";
+import { SplitPage } from "@/components/layout/split-page";
 import { Skeleton } from "@/components/ui/skeleton";
 import { routing } from "@/i18n/routing";
 import { ProfileRepository } from "@/lib/account/profile-repository";
@@ -32,11 +34,9 @@ export async function generateMetadata({
  */
 export default function WelcomePage({ params, searchParams }: PageProps<"/[locale]/welcome">) {
   return (
-    <div className="mx-auto w-full max-w-xl px-4 py-10 sm:py-14">
-      <Suspense fallback={<WelcomeSkeleton />}>
-        <WelcomeContent params={params} searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <Suspense fallback={<WelcomeSkeleton />}>
+      <WelcomeContent params={params} searchParams={searchParams} />
+    </Suspense>
   );
 }
 
@@ -64,31 +64,35 @@ async function WelcomeContent({ params, searchParams }: PageProps<"/[locale]/wel
   return (
     <>
       {method && <SignupTracker method={method} />}
-      <div className="rounded-2xl border bg-card p-6 shadow-card sm:p-8">
-        <div className="mb-8 space-y-2 text-center">
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl text-balance">{t("title")}</h1>
-          <p className="text-pretty text-muted-foreground">{t("subtitle")}</p>
+      <SplitPage icon={StoreIcon} title={t("title")} intro={t("subtitle")}>
+        <div className="rounded-2xl border bg-card p-6 shadow-card sm:p-8">
+          <WelcomeForm
+            initial={{
+              name,
+              businessType: businessTypeOrDefault(business.business_type),
+              currency: defaultCurrency ?? business.currency,
+            }}
+          />
         </div>
-        <WelcomeForm
-          initial={{
-            name,
-            businessType: businessTypeOrDefault(business.business_type),
-            currency: defaultCurrency ?? business.currency,
-          }}
-        />
-      </div>
+      </SplitPage>
     </>
   );
 }
 
+/** Same two parts as the page (header panel, then the card), so nothing jumps when it loads. */
 function WelcomeSkeleton() {
   return (
-    <div className="space-y-5 rounded-2xl border bg-card p-6 sm:p-8" aria-hidden="true">
-      <Skeleton className="mx-auto h-8 w-48" />
-      <Skeleton className="h-14 w-full rounded-xl" />
-      <Skeleton className="h-52 w-full rounded-xl" />
-      <Skeleton className="h-14 w-full rounded-xl" />
-      <Skeleton className="h-12 w-full rounded-lg" />
+    <div
+      className="mx-auto grid w-full max-w-page gap-6 px-4 py-8 sm:px-6 sm:py-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start lg:gap-10 lg:px-8 lg:py-16"
+      aria-hidden="true"
+    >
+      <Skeleton className="h-40 w-full rounded-3xl lg:h-72" />
+      <div className="space-y-5 rounded-2xl border bg-card p-6 sm:p-8">
+        <Skeleton className="h-14 w-full rounded-xl" />
+        <Skeleton className="h-52 w-full rounded-xl" />
+        <Skeleton className="h-14 w-full rounded-xl" />
+        <Skeleton className="h-12 w-full rounded-lg" />
+      </div>
     </div>
   );
 }

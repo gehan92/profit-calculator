@@ -1,9 +1,11 @@
+import { MessageCircleIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { FeedbackFormSkeleton, WhatsAppHelp } from "@/components/feedback/feedback-extras";
 import { FeedbackForm } from "@/components/feedback/feedback-form";
+import { SplitPage } from "@/components/layout/split-page";
 import { routing } from "@/i18n/routing";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/feedback">): Promise<Metadata> {
@@ -21,23 +23,26 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/feedback
  * button. Open to everyone.
  */
 export default async function FeedbackPage() {
-  const t = await getTranslations("feedback");
+  const [t, tFooter] = await Promise.all([getTranslations("feedback"), getTranslations("footer")]);
 
   return (
-    <div className="mx-auto w-full max-w-xl px-4 py-10 sm:py-16">
-      <div className="mb-8 space-y-2">
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl text-balance">{t("title")}</h1>
-        <p className="text-pretty text-muted-foreground">{t("intro")}</p>
+    <SplitPage
+      icon={MessageCircleIcon}
+      eyebrow={tFooter("feedback")}
+      title={t("title")}
+      intro={t("intro")}
+      aside={
+        <Suspense fallback={null}>
+          <WhatsAppHelp className="mt-8" />
+        </Suspense>
+      }
+    >
+      <div className="rounded-2xl border bg-card p-6 shadow-card sm:p-8">
+        {/* The form reads ?from= (the page the person came from), so it streams in. */}
+        <Suspense fallback={<FeedbackFormSkeleton />}>
+          <FeedbackForm />
+        </Suspense>
       </div>
-
-      {/* The form reads ?from= (the page the person came from), so it streams in. */}
-      <Suspense fallback={<FeedbackFormSkeleton />}>
-        <FeedbackForm />
-      </Suspense>
-
-      <Suspense fallback={null}>
-        <WhatsAppHelp className="mt-10" />
-      </Suspense>
-    </div>
+    </SplitPage>
   );
 }

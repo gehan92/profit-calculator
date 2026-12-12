@@ -38,7 +38,7 @@ export async function HeaderAccount() {
       </Button>
       <Button
         asChild
-        className="h-auto min-h-10 max-w-28 px-2 py-1 text-center text-xs leading-tight whitespace-normal sm:max-w-none sm:px-4 sm:text-sm"
+        className="h-auto min-h-10 max-w-28 px-2 py-1 text-center text-xs leading-tight whitespace-normal sm:max-w-52 sm:px-4 sm:text-sm xl:max-w-none"
       >
         <Link href={authRoutes.signup}>{t("signup")}</Link>
       </Button>

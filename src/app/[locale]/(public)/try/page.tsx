@@ -30,7 +30,7 @@ export default async function TryMyBusinessPage() {
   const t = await getTranslations("try");
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6 sm:pt-12">
+    <div className="mx-auto w-full max-w-page px-4 pt-8 pb-16 sm:px-6 sm:pt-12 lg:px-8">
       <header className="mb-6 space-y-2">
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl text-balance sm:text-3xl">
           {t("title")}

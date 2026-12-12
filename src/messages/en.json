@@ -409,7 +409,126 @@
     "trustNoAds": "No ads inside your records",
     "trustLanguages": "English, සිංහල and தமிழ்",
     "saveTry": "or try it without an account",
-    "saveLogin": "Log in"
+    "saveLogin": "Log in",
+    "previewShare": "Share on WhatsApp",
+    "chipWeek": "This week",
+    "chipPrivate": "Private",
+    "stats": {
+      "stat1": {
+        "value": "10 sec",
+        "label": "to see your real profit"
+      },
+      "stat2": {
+        "value": "3",
+        "label": "languages in one app"
+      },
+      "stat3": {
+        "value": "0",
+        "label": "ads inside your records"
+      },
+      "stat4": {
+        "value": "Free",
+        "label": "calculators, no signup"
+      }
+    },
+    "how": {
+      "title": "How it works",
+      "subtitle": "Three small steps. No training needed.",
+      "step1": {
+        "title": "Type your numbers",
+        "body": "Enter today's sales and your costs: stock, rent, wages, anything."
+      },
+      "step2": {
+        "title": "See your real profit",
+        "body": "Profit and profit % show as you type. A loss is shown clearly too."
+      },
+      "step3": {
+        "title": "Share or save",
+        "body": "Send the result on WhatsApp, or log in to keep daily records and see the whole month."
+      }
+    },
+    "audience": {
+      "title": "Made for every small business",
+      "subtitle": "Pick your kind of work. The same simple tools fit them all.",
+      "shop": {
+        "title": "Shop owners",
+        "body": "Know what is left after stock, rent, wages and electricity."
+      },
+      "home": {
+        "title": "Home sellers",
+        "body": "Price your cakes, snacks and crafts so every order earns something."
+      },
+      "driver": {
+        "title": "Drivers",
+        "body": "Count fuel, repairs and the daily rent of your tuk-tuk, van or lorry."
+      },
+      "market": {
+        "title": "Market sellers",
+        "body": "Check your margin on every box, kilo and bunch you sell."
+      }
+    },
+    "features": {
+      "title": "Everything a small shop needs",
+      "subtitle": "Light, fast and made for a cheap phone.",
+      "private": {
+        "title": "Private by design",
+        "body": "Only you can see your records. Not even our admin can see your money unless you allow it."
+      },
+      "languages": {
+        "title": "In your own language",
+        "body": "English, Sinhala and Tamil. Switch with one tap."
+      },
+      "offline": {
+        "title": "Built for weak internet",
+        "body": "Light pages and offline support, so it still opens where the signal is poor."
+      },
+      "monthly": {
+        "title": "Daily and monthly view",
+        "body": "Write down sales and costs each evening and see your profit for the whole month."
+      },
+      "whatsapp": {
+        "title": "Share on WhatsApp",
+        "body": "Send a result to your partner, family or supplier in one tap."
+      },
+      "stock": {
+        "title": "Products and stock",
+        "body": "Keep your products, and see what is running low or will expire soon."
+      }
+    },
+    "records": {
+      "title": "See the whole month, not just today",
+      "body": "Add your sales and costs when you close the shop. Your profit for the day and the month is ready, and you can download it any time.",
+      "point1": "Daily sales and costs in a few taps",
+      "point2": "Profit for the day and for the month",
+      "point3": "Download your records or delete your account any time",
+      "month": "This month",
+      "sales": "Sales",
+      "costs": "Costs"
+    },
+    "faq": {
+      "title": "Questions people ask",
+      "subtitle": "Short answers in simple words.",
+      "q1": {
+        "question": "Is it really free?",
+        "answer": "Yes. All the calculators are free and need no account. A free account lets you keep your daily records."
+      },
+      "q2": {
+        "question": "Is my data private?",
+        "answer": "Yes. Only you can see your records. We do not sell your information, and there are no ads inside your records."
+      },
+      "q3": {
+        "question": "Does it work on a weak internet signal?",
+        "answer": "It is built for weak internet. The pages are light and you can install it on your phone like an app. Saving records to your account needs a connection."
+      },
+      "q4": {
+        "question": "Which languages can I use?",
+        "answer": "English, Sinhala and Tamil. You can switch at the top of any page."
+      },
+      "q5": {
+        "question": "Can I delete my data?",
+        "answer": "Yes. In Settings you can download all your records or delete your account at any time."
+      }
+    }
   },
   "calc": {
     "profit": {

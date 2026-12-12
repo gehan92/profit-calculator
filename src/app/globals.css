@@ -117,6 +117,9 @@
     sans-serif;
   --font-heading: var(--font-sans);
 
+  /* Widest the public pages grow (max-w-page = 1760px): header, home, calculators and footer share it. */
+  --container-page: 110rem;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -194,6 +197,132 @@
   --radius-4xl: 1.75rem;
 }
 
+/* Motion for the home page. Every animation is used with `motion-safe:` so people who asked
+   their phone for less motion get a still page. */
+@theme {
+  --animate-rise: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-pop: pop 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-glow: glow 8s ease-in-out infinite;
+  --animate-blob: blob 18s ease-in-out infinite;
+  --animate-drift-x: drift-x 14s ease-in-out infinite alternate;
+  --animate-grow-x: grow-x 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-grow-y: grow-y 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-puff: puff 3.2s ease-out infinite;
+  --animate-sway: sway 5s ease-in-out infinite alternate;
+  --animate-bob: bob 0.8s ease-in-out infinite alternate;
+  --animate-dash: dash 0.9s linear infinite;
+  --animate-spin-slow: spin 1.4s linear infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(1.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-0.6rem);
+    }
+  }
+  @keyframes glow {
+    0%,
+    100% {
+      opacity: 0.55;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.9;
+      transform: scale(1.08);
+    }
+  }
+  @keyframes blob {
+    0%,
+    100% {
+      transform: translate(0, 0) scale(1);
+    }
+    33% {
+      transform: translate(2.5rem, -1.5rem) scale(1.08);
+    }
+    66% {
+      transform: translate(-2rem, 1.5rem) scale(0.95);
+    }
+  }
+  @keyframes drift-x {
+    from {
+      transform: translateX(-10px);
+    }
+    to {
+      transform: translateX(14px);
+    }
+  }
+  @keyframes grow-x {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes grow-y {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+  @keyframes puff {
+    0% {
+      opacity: 0.9;
+      transform: translate(0, 0) scale(0.6);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(10px, -26px) scale(1.5);
+    }
+  }
+  @keyframes sway {
+    from {
+      transform: rotate(-3deg);
+    }
+    to {
+      transform: rotate(3deg);
+    }
+  }
+  @keyframes bob {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-1.5px);
+    }
+  }
+  @keyframes dash {
+    to {
+      stroke-dashoffset: -28;
+    }
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -249,5 +378,29 @@
   .panel-highlight {
     background-color: var(--primary-deep);
     color: #ffffff;
+  }
+}
+
+/* Scroll reveal (home page). The page is fully visible without JavaScript. Once the page has
+   loaded, a small script marks the blocks that are still below the screen as "pending"
+   (hidden and a little lower) and flips them to "shown" as they scroll into view. */
+@layer components {
+  [data-reveal] {
+    transition:
+      opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  [data-reveal="pending"] {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-reveal],
+    [data-reveal="pending"] {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
   }
 }
