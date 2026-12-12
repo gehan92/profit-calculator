@@ -7,6 +7,7 @@ import { SegmentedControl } from "@/components/calculators/segmented-control";
 import { useProducts } from "@/components/shop-catalog-context";
 import { Button } from "@/components/ui/button";
 import { EmptyState as EmptyPanel } from "@/components/ui/empty-state";
+import type { IsoDate } from "@/lib/dates";
 import {
   FREE_PRODUCT_LIMIT,
   groupByCompany,
@@ -26,6 +27,8 @@ interface ProductsViewProps {
    * "Low 4.0%" or "Loss −25.0%". `null` = the alert is off and the margin shows plainly.
    */
   lowMarginLimit: number | null;
+  /** The day, to tell which load of a product sells first and which has expired. */
+  today: IsoDate;
 }
 
 /** Show the search box once the list is long enough to need it. */
@@ -38,7 +41,7 @@ const SEARCH_FROM = 8;
  * 20-product limit shown only when it matters (the upgrade message appears at
  * the limit, never before).
  */
-export function ProductsView({ companyNames, isPro, lowMarginLimit }: ProductsViewProps) {
+export function ProductsView({ companyNames, isPro, lowMarginLimit, today }: ProductsViewProps) {
   const t = useTranslations("products");
   const products = useProducts();
   const [kind, setKind] = useState<ProductKind>("own");
@@ -116,7 +119,7 @@ export function ProductsView({ companyNames, isPro, lowMarginLimit }: ProductsVi
           onAdd={limitReached ? undefined : () => setEditing("new")}
         />
       ) : (
-        <ProductsTable groups={grouped} showGroups={kind === "company"} lowMarginLimit={lowMarginLimit} onEdit={setEditing} />
+        <ProductsTable groups={grouped} showGroups={kind === "company"} lowMarginLimit={lowMarginLimit} today={today} onEdit={setEditing} />
       )}
 
       {putAwayCount > 0 && (

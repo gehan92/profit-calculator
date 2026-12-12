@@ -2,15 +2,19 @@
 
 import { PackagePlusIcon, PencilIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { Fragment, type ReactNode } from "react";
+import { Fragment, useId, useMemo, useState, type ReactNode } from "react";
 import { useCalcFormat } from "@/components/calculators/use-calc-format";
 import { useStock } from "@/components/shop-catalog-context";
 import { useStockFormat } from "@/components/stock/use-stock-format";
 import { Link } from "@/i18n/navigation";
 import { marginAlert } from "@/lib/calc";
+import type { IsoDate } from "@/lib/dates";
 import { marginHealth, productMargin, type MarginHealth, type Product } from "@/lib/products/product";
 import { dashboardRoutes } from "@/lib/roles";
+import { groupBatchesByProduct } from "@/lib/stock/product-batches";
+import type { SaleBatch } from "@/lib/stock/sale-quote";
 import { cn } from "@/lib/utils";
+import { BatchPanelRow, BatchToggle } from "./product-batches";
 
 interface ProductsTableProps {
   /** Rows in groups: one per company, or a single group without a name. */
@@ -22,8 +26,13 @@ interface ProductsTableProps {
    * "Low 4.0%" or "Loss −25.0%". `null` = the alert is off and the margin shows plainly.
    */
   lowMarginLimit: number | null;
+  /** The shop's day, to tell which load sells first and which has expired. */
+  today: IsoDate;
   onEdit: (product: Product) => void;
 }
+
+/** Below this many loads the row already says everything: no "batches" link. */
+const BATCHES_FROM = 2;
 
 // The header stays at the top and the product name at the left while the rest scrolls.
 const HEAD_CELL = "sticky top-0 z-20 border-b bg-muted px-3 py-3 text-xs font-semibold tracking-wide whitespace-nowrap text-muted-foreground uppercase";
@@ -35,14 +44,16 @@ const SECOND_LINE = "block text-xs font-normal text-muted-foreground";
 /**
  * The products as one table (Part D8): unit, cost, selling price, profit and
  * margin, with the loose unit (kg) under the pack (bag), and, in a shop that
- * counts stock, what is on the shelf with "Add stock". It scrolls both ways, so
+ * counts stock, what is on the shelf with "Add stock". When a product has more
+ * than one load on the shelf (a new delivery at a new price), "2 batches" opens
+ * what is left of each one, with its own cost and price. It scrolls both ways, so
  * a long list and a small phone both work.
  */
-export function ProductsTable({ groups, showGroups, lowMarginLimit, onEdit }: ProductsTableProps) {
+export function ProductsTable({ groups, showGroups, lowMarginLimit, today, onEdit }: ProductsTableProps) {
   const t = useTranslations("products");
   const stock = useStock();
   const columns = stock.on ? 8 : 7;
-
+  const batchesByProduct = useMemo(() => groupBatchesByProduct(stock.batches), [stock.batches]);
   return (
     <div className="@container space-y-2">
       <p className="text-xs text-muted-foreground @4xl:hidden">{t("table.swipe")}</p>
@@ -80,7 +91,15 @@ export function ProductsTable({ groups, showGroups, lowMarginLimit, onEdit }: Pr
                   </tr>
                 )}
                 {items.map((product) => (
-                  <ProductRow key={product.id} product={product} lowMarginLimit={lowMarginLimit} onEdit={() => onEdit(product)} />
+                  <ProductRow
+                    key={product.id}
+                    product={product}
+                    batches={batchesByProduct.get(product.id) ?? NO_BATCHES}
+                    columns={columns}
+                    today={today}
+                    lowMarginLimit={lowMarginLimit}
+                    onEdit={() => onEdit(product)}
+                  />
                 ))}
               </Fragment>
             ))}
@@ -98,12 +117,31 @@ const HEALTH_CLASS: Record<MarginHealth, string> = {
   unknown: "bg-muted text-muted-foreground",
 };
 
-function ProductRow({ product, lowMarginLimit, onEdit }: { product: Product; lowMarginLimit: number | null; onEdit: () => void }) {
+const NO_BATCHES: readonly SaleBatch[] = [];
+
+function ProductRow({
+  product,
+  batches,
+  columns,
+  today,
+  lowMarginLimit,
+  onEdit,
+}: {
+  product: Product;
+  /** This product's loads that still have stock, oldest first (the Owner only). */
+  batches: readonly SaleBatch[];
+  columns: number;
+  today: IsoDate;
+  lowMarginLimit: number | null;
+  onEdit: () => void;
+}) {
   const t = useTranslations("products");
   const tUnits = useTranslations("units");
   const { money } = useCalcFormat();
   const stock = useStock();
   const stockFormat = useStockFormat();
+  const [batchesOpen, setBatchesOpen] = useState(false);
+  const panelId = useId();
 
   const hasPrice = product.priceCents > 0;
   const profitCents = product.priceCents - product.costCents;
@@ -120,85 +158,92 @@ function ProductRow({ product, lowMarginLimit, onEdit }: { product: Product; low
 
   const countable = !product.archived && product.unit !== "service";
   const level = stock.levels.find((candidate) => candidate.productId === product.id);
+  const hasBatchList = countable && batches.length >= BATCHES_FROM;
 
   return (
-    <tr className="group">
-      <th scope="row" className={NAME_CELL}>
-        <button
-          type="button"
-          onClick={onEdit}
-          className="min-h-6 text-left font-semibold wrap-anywhere text-foreground underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-        >
-          {product.name}
-        </button>
-        {product.archived && (
-          <span className="ml-2 inline-block rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">{t("putAwayBadge")}</span>
-        )}
-        {product.barcode && <span className={cn(SECOND_LINE, "money")}>{t("table.barcode", { code: product.barcode })}</span>}
-        {product.notes && <span className={cn(SECOND_LINE, "line-clamp-2 wrap-anywhere")}>{product.notes}</span>}
-      </th>
-
-      <td className={cn(CELL, "whitespace-nowrap")}>
-        {tUnits(product.unit)}
-        {loose && <span className={SECOND_LINE}>{`${stockFormat.amount(product.unit, 1)} = ${loose.size}`}</span>}
-      </td>
-
-      <td className={NUM_CELL}>
-        {money(product.costCents)}
-        {loose && <span className={SECOND_LINE}>{`${money(loose.costCents)} / ${loose.unit}`}</span>}
-      </td>
-
-      <td className={cn(NUM_CELL, "font-semibold")}>
-        {hasPrice ? money(product.priceCents) : <Dash />}
-        {loose?.priceCents != null && <span className={SECOND_LINE}>{`${money(loose.priceCents)} / ${loose.unit}`}</span>}
-      </td>
-
-      <td className={cn(NUM_CELL, "font-semibold", hasPrice && (profitCents < 0 ? "text-loss" : "text-profit"))}>
-        {hasPrice ? money(profitCents) : <Dash />}
-        {loose?.priceCents != null && <span className={SECOND_LINE}>{`${money(loose.priceCents - loose.costCents)} / ${loose.unit}`}</span>}
-      </td>
-
-      <td className={NUM_CELL}>
-        <MarginBadge product={product} lowMarginLimit={lowMarginLimit} />
-      </td>
-
-      {stock.on && (
-        <td className={cn(CELL, "money whitespace-nowrap")}>
-          {!countable ? (
-            <Dash />
-          ) : level ? (
-            <span className={cn("font-semibold", level.low && "text-loss")}>{stockFormat.quantity(level)}</span>
-          ) : (
-            <span className="text-muted-foreground">{t("noStock")}</span>
+    <Fragment>
+      <tr className="group">
+        <th scope="row" className={NAME_CELL}>
+          <button
+            type="button"
+            onClick={onEdit}
+            className="min-h-6 text-left font-semibold wrap-anywhere text-foreground underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          >
+            {product.name}
+          </button>
+          {product.archived && (
+            <span className="ml-2 inline-block rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">{t("putAwayBadge")}</span>
           )}
-          {countable && product.lowStockLevel != null && (
-            <span className={SECOND_LINE}>{t("table.warnAt", { quantity: stockFormat.amount(product.unit, product.lowStockLevel) })}</span>
-          )}
-          {countable && (
-            <Link
-              href={`${dashboardRoutes.stockIn}?product=${product.id}`}
-              aria-label={t("addStockFor", { name: product.name })}
-              className="flex min-h-11 w-fit items-center gap-1.5 rounded-lg font-semibold text-primary underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-            >
-              <PackagePlusIcon aria-hidden="true" className="size-4" />
-              {t("addStock")}
-            </Link>
-          )}
+          {product.barcode && <span className={cn(SECOND_LINE, "money")}>{t("table.barcode", { code: product.barcode })}</span>}
+          {product.notes && <span className={cn(SECOND_LINE, "line-clamp-2 wrap-anywhere")}>{product.notes}</span>}
+        </th>
+
+        <td className={cn(CELL, "whitespace-nowrap")}>
+          {tUnits(product.unit)}
+          {loose && <span className={SECOND_LINE}>{`${stockFormat.amount(product.unit, 1)} = ${loose.size}`}</span>}
         </td>
-      )}
 
-      <td className={cn(CELL, "py-1.5 text-right")}>
-        <button
-          type="button"
-          onClick={onEdit}
-          aria-label={t("table.editFor", { name: product.name })}
-          title={t("table.edit")}
-          className="inline-flex size-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-        >
-          <PencilIcon aria-hidden="true" className="size-4" />
-        </button>
-      </td>
-    </tr>
+        <td className={NUM_CELL}>
+          {money(product.costCents)}
+          {loose && <span className={SECOND_LINE}>{`${money(loose.costCents)} / ${loose.unit}`}</span>}
+        </td>
+
+        <td className={cn(NUM_CELL, "font-semibold")}>
+          {hasPrice ? money(product.priceCents) : <Dash />}
+          {loose?.priceCents != null && <span className={SECOND_LINE}>{`${money(loose.priceCents)} / ${loose.unit}`}</span>}
+        </td>
+
+        <td className={cn(NUM_CELL, "font-semibold", hasPrice && (profitCents < 0 ? "text-loss" : "text-profit"))}>
+          {hasPrice ? money(profitCents) : <Dash />}
+          {loose?.priceCents != null && <span className={SECOND_LINE}>{`${money(loose.priceCents - loose.costCents)} / ${loose.unit}`}</span>}
+        </td>
+
+        <td className={NUM_CELL}>
+          <MarginBadge product={product} lowMarginLimit={lowMarginLimit} />
+        </td>
+
+        {stock.on && (
+          <td className={cn(CELL, "money whitespace-nowrap")}>
+            {!countable ? (
+              <Dash />
+            ) : level ? (
+              <span className={cn("font-semibold", level.low && "text-loss")}>{stockFormat.quantity(level)}</span>
+            ) : (
+              <span className="text-muted-foreground">{t("noStock")}</span>
+            )}
+            {countable && product.lowStockLevel != null && (
+              <span className={SECOND_LINE}>{t("table.warnAt", { quantity: stockFormat.amount(product.unit, product.lowStockLevel) })}</span>
+            )}
+            {hasBatchList && (
+              <BatchToggle product={product} count={batches.length} open={batchesOpen} panelId={panelId} onToggle={() => setBatchesOpen((open) => !open)} />
+            )}
+            {countable && (
+              <Link
+                href={`${dashboardRoutes.stockIn}?product=${product.id}`}
+                aria-label={t("addStockFor", { name: product.name })}
+                className="flex min-h-11 w-fit items-center gap-1.5 rounded-lg font-semibold text-primary underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+              >
+                <PackagePlusIcon aria-hidden="true" className="size-4" />
+                {t("addStock")}
+              </Link>
+            )}
+          </td>
+        )}
+
+        <td className={cn(CELL, "py-1.5 text-right")}>
+          <button
+            type="button"
+            onClick={onEdit}
+            aria-label={t("table.editFor", { name: product.name })}
+            title={t("table.edit")}
+            className="inline-flex size-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          >
+            <PencilIcon aria-hidden="true" className="size-4" />
+          </button>
+        </td>
+      </tr>
+      {hasBatchList && batchesOpen && <BatchPanelRow id={panelId} product={product} batches={batches} today={today} columns={columns} />}
+    </Fragment>
   );
 }
 

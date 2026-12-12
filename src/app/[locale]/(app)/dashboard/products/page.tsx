@@ -9,6 +9,7 @@ import { ShopCatalogProvider } from "@/components/shop-catalog-context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { routing } from "@/i18n/routing";
 import { requireDashboardPage } from "@/lib/auth/dashboard-access";
+import { utcIsoDate } from "@/lib/dates";
 import { isFeatureOn } from "@/lib/features";
 import { ProductRepository } from "@/lib/products/product-repository";
 import { dashboardRoutes } from "@/lib/roles";
@@ -67,7 +68,12 @@ async function ProductsContent({ params }: Pick<PageProps<"/[locale]/dashboard/p
 
       <CurrencyProvider currency={membership.business.currency}>
         <ShopCatalogProvider categories={catalog.categories} products={catalog.products} stock={stock}>
-          <ProductsView companyNames={companyNames} isPro={pro} lowMarginLimit={lowMarginOn ? membership.business.low_margin_pct : null} />
+          <ProductsView
+            companyNames={companyNames}
+            isPro={pro}
+            lowMarginLimit={lowMarginOn ? membership.business.low_margin_pct : null}
+            today={utcIsoDate()}
+          />
         </ShopCatalogProvider>
       </CurrencyProvider>
     </div>

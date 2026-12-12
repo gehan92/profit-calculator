@@ -1399,6 +1399,21 @@
       "barcode": "Barcode {code}",
       "warnAt": "Warns at {quantity}",
       "swipe": "Swipe sideways to see all columns."
+    },
+    "batchList": {
+      "toggle": "{count, plural, one {# batch} other {# batches}}",
+      "toggleFor": "{count, plural, one {# batch} other {# batches}} of {name}",
+      "title": "Stock by delivery",
+      "hint": "The oldest stock sells first, each batch at its own cost and price. All amounts are per {unit}.",
+      "delivered": "Delivered {date}",
+      "sellsFirst": "Sells first",
+      "expired": "Expired",
+      "expires": "Expires {date}",
+      "left": "Left",
+      "cost": "Cost",
+      "price": "Selling price",
+      "profit": "Profit",
+      "fullDetails": "Open full stock details"
     }
   },
   "accountPage": {
