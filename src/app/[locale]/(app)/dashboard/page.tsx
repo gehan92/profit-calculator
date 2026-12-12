@@ -28,6 +28,7 @@ import { getFeatures, isFeatureOn } from "@/lib/features";
 import { ProductRepository } from "@/lib/products/product-repository";
 import { can, dashboardRoutes } from "@/lib/roles";
 import { loadShopCatalogOnce } from "@/lib/shop-catalog";
+import { loadSaleCosts } from "@/lib/stock/load-sale-costs";
 import { loadStockCosts } from "@/lib/stock/load-stock-costs";
 import { getStockAccess } from "@/lib/stock/stock-access";
 import { loadStockAlerts } from "@/lib/stock/stock-home";
@@ -80,12 +81,14 @@ async function HomeContent({ params, searchParams }: PageProps<"/[locale]/dashbo
   if (can(role, "seeTotals")) {
     const supabase = await createSupabaseServerClient();
     const since = addDays(utcIsoDate(), -HOME_HISTORY_DAYS);
-    const [entries, catalog, lowMarginOn, stockCosts] = await Promise.all([
+    const [entries, catalog, lowMarginOn, stockCosts, saleCosts] = await Promise.all([
       new EntryRepository(supabase).listSince(business.id, since),
       loadShopCatalogOnce(supabase, business.id),
       isFeatureOn("low_margin_alert", locale),
       // A shop that keeps stock: the cost of what was sold and lost (the phone may be a day ahead).
       loadStockCosts(supabase, business.id, since, addDays(utcIsoDate(), 1)),
+      // The same cost sale by sale, for "What you sold".
+      loadSaleCosts(supabase, business.id, since),
     ]);
     // One card when any product sells at a loss or under the shop's limit (D1.1). A failed lookup just hides it.
     if (lowMarginOn) {
@@ -101,7 +104,7 @@ async function HomeContent({ params, searchParams }: PageProps<"/[locale]/dashbo
     ownerHome = (
       <CurrencyProvider currency={business.currency}>
         <ShopCatalogProvider categories={catalog.categories} products={catalog.products}>
-          <OwnerHome shopName={business.name} entries={entries} stockCosts={stockCosts} />
+          <OwnerHome shopName={business.name} entries={entries} stockCosts={stockCosts} saleCosts={saleCosts} />
         </ShopCatalogProvider>
       </CurrencyProvider>
     );

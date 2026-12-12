@@ -92,6 +92,28 @@
     "emptyBody": "Tap Income to add today's sales. Your profit shows here.",
     "allRecords": "All records"
   },
+  "soldItems": {
+    "title": "What you sold",
+    "period": "Period",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "month": "This month",
+    "empty": "Nothing sold in this period yet.",
+    "product": "Product",
+    "sales": "Sales",
+    "cost": "Cost",
+    "profit": "Profit",
+    "removedProduct": "Removed product",
+    "noProduct": "Sales without a product",
+    "salesCount": "{count, plural, one {# sale} other {# sales}}",
+    "profitShort": "Profit {amount}",
+    "noCost": "No cost price",
+    "totalSales": "Total sales",
+    "totalProfit": "Profit on the goods",
+    "noteGoodsOnly": "Profit on the goods only. Rent, wages and other costs are not taken off here.",
+    "noteEstimated": "Some costs come from the product's cost price, so those profits are estimates.",
+    "noteMissing": "{count, plural, one {# sale has} other {# sales have}} no cost price, so {count, plural, one {it is} other {they are}} left out of the profit. Add a cost price in Products."
+  },
   "addEntry": {
     "backHome": "Back to home",
     "saveFailed": "Could not save. Please try again.",

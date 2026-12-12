@@ -37,6 +37,10 @@ export class StockQueryError extends Error {
 type BatchRow = Tables<"stock_batches">;
 type MovementRow = Tables<"stock_movements">;
 
+/** Rows one request reads when working out what each sale cost (Supabase stops at 1,000), and how many requests at most. */
+const SALE_COST_PAGE_SIZE = 1000;
+const SALE_COST_MAX_PAGES = 20;
+
 const BATCH_COLUMNS =
   "id, product_id, received_on, qty_in, qty_left, loose_left, cost_cents, price_cents, loose_price_cents, expiry_date, supplier_id, bill_no, total_cost_cents, paid_cents, due_date, is_opening, cancelled" as const;
 const MOVEMENT_COLUMNS =
@@ -302,6 +306,36 @@ export class StockRepository {
     const { data, error } = await this.db.rpc("stock_costs_by_day", { b: businessId, d1: from, d2: to });
     if (error) throw new StockQueryError("load the cost of the stock sold", error);
     return data.map((row) => ({ date: row.day, costOfSalesCents: Number(row.cost_of_sales), lossCents: Number(row.losses) }));
+  }
+
+  /**
+   * What each stock sale dated `from` or later cost, one number per sale entry (a sale that
+   * took from two loads has two history rows; they are added up here). The cost of the goods
+   * on the "What you sold" card. Owner and Viewer only: Staff get no rows (RLS), so they never
+   * see a cost. A sale that was undone has no entry any more, so it is not in the list.
+   */
+  async saleCostsByEntry(businessId: string, from: IsoDate): Promise<Map<string, number>> {
+    const costs = new Map<string, number>();
+
+    for (let page = 0; page < SALE_COST_MAX_PAGES; page += 1) {
+      const start = page * SALE_COST_PAGE_SIZE;
+      const { data, error } = await this.db
+        .from("stock_movements")
+        .select("entry_id, value_cents")
+        .eq("business_id", businessId)
+        .eq("kind", "sale")
+        .not("entry_id", "is", null)
+        .gte("happened_on", from)
+        .order("id")
+        .range(start, start + SALE_COST_PAGE_SIZE - 1);
+      if (error) throw new StockQueryError("load what the sales cost", error);
+
+      for (const row of data) {
+        if (row.entry_id) costs.set(row.entry_id, (costs.get(row.entry_id) ?? 0) - Number(row.value_cents));
+      }
+      if (data.length < SALE_COST_PAGE_SIZE) break;
+    }
+    return costs;
   }
 
   /** What each supplier is owed, the biggest debt first. Owner and Viewer see every supplier; Staff see names only. */
