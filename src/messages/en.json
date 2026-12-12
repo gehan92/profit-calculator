@@ -39,7 +39,11 @@
     "callbackError": "We couldn't log you in. Please try again.",
     "privacy": "Your records are private. No ads inside your records.",
     "agree": "By continuing you agree to our <terms>Terms</terms> and <privacy>Privacy Policy</privacy>.",
-    "newHere": "New here? <link>Create free account</link>"
+    "panelTitle": "Your shop is waiting.",
+    "panelBody": "Log in to see today's sales, costs and profit.",
+    "firstTime": "First time here? Logging in with a new email or Google account creates your free account.",
+    "switchPrompt": "New here?",
+    "switchAction": "Create free account"
   },
   "dashboard": {
     "metaTitle": "My shop",
@@ -1127,7 +1131,17 @@
     "subtitle": "Save your records safely. Free.",
     "emailButton": "Email me a link to create my account",
     "sentBody": "We sent a link to {email}. Open it on this phone to finish creating your account.",
-    "haveAccount": "Already have an account? <link>Log in</link>"
+    "panelTitle": "Start free in 3 steps.",
+    "panelBody": "It takes about a minute. No bank card needed.",
+    "step1Title": "Choose how to sign up",
+    "step1Body": "Continue with Google, or get a link by email.",
+    "step2Title": "Answer four quick questions",
+    "step2Body": "Your shop name and type. You can change them later.",
+    "step3Title": "Add your first sale",
+    "step3Body": "See your real profit straight away.",
+    "nextSteps": "Next: four quick questions about your shop, then your first sale.",
+    "switchPrompt": "Already have an account?",
+    "switchAction": "Log in"
   },
   "welcome": {
     "metaTitle": "Set up your shop",

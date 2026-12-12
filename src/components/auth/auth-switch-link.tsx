@@ -2,15 +2,16 @@
 
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
+import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { authRoutes, safeNextPath } from "@/lib/auth/routes";
 
-const LINK_CLASS = "font-medium text-primary underline underline-offset-4";
-
 /**
- * The link between the two pages (Part C1.7): "New here? Create free account"
- * on Log in, "Already have an account? Log in" on Create free account. It
- * keeps `?next=`, so a person who was on their way somewhere still gets there.
+ * The way between the two pages (Part C1.7): "New here? Create free account"
+ * on Log in, "Already have an account? Log in" on Create free account. It is a
+ * real button under the card, not a small line of text, so nobody has to hunt
+ * for it. It keeps `?next=`, so a person who was on their way somewhere still
+ * gets there.
  */
 export function AuthSwitchLink({ mode }: { mode: "login" | "signup" }) {
   const tLogin = useTranslations("login");
@@ -22,15 +23,19 @@ export function AuthSwitchLink({ mode }: { mode: "login" | "signup" }) {
     pathname: mode === "login" ? authRoutes.signup : authRoutes.login,
     ...(next ? { query: { next } } : {}),
   };
-  const link = (text: React.ReactNode) => (
-    <Link href={href} className={LINK_CLASS}>
-      {text}
-    </Link>
-  );
+  const t = mode === "login" ? tLogin : tSignup;
 
   return (
-    <p className="text-center text-base text-pretty">
-      {mode === "login" ? tLogin.rich("newHere", { link }) : tSignup.rich("haveAccount", { link })}
-    </p>
+    <div className="space-y-3 text-center">
+      <p className="text-pretty text-muted-foreground">{t("switchPrompt")}</p>
+      {/* Sinhala and Tamil labels are long: let the button wrap instead of cutting the text. */}
+      <Button
+        asChild
+        variant="outline"
+        className="h-auto min-h-11 w-full py-2 text-center leading-tight whitespace-normal"
+      >
+        <Link href={href}>{t("switchAction")}</Link>
+      </Button>
+    </div>
   );
 }
